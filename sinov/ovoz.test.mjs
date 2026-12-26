@@ -1,0 +1,27 @@
+// Dvigatel ovozlari: har mashinaga fayl bor, halqalar butun va choksiz, server ularni beradi.
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import { DVIGATEL, CHASTOTA } from '../ovozlar/royxat.js'; import { MASHINALAR } from '../umumiy/mashinalar.js'; import { yoq } from './mijoz.mjs';
+const oqi = tur => fs.readFileSync(new URL(`../ovozlar/${tur}.wav`, import.meta.url));
+test('har mashinaning o‘z ovozi bor, butun aylanish oralig‘ini qoplaydi', () => {
+  assert.deepEqual(Object.keys(DVIGATEL).sort(), Object.keys(MASHINALAR).sort());
+  for (const tur in DVIGATEL) for (const gaz of [1, 0]) {
+    const a = DVIGATEL[tur].filter(h => h[1] === gaz).map(h => h[0]); assert.deepEqual(a, [...a].sort((x, y) => x - y), `${tur}: aylanish tartibi`);
+    assert.ok(a.length >= 5 && a[0] < 1100 && a.at(-1) > MASHINALAR[tur].aylMax * .9, `${tur}: ${a[0]}..${a.at(-1)}`);
+  }
+});
+test('halqalar faylga aniq sig‘adi, to‘liq sikl va choksiz', () => {
+  for (const tur in DVIGATEL) {
+    const f = oqi(tur); assert.equal(f.toString('latin1', 0, 4) + f.toString('latin1', 8, 12), 'RIFFWAVE'); assert.equal(f.readUInt32LE(24), CHASTOTA); assert.equal(f.readUInt16LE(22), 1);
+    const x = new Int16Array(f.buffer.slice(f.byteOffset + 44, f.byteOffset + f.length)); let oxir = 0;
+    for (const [ayl, , bosh, n, kuch] of DVIGATEL[tur]) {
+      assert.equal(bosh, oxir); oxir += n; assert.ok(kuch > 0 && kuch < 1.5); const sikl = n / CHASTOTA * ayl / 120; assert.ok(Math.abs(sikl - Math.round(sikl)) < .01, `${tur} ${ayl}: ${sikl} sikl`);
+      let eng = 0; for (let i = bosh + 1; i < bosh + n; i++) eng = Math.max(eng, Math.abs(x[i] - x[i - 1])); assert.ok(eng > 100, 'jim emas'); assert.ok(Math.abs(x[bosh] - x[bosh + n - 1]) <= eng, `${tur} ${ayl}: chokda sakrash`);
+    }
+    assert.equal(oxir, x.length);
+  }
+});
+test('server ovozlarni beradi', async t => {
+  const s = await yoq(); t.after(() => s.p.kill());
+  for (const tur in DVIGATEL) { const r = await fetch(`http://localhost:${s.port}/ovozlar/${tur}.wav`); assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'audio/wav'); assert.equal((await r.arrayBuffer()).byteLength, oqi(tur).length) }
+  assert.equal((await fetch(`http://localhost:${s.port}/ovozlar/royxat.js`)).status, 200); assert.equal((await fetch(`http://localhost:${s.port}/ovozlar/yoz.cpp`)).status, 404);
+});

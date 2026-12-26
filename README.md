@@ -65,21 +65,24 @@ Jon 100. Devorga qattiq urilish ham jonni oladi, lekin o‘zi portlatmaydi. Jon 
 | `server.js` | xonalar, aylana va marra hakamligi |
 | `jang.js` | aslahalar hakami: kim oldi, kimga tegdi, jon |
 | `web/` | sahifa, 3D sahna, ovoz |
+| `ovozlar/` | har mashinaning dvigatel ovozi va ularni yozadigan dastur |
 | `sinov/` | sinovlar va o‘lchovlar |
 | `godot/` | alohida Godot prototipi, bu o‘yinga bog‘liq emas |
 
 ## Tekshirish
 
 ```bash
-npm test                       # fizika, xona va aslaha sinovlari, 40 soniyacha
+npm test                       # fizika, effekt, xona, aslaha va ovoz sinovlari, 40 soniyacha
 npm run olchov                 # eski va yangi fizika yonma-yon
 node sinov/klaviatura.mjs      # faqat klaviatura bilan haydab bo‘ladimi
-node sinov/aylana.mjs          # uch mashinaning aylana vaqti
+node sinov/aylana.mjs          # olti mashinaning aylana vaqti
 node sinov/tarmoq-olchov.mjs   # raqib joyi qancha xato ko‘rinadi
 ```
 
 Fizika o‘lchovlari `sinov/natija.md` da.
 
-## Modellar
+## Modellar va ovozlar
 
-Mashina modellari Sketchfab’dan, CC BY 4.0: Abram, Mpgs Studios, kulonee. Batafsil: `modellar/MUALLIFLAR.md`. Barlow shrifti OFL litsenziyasida.
+Jiguli, BMW va Batmobil modellari Sketchfab’dan, CC BY 4.0: Abram, Mpgs Studios, kulonee. Chiron, Aventador va 458 Italia modellarining manbasi hali yozilmagan. Batafsil: `modellar/MUALLIFLAR.md`.
+
+Dvigatel ovozlari [Firing Order](https://github.com/Meenic/firing-order) dasturida hisoblangan (Meenic, MIT). Batafsil: `ovozlar/MUALLIFLAR.md`. Barlow shrifti OFL litsenziyasida.

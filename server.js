@@ -9,14 +9,14 @@ const KUTISH = 4500, MARRADAN_KEYIN = 45e3, JOY_SAQLASH = 25e3, BOSH_XONA = 20 *
 const hozir = () => performance.now(), log = s => console.log(new Date().toTimeString().slice(0, 8), s);
 
 // Fayllar xotiraga bir marta o‘qiladi: diskdan faqat shu ro‘yxatdagilar beriladi.
-const TUR = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const TUR = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.wav': 'audio/wav' };
 const fayl = new Map();
 function qosh(url, joy) {
   const t = TUR[path.extname(joy)]; if (!t) return; const b = fs.readFileSync(joy), siq = /text|svg|gltf/.test(t) ? zlib.gzipSync(b, { level: 9 }) : null;
   fayl.set(url, { t, b, siq: siq && siq.length < b.length * 0.95 ? siq : null, tag: `"${b.length.toString(36)}-${zlib.crc32?.(b).toString(36) ?? Math.trunc(fs.statSync(joy).mtimeMs).toString(36)}"` });
 }
 function oqiFayllar() {
-  for (const p of ['web', 'umumiy', 'modellar']) for (const f of fs.readdirSync(path.join(ILDIZ, p))) qosh(`/${p}/${f}`, path.join(ILDIZ, p, f));
+  for (const p of ['web', 'umumiy', 'modellar', 'ovozlar']) for (const f of fs.readdirSync(path.join(ILDIZ, p))) qosh(`/${p}/${f}`, path.join(ILDIZ, p, f));
   qosh('/', path.join(ILDIZ, 'web/index.html'));
   const T = path.join(ILDIZ, 'node_modules/three'); if (!fs.existsSync(T)) { console.error('Kutubxonalar yo‘q. Avval shu papkada "npm install" buyrug‘ini bering.'); process.exit(1) }
   qosh('/three/three.js', path.join(T, 'build/three.module.min.js'));

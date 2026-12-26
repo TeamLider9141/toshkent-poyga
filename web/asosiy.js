@@ -32,7 +32,7 @@ function ikkilik(d) {
 const XABAR = {
   xato: m => { xato(m.m); if (!xona) uz() }, yopiq: () => { uz(); xato('Xona yopilgan.'); bosh() },
   kirdi: m => { id = m.id; kalit = m.kalit; manzil = m.manzil; xona ??= { kod: m.kod, oy: [], holat: 'lobbi' }; xona.kod = m.kod; try { sessionStorage.setItem('tp_joy', JSON.stringify({ kod: m.kod, kalit })) } catch { } history.replaceState(null, '', '/?kod=' + m.kod); sahna.ol('ozim'); if (ekran === 'kirish') ekranga('lobbi') },
-  xona: m => { xona = m; const o = oz(); if (!o) return; if (m.holat === 'lobbi' && (ekran === 'natija' || ekran === 'poyga')) { poyga = null; ekranga('lobbi') } if (!poyga && ekran !== 'natija') ekranga('lobbi'); lobbiChiz() },
+  xona: m => { xona = m; ovoz.tayyorla(m.oy.map(o => o.mashina)); const o = oz(); if (!o) return; if (m.holat === 'lobbi' && (ekran === 'natija' || ekran === 'poyga')) { poyga = null; ekranga('lobbi') } if (!poyga && ekran !== 'natija') ekranga('lobbi'); lobbiChiz() },
   ping: m => { for (const [k, p] of m.p) { const o = xona?.oy.find(o => o.id === k); if (o) o.ping = p; const e = document.querySelector(`#royxat [data-id="${k}"] small`); if (e) e.textContent = p == null ? '' : `${p} ms` } },
   start: m => { if (poyga && poyga.start === m.vaqt) return; boshla(m) },
   aylana: m => { if (!poyga || m.id !== id) return; xabarYoz(`Aylana ${vaqtM(m.vaqt)}`, 2200) },
@@ -116,7 +116,7 @@ function poygaKadr(n, dt) {
     if (q <= 0 && n - p.oxY >= 1000 / HZ - 3) { p.oxY = n; yubor(yoz(m, k, t, p.sak)) }
     // Teskari yurish va tiqilib qolish.
     const old = Math.cos(m.yaw) * y.tx - Math.sin(m.yaw) * y.tz; p.qotdi = !p.tugadi && q < 0 && ((m.tezlik < 1.5 && k.gaz) || (old < -.4 && m.u > 4)) ? p.qotdi + dt : 0; if (p.qotdi > 1.4 && !p.xT) xabarYoz(old < -.4 ? 'Teskari yo‘nalish' : 'tegish' in B.dataset ? 'Trassaga qaytish: ↺' : 'Trassaga qaytish: R', 1200);
-    const yaq = kor.filter(e => e[0] !== id).map(([, r]) => ({ r, d: Math.hypot(r.x - m.x, r.z - m.z) })).sort((a, b) => a.d - b.d)[0]; let r = null; if (yaq && yaq.d < 60 && q < 0) { const dx = (yaq.r.x - m.x) / (yaq.d || 1), dz = (yaq.r.z - m.z) / (yaq.d || 1), nis = (yaq.r.vx - m.vx) * dx + (yaq.r.vz - m.vz) * dz; r = { ayl: yaq.r.s.ayl, uzoq: yaq.d, pan: Math.max(-1, Math.min(1, dx * Math.sin(m.yaw) + dz * Math.cos(m.yaw))), dop: Math.max(.7, Math.min(1.4, 340 / (340 + nis))) } } ovoz.yangila(m, r);
+    const yaq = kor.filter(e => e[0] !== id).map(([, r]) => ({ r, d: Math.hypot(r.x - m.x, r.z - m.z) })).sort((a, b) => a.d - b.d)[0]; let r = null; if (yaq && yaq.d < 60 && q < 0) { const dx = (yaq.r.x - m.x) / (yaq.d || 1), dz = (yaq.r.z - m.z) / (yaq.d || 1), nis = (yaq.r.vx - m.vx) * dx + (yaq.r.vz - m.vz) * dz; r = { tur: yaq.r.tur, ayl: yaq.r.s.ayl, gaz: yaq.r.s.bay & 4 ? 1 : 0, uzoq: yaq.d, pan: Math.max(-1, Math.min(1, dx * Math.sin(m.yaw) + dz * Math.cos(m.yaw))), dop: Math.max(.7, Math.min(1.4, 340 / (340 + nis))) } } ovoz.yangila(m, r);
     jang.yangila(t, dt, kor, n);
     if (q > 1.2) sahna.lobbi({ x: h.x, z: h.z, yaw: h.yaw }, dt, false); else sahna.kamera(h, dt, p.kam);
     $('tezlik').textContent = Math.round(m.tezlik * 3.6); $('uzatma').textContent = m.orqaga ? 'R' : m.uz; const a = m.ayl / m.p.aylMax, e = $('ayl'); e.style.transform = `scaleX(${Math.min(1, a).toFixed(3)})`; e.classList.toggle('qizil', a > .9);

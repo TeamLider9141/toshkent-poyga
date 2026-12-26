@@ -1,25 +1,48 @@
-// Ovoz: yozib olingan dvigatel ovozi yo‘q, shuning uchun hammasi shu yerda hisoblanadi. Uch xil aylanishdagi
-// halqa bir-biriga silliq o‘tadi, ustiga shina chiyillashi, shamol va zarba qo‘shiladi.
+// Ovoz. Har mashinaning o‘z dvigateli ovozlar/ papkasida: bir nechta aylanishda, gaz bilan va gazsiz yozilgan halqalar.
+// Ular aylanish va gazga qarab bir-biriga silliq o‘tadi. Shina, shamol, zarba va aslahalar shu yerda hisoblanadi.
+import { DVIGATEL, CHASTOTA } from '/ovozlar/royxat.js';
+const fayl = new Map(), cheg = (x, a, b) => x < a ? a : x > b ? b : x;
+// Mashina ovozi bir marta yuklanadi. Kelmasa null: o‘yin hisoblangan oddiy ovoz bilan davom etadi.
+function yukla(tur) {
+  if (!fayl.has(tur)) fayl.set(tur, fetch(`/ovozlar/${tur}.wav`).then(r => { if (!r.ok) throw new Error(`${tur}.wav: ${r.status}`); return r.arrayBuffer() }).then(f => {
+    const x = new Int16Array(f, 44); return DVIGATEL[tur].map(([a, gaz, bosh, n, kuch]) => { const b = new AudioBuffer({ length: n, sampleRate: CHASTOTA, numberOfChannels: 1 }), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = x[bosh + i] / 32768; return { a, gaz, kuch: kuch * .6, b } });
+  }).catch(e => { console.warn(e); fayl.delete(tur); return null })); return fayl.get(tur);
+}
 export class Ovoz {
   constructor() { this.c = null; this.kuch = .6 }
   yoq() {// brauzer ovozni faqat bosishdan keyin yoqishga ruxsat beradi
     if (this.c) return this.c.resume(); const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.c = new C(), sr = c.sampleRate; this.bosh = c.createGain(); this.bosh.gain.value = this.kuch; const lim = c.createDynamicsCompressor(); this.bosh.connect(lim).connect(c.destination);
     const sh = c.createBuffer(1, sr * 2, sr), d = sh.getChannelData(0); let q = 0; for (let i = 0; i < d.length; i++) { q = q * .6 + (Math.random() * 2 - 1) * .4; d[i] = q * 1.6 }
-    // Dvigatel halqasi: silindr portlashlari ketma-ketligi, har biri biroz boshqacha.
+    // Zaxira dvigatel, fayl yuklanguncha: silindr portlashlari ketma-ketligi, har biri biroz boshqacha.
     const halqa = (ayl, keskin) => { const chast = ayl / 60 * 2, n = 8, L = Math.round(sr * n / chast), b = c.createBuffer(1, L, sr), x = b.getChannelData(0), k = [1, .82, .95, .78, 1.04, .8, .9, .86]; for (let i = 0; i < L; i++) { const p = i / L * n, j = p | 0, f = p - j, e = Math.exp(-f * keskin) * k[j]; x[i] = e * (Math.sin(f * 6.283 * 2.1) * .8 + Math.sin(f * 6.283 * 5.3) * .32 + (Math.random() - .5) * .3) + Math.sin(i / L * n * Math.PI) * .12 } let o = 0; for (const v of x) o += v / L; for (let i = 0; i < L; i++) x[i] = (x[i] - o) * .5; return b };
     const manba = (b, f) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; (f ? s.connect(f) : s).connect(g); s.start(); return { s, g, f } }, filtr = (t, f, Q) => { const b = c.createBiquadFilter(); b.type = t; b.frequency.value = f; b.Q.value = Q; return b };
-    const dv = () => { const past = filtr('lowpass', 1200, .7), chiq = c.createGain(), pan = c.createStereoPanner?.() ?? c.createGain(); chiq.gain.value = 0; past.connect(chiq).connect(pan).connect(this.bosh); const h = [[1500, 2.4], [3600, 3.4], [6400, 4.6]].map(([a, k]) => { const m = manba(halqa(a, k)); m.g.connect(past); return { a, ...m } }); return { past, chiq, pan, h } };
+    const zaxira = [[1500, 2.4], [3600, 3.4], [6400, 4.6]].map(([a, k]) => ({ a, kuch: 1, b: halqa(a, k) }));
+    const dv = () => { const past = filtr('lowpass', 1200, .7), chiq = c.createGain(), pan = c.createStereoPanner?.() ?? c.createGain(); chiq.gain.value = 0; past.connect(chiq).connect(pan).connect(this.bosh); const d = { past, chiq, pan, tur: null, ayl: 900 }; this._ulash(d, zaxira); return d };
     this.men = dv(); this.raqib = dv(); this.chiy = manba(sh, filtr('bandpass', 1150, 5)); this.chiy2 = manba(sh, filtr('bandpass', 1900, 9)); this.sham = manba(sh, filtr('lowpass', 500, .4)); this.osh = manba(sh, filtr('lowpass', 170, .8)); for (const m of [this.chiy, this.chiy2, this.sham, this.osh]) m.g.connect(this.bosh); this.sh = sh;
   }
   ovozi(k) { this.kuch = k; if (this.c) this.bosh.gain.setTargetAtTime(k, this.c.currentTime, .05) }
-  _dv(d, ayl, gaz, bal, pan = 0, dop = 1) {
-    const t = this.c.currentTime, w = d.h.map(h => Math.max(0, 1 - Math.abs(Math.log2(ayl / h.a)) / 1.05)), j = Math.hypot(...w) || 1; d.h.forEach((h, i) => { h.g.gain.setTargetAtTime(w[i] / j, t, .03); h.s.playbackRate.setTargetAtTime(Math.min(3, Math.max(.3, ayl / h.a * dop)), t, .025) });
-    d.past.frequency.setTargetAtTime(500 + ayl * .32 + gaz * 2100, t, .05); d.chiq.gain.setTargetAtTime(bal, t, .06); d.pan.pan?.setTargetAtTime(pan, t, .05);
+  // Xonadagi mashinalar ovozini poyga boshlanguncha olib qo‘yadi.
+  tayyorla(turlar) { for (const t of turlar) if (t in DVIGATEL) yukla(t) }
+  // Halqalarni dvigatelga ulaydi. Hammasi bir paytda boshlanadi va bir xil aylanishda buriladi, shuning uchun portlashlari ustma-ust tushadi.
+  _ulash(d, halqalar) {
+    const c = this.c, t = c.currentTime + .01, jam = c.createGain(); jam.gain.setValueAtTime(0, c.currentTime); jam.gain.setTargetAtTime(1, t, .05); jam.connect(d.past);
+    const h = halqalar.map(({ b, ...q }) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.playbackRate.value = d.ayl / q.a; g.gain.value = 0; s.connect(g).connect(jam); s.start(t); return { ...q, l: Math.log2(q.a), s, g } });
+    h.forEach((q, i) => { const qoshni = n => n && n.gaz === q.gaz ? n.l : null; q.quyi = qoshni(h[i - 1]); q.yuqori = qoshni(h[i + 1]) });
+    if (d.jam) { d.jam.gain.setTargetAtTime(0, t, .05); for (const q of d.h) q.s.stop(t + .4) } d.jam = jam; d.h = h;
   }
-  // m: o‘z mashinam, r: eng yaqin raqib { ayl, uzoq, pan, dop }
+  _dv(d, tur, ayl, gaz, bal, uzoq = 0, pan = 0, dop = 1) {
+    if (d.tur !== tur) { d.tur = tur; yukla(tur).then(h => { if (h && d.tur === tur) this._ulash(d, h) }) }
+    const t = this.c.currentTime, l = Math.log2(ayl); d.ayl = ayl * dop;
+    for (const h of d.h) {
+      const w = l < h.l ? h.quyi == null ? 1 : cheg((l - h.quyi) / (h.l - h.quyi), 0, 1) : h.yuqori == null ? 1 : cheg((h.yuqori - l) / (h.yuqori - h.l), 0, 1), yuk = h.gaz == null ? .52 + .48 * gaz : h.gaz ? gaz ** .7 : 1 - gaz;
+      h.g.gain.setTargetAtTime(Math.sqrt(w) * h.kuch * yuk, t, .03); h.s.playbackRate.setTargetAtTime(d.ayl / h.a, t, .025);
+    }
+    d.past.frequency.setTargetAtTime(d.h[0].gaz == null ? 500 + ayl * .32 + gaz * 2100 : 15000 / (1 + uzoq / 25), t, .05); d.chiq.gain.setTargetAtTime(bal, t, .06); d.pan.pan?.setTargetAtTime(pan, t, .05);
+  }
+  // m: o‘z mashinam, r: eng yaqin raqib { tur, ayl, gaz, uzoq, pan, dop }
   yangila(m, r) {
     if (!this.c || this.c.state !== 'running') return; const t = this.c.currentTime, v = m ? m.tezlik : 0; if (!m) { for (const d of [this.men, this.raqib]) d.chiq.gain.setTargetAtTime(0, t, .15); for (const q of [this.chiy, this.chiy2, this.sham, this.osh]) q.g.gain.setTargetAtTime(0, t, .15); return }
-    this._dv(this.men, m.ayl, m.gazi, .22 + .2 * m.gazi); if (r) this._dv(this.raqib, r.ayl, .6, .4 / (1 + (r.uzoq / 9) ** 2), r.pan, r.dop); else this.raqib.chiq.gain.setTargetAtTime(0, t, .1);
+    this._dv(this.men, m.tur, m.ayl, m.gazi * (m.almash > 0 ? .3 : 1), .42); if (r) this._dv(this.raqib, r.tur, r.ayl, r.gaz, .4 / (1 + (r.uzoq / 9) ** 2), r.uzoq, r.pan, r.dop); else this.raqib.chiq.gain.setTargetAtTime(0, t, .1);
     // Chiyillash chegaradan oldinroq asta boshlanadi: o‘yinchi shina uzilishini eshitib biladi.
     const s = Math.max(0, Math.min(1, (Math.max(...m.dog) - .8) / 1.3)) * Math.min(1, v / 8), q = 1 - m.tash; this.chiy.g.gain.setTargetAtTime(s * .3 * q, t, .05); this.chiy2.g.gain.setTargetAtTime(s * s * .22 * q, t, .05); this.chiy.f.frequency.setTargetAtTime(950 + v * 9, t, .1);
     this.sham.g.gain.setTargetAtTime(Math.min(.3, v * v / 9000), t, .1); this.sham.f.frequency.setTargetAtTime(300 + v * 16, t, .1); this.osh.g.gain.setTargetAtTime(Math.min(.35, v / 160) + m.tash * Math.min(.9, v / 25), t, .06);
