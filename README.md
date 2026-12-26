@@ -21,12 +21,13 @@ Boshqa qurilmada ochilmasa, odatda kompyuterning xavfsizlik devori 3200-portni t
 
 | Klaviatura | Vazifasi |
 |---|---|
-| W S yoki ↑ ↓ | gaz, tormoz va orqaga |
+| W S | gaz, tormoz va orqaga |
 | A D yoki ← → | burilish |
 | Bo‘sh joy | qo‘l tormozi, sirpanish |
-| E yoki J | aslahani oldinga ishlatish |
-| Q yoki K | aslahani orqaga ishlatish |
-| 1 2 3 yoki Tab | aslaha tanlash |
+| ↑ | aslahani oldinga ishlatish |
+| ↓ | aslahani orqaga ishlatish |
+| F | aslahani almashtirish |
+| 1 2 3 | aslahani raqami bilan tanlash |
 | R | trassaga qaytish |
 | C | kamera |
 | Esc | sozlama |
