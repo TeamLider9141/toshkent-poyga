@@ -1,0 +1,59 @@
+// Aslahalar: sonlari, yo‘ldagi joylari va mashinaga ta’siri. Server, brauzer va sinovlar shu bitta faylni ishlatadi.
+// Kim nimani oldi, nima kimga tegdi, qancha jon qoldi: buni server hal qiladi (jang.js). Bu yerda faqat qoidalar.
+import { N, H, K, UZUNLIK, nuqta, yaqin } from './yol.js';
+
+export const SUMKA = 3, JON = 100;// bir vaqtda nechta aslaha saqlanadi, to‘la jon
+// zarar: tegganda ketadigan jon. vazn: yo‘lda qanchalik tez-tez chiqadi.
+export const QUROL = {
+  shunt: { nom: 'Shunt', izoh: 'Oldindagi raqibni o‘zi topib uradi. Orqaga: yo‘lda to‘siq bo‘ladi', rang: '#ff2d8a', zarar: 35, vazn: 1 },
+  bolt: { nom: 'Bolt', izoh: 'Ketma-ket 3 ta tez o‘q. Mina va Shunt’ni ham yo‘q qiladi', rang: '#b65cff', zarar: 9, vazn: 1.2 },
+  shock: { nom: 'Shock', izoh: 'Birinchi ketayotganning oldiga chaqmoq tashlaydi', rang: '#45d3ff', zarar: 16, vazn: 0.6 },
+  barge: { nom: 'Barge', izoh: 'Yoningizdagilarni to‘lqin bilan itarib yuboradi', rang: '#ff962b', zarar: 12, vazn: 0.9 },
+  mine: { nom: 'Mine', izoh: 'Orqangizga mina qo‘yadi. Oldinga ham otsa bo‘ladi', rang: '#ff4133', zarar: 30, vazn: 1 },
+  shield: { nom: 'Shield', izoh: 'Bir necha soniya hech narsa tegmaydi', rang: '#3f7dff', zarar: 0, vazn: 1 },
+  nitro: { nom: 'Nitro', izoh: 'Keskin tezlanish. Orqaga: keskin tormoz', rang: '#ffe03a', zarar: 0, vazn: 1.3 },
+  repair: { nom: 'Repair', izoh: 'Jonni to‘liq tiklaydi', rang: '#3ede72', zarar: 0, vazn: 0.7 },
+  magnit: { nom: 'Magnit', izoh: 'Yo‘lga yopishadi: burilish oson, o‘zi sekinlaydi', rang: '#f1f4ff', zarar: 0, vazn: 1.1 },
+};
+export const TURLAR = Object.keys(QUROL);
+// Hammasi ms. himoya: portlab qaytgandan keyin tegmaslik vaqti, dam: kuchli zarbadan keyingi nafas.
+export const MUDDAT = { shield: 5000, nitro: 2400, tormoz: 1100, magnit: 7000, olik: 2600, himoya: 2200, dam: 1100, buyum: 6000 };
+
+// Yo‘ldagi qatorlar: hammasi to‘g‘ri joyda, har qatorda uchta. Haydovchi qaysi biriga yurishni tanlaydi.
+const QATOR = [130, 270, 420, 540, 655, 790, 940, 1070, 1225, 1370, 1525, 1790], YON = [4.3, 0, -4.3];
+// Oldida o‘tkir burilish bor qatorlarda Magnit ko‘proq chiqadi.
+const otkir = s => { let k = 0; for (let q = 20; q < 150; q += H) k = Math.max(k, Math.abs(K[Math.floor(((s + q) % UZUNLIK) / H) % N])); return k > 0.025 };
+export const BUYUMLAR = QATOR.flatMap((s, q) => YON.map(d => ({ ...nuqta(s, d), s, d, q, burilish: otkir(s) })));
+export function turTanla(b, tas, band = []) {
+  const v = TURLAR.map(t => band.includes(t) ? 0 : QUROL[t].vazn * (t === 'magnit' && b.burilish ? 2.5 : 1)); let r = tas() * v.reduce((a, c) => a + c, 0);
+  for (let i = 0; i < v.length; i++) if (v[i] && (r -= v[i]) <= 0) return TURLAR[i]; return 'nitro';
+}
+
+// Zarba mashinaga nima qiladi. tez: tezlikning qolgan qismi, itar: turtki m/s, bur: aylanib ketish rad/s, karaxt: boshqaruvsiz vaqt, s.
+export const TASIR = {
+  shunt: { tez: 0.3, itar: 3, bur: 5, karaxt: 0.8 },
+  mine: { tez: 0.35, itar: 2, bur: 5, karaxt: 0.7 },
+  bolt: { tez: 0.86, itar: 0, bur: 0.5, karaxt: 0 },
+  shock: { tez: 0.5, itar: 0, bur: 1.2, karaxt: 0.25 },
+  barge: { tez: 0.96, itar: 9, bur: 0.8, karaxt: 0.15 },
+};
+// nx, nz: zarba yo‘nalishi (dunyo o‘qlarida), ish: qaysi tomonga aylanadi (1 yoki -1).
+export function tasir(m, tur, nx = 0, nz = 0, ish = 1) {
+  const T = TASIR[tur]; if (!T) return;
+  for (let g = 0; g < 4; g++) m.w[g] *= T.tez;
+  m.dunyoTezlik(m.vx * T.tez + nx * T.itar, m.vz * T.tez + nz * T.itar); m.r += ish * T.bur; m.karaxt = Math.max(m.karaxt, T.karaxt);
+}
+// Nitro kuchi, m/s². Orqaga ishlatilsa manfiy: havo tormozi.
+export const NITRO = 10, TORMOZ = -20;
+
+// Magnit yordami: ushlashni fizika oshiradi (Mashina.magnit), bu yerda esa haydovchiga yordam. Yo‘lni o‘zi ushlab turadi,
+// burilish tezligidan oshsa sekinlatadi. O‘yinchining ruli ustun qoladi: qatorni o‘zi tanlaydi.
+// qolgan: Magnit tugashigacha soniya. Oxirida oddiy shinaga mos tezlikkacha tushiradi, aks holda burilish o‘rtasida uchib ketardi.
+export function magnitYordam(m, k, qolgan) {
+  const y = m._y ?? yaqin(m.x, m.z), v = m.tezlik; if (m.orqaga || m.u < 5 || Math.cos(m.yaw) * y.tx - Math.sin(m.yaw) * y.tz < 0.3) return k;
+  const n = nuqta(y.s + 5 + v * 0.42, y.d * 0.55 - (k.rul < 0 ? 2.6 : k.rul > 0 ? -2.6 : 0) * Math.abs(k.rul)); let f = Math.atan2(-(n.z - m.z), n.x - m.x) - m.yaw; f = Math.atan2(Math.sin(f), Math.cos(f));
+  const kuch = Math.min(1, m.magnit * 1.5), yop = 1 + 1.2 * Math.min(1, Math.max(0, (qolgan - 0.4) / 0.8)), g = 9.81 * m.p.mu * yop * 0.86; let eng = 95;
+  for (let q = 0; q < 24 + v * v / 26; q += H) eng = Math.min(eng, Math.sqrt(g / Math.max(Math.abs(K[Math.floor(((y.s + q) % UZUNLIK) / H) % N]), 1e-4) + 2 * 11 * Math.max(0, q - 3)));
+  const ort = v - eng, rul = Math.max(-1, Math.min(1, f * 4.5));
+  return { ...k, rul: (k.rul || 0) * (1 - kuch) + rul * kuch, gaz: ort > 0 ? 0 : k.gaz, tormoz: Math.max(k.tormoz || 0, ort > 0.8 ? Math.min(1, ort * 0.3) : 0) };
+}

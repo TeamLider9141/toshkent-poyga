@@ -1,6 +1,6 @@
 // Sinov uchun o‘yinchi: haqiqiy serverga ulanadi, xohlangan pingni qo‘shib beradi (TCP kabi tartib saqlanadi).
 import { spawn } from 'node:child_process'; import WebSocket from 'ws';
-import { Mashina } from '../umumiy/fizika.js'; import { YOL, nuqta, startJoy } from '../umumiy/yol.js'; import { Soat, Uzoq, yoz, oqi, HOLAT, VAQT, BIR, HAMMA, HZ } from '../umumiy/tarmoq.js'; import { haydovchi } from './avtopilot.mjs';
+import { Mashina } from '../umumiy/fizika.js'; import { YOL, nuqta, startJoy } from '../umumiy/yol.js'; import { Soat, Uzoq, yoz, oqi, HOLAT, VAQT, SNARYAD, BIR, HAMMA, HZ, oqiJism } from '../umumiy/tarmoq.js'; import { haydovchi } from './avtopilot.mjs';
 export const kut = ms => new Promise(r => setTimeout(r, ms)), hozir = () => performance.now();
 export const yoq = () => new Promise((ok, no) => { const p = spawn(process.execPath, [new URL('../server.js', import.meta.url).pathname], { env: { ...process.env, PORT: '0' } }); let s = ''; p.stdout.on('data', d => { s += d; const m = s.match(/localhost:(\d+)/); if (m) ok({ port: +m[1], p, jurnal: () => s }) }); p.stderr.on('data', d => { s += d; process.stderr.write(d) }); p.on('exit', c => no(new Error('server to‘xtadi: ' + c + s))) });
 export class Mijoz {
@@ -15,6 +15,7 @@ export class Mijoz {
     if (!bin) { const m = JSON.parse(d); this.kel.push(m); if (m.t === 'kirdi') Object.assign(this, { id: m.id, kod: m.kod, kalit: m.kalit }); if (m.t === 'xona') this.xona = m; this.kutuv = this.kutuv.filter(k => !(k.f(m) && (k.ok(m), true))); return }
     const v = new DataView(d); this.bayt += d.byteLength; this.paket++;
     if (v.getUint8(0) === VAQT) return this.soat.qosh(v.getFloat64(1, true), v.getFloat64(9, true), hozir());
+    if (v.getUint8(0) === SNARYAD) { this.jism = oqiJism(v); return }
     for (let i = 0; i < v.getUint8(1); i++) { const j = 2 + i * HAMMA, id = v.getUint8(j); this.bosib.set(id, v.getFloat32(j + 1 + BIR, true)); if (id === this.id) continue; let u = this.uzoq.get(id); if (!u) this.uzoq.set(id, u = new Uzoq()); u.qabul(oqi(v, j + 1), this.soat.hozir(hozir())) }
   }
   kutish(f, ms = 5000) { if (typeof f === 'string') { const t = f; f = m => m.t === t } return new Promise((ok, no) => { const x = setTimeout(() => no(new Error('kelmadi: ' + f)), ms); this.kutuv.push({ f, ok: m => { clearTimeout(x); ok(m) } }) }) }

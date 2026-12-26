@@ -140,7 +140,9 @@ export class Sahna {
   joyla(id, h, dt) {
     const o = this.mash.get(id); if (!o) return; o.g.position.set(h.x, 0, h.z); o.g.rotation.y = h.yaw; o.ayl -= h.tez / o.p.gildirak * dt; const uz = o.g.position.distanceToSquared(this.kam.position), past = !h.oz && uz > (this.past ? 500 : 2500); o.yaqinM.G.visible = !past; o.uzoqM.G.visible = past; const M = past ? o.uzoqM : o.yaqinM;
     M.og.rotation.set(h.og || 0, 0, h.eg || 0); for (const w of M.gil) w.rotation.set(0, w.old ? h.rul || 0 : 0, h.qulf && !w.old ? 0 : o.ayl); o.stop.material.size = h.tormoz ? 1.7 : .8; o.stop.material.opacity = h.tormoz ? 1 : .55;
-    o.g.visible = !!h.oz || uz > 18;// kamera ichiga kirib qolgan mashina ekranni to‘smasin
+    // Raketa yoki mina zarbasi: mashina havoda bir marta ag‘darilib tushadi. Faqat ko‘rinish, fizika tekislikda qoladi.
+    if (o.hop) { o.hop.t += dt; const u = Math.min(1, o.hop.t / .85), a = u < 1 ? u * u * (3 - 2 * u) * Math.PI * 2 * o.hop.ish : 0; for (const G of [o.yaqinM.G, o.uzoqM.G]) { G.rotation.x = a; G.position.set(0, 7.2 * u * (1 - u) + .6 * (1 - Math.cos(a)), -.6 * Math.sin(a)) } if (u >= 1) o.hop = null }
+    o.g.visible = !o.yoq && !o.mil && (!!h.oz || uz > 18);// kamera ichiga kirib qolgan mashina ekranni to‘smasin
     if (o.yor) { o.yor.visible = uz < 14000 && uz > 45; const k = Math.max(.32, Math.sqrt(uz) / 27); o.yor.scale.set(4.2 * k, .79 * k, 1); o.yor.position.y = 1.75 + .55 * k }
     // Tutun va iz.
     const c = Math.cos(h.yaw), n = Math.sin(h.yaw), q = [-1, 1].map(t => [h.x - o.p.b * c + t * o.p.iz / 2 * n, h.z + o.p.b * n + t * o.p.iz / 2 * c]);
@@ -148,6 +150,7 @@ export class Sahna {
       if (o.izE && Math.hypot(q[0][0] - o.izE[0][0], q[0][1] - o.izE[0][1]) < 6) { if (Math.hypot(q[0][0] - o.izE[0][0], q[0][1] - o.izE[0][1]) > .5) { const a = this.izG.attributes.position; for (let i = 0; i < 2; i++) { const [x0, z0] = o.izE[i], [x1, z1] = q[i], d = Math.hypot(x1 - x0, z1 - z0), wx = (z1 - z0) / d * .11, wz = -(x1 - x0) / d * .11, P = []; tort(P, [x0 - wx, .028, z0 - wz], [x0 + wx, .028, z0 + wz], [x1 - wx, .028, z1 - wz], [x1 + wx, .028, z1 + wz]); const j = this.ii++ % this.in; a.array.set(P, j * 18); a.addUpdateRange(j * 18, 18) } a.needsUpdate = true; o.izE = q } } else o.izE = q;
     } else o.izE = null;
   }
+  agdar(id) { const o = this.mash.get(id); if (o) o.hop = { t: 0, ish: Math.random() < .5 ? -1 : 1 } }
   izTozala() { this.izG.attributes.position.array.fill(0); this.izG.attributes.position.clearUpdateRanges(); this.izG.attributes.position.needsUpdate = true }
   svetofor(n) { this.svet.forEach((q, i) => q.material.color.setHex(n === 'yashil' ? 0x2dff6a : i < n ? 0xff2b2b : 0x2a1115)) }
 

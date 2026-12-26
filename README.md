@@ -1,6 +1,6 @@
 # Toshkent poyga
 
-Brauzerda o‘ynaladigan mashina poygasi. Bir kishi xona ochadi va 6 xonali kod oladi, qolganlar shu kod va ismi bilan kiradi. Bitta xonada 8 tagacha o‘yinchi.
+Brauzerda o‘ynaladigan mashina poygasi, Blur (2010) uslubidagi aslahalar bilan. Bir kishi xona ochadi va 6 xonali kod oladi, qolganlar shu kod va ismi bilan kiradi. Bitta xonada 8 tagacha o‘yinchi.
 
 ## Ishga tushirish
 
@@ -24,13 +24,34 @@ Boshqa qurilmada ochilmasa, odatda kompyuterning xavfsizlik devori 3200-portni t
 | W S yoki ↑ ↓ | gaz, tormoz va orqaga |
 | A D yoki ← → | burilish |
 | Bo‘sh joy | qo‘l tormozi, sirpanish |
+| E yoki J | aslahani oldinga ishlatish |
+| Q yoki K | aslahani orqaga ishlatish |
+| 1 2 3 yoki Tab | aslaha tanlash |
 | R | trassaga qaytish |
 | C | kamera |
 | Esc | sozlama |
 
-Telefonda ekran tugmalari chiqadi. Geympad ham ulanadi: RT gaz, LT tormoz, A qo‘l tormozi, Y trassaga qaytish.
+Telefonda ekran tugmalari chiqadi. Geympad ham ulanadi: RT gaz, LT tormoz, A qo‘l tormozi, RB aslaha oldinga, LB orqaga, X keyingi aslaha, Y trassaga qaytish.
 
 Sozlamada kadr tezligi 50 dan 100 gacha tanlanadi. Brauzer monitor tezligidan oshira olmaydi: 60 Hz ekranda 100 tanlansa ham 60 chiqadi. Fizika har doim sekundiga 120 marta hisoblanadi, shuning uchun FPS mashinaning yurishiga ta’sir qilmaydi.
+
+## Aslahalar
+
+Yo‘ldagi belgilar ustidan o‘tsangiz, aslaha olasiz. Bir vaqtda 3 tagacha saqlanadi, olingan belgi 6 soniyada qayta chiqadi.
+
+| Aslaha | Oldinga | Orqaga | Zarar |
+|---|---|---|---|
+| Shunt | oldindagi eng yaqin raqibni quvib uradi | yo‘lda to‘siq bo‘lib qoladi | 35 |
+| Bolt | ketma-ket 3 ta o‘q; mina va Shunt’ni ham yo‘q qiladi | orqaga 3 ta o‘q | 9 × 3 |
+| Shock | birinchi ketayotganning oldiga 3 ta chaqmoq maydoni | xuddi shu | 16 |
+| Barge | 13 metr ichidagilarni itaradi, minalarni yo‘q qiladi | xuddi shu | 12 |
+| Mine | oldinga uloqtiriladi | orqaga qo‘yiladi | 30 |
+| Shield | 5 soniya hech narsa tegmaydi | xuddi shu | |
+| Nitro | 2,4 soniya keskin tezlanish | keskin tormoz | |
+| Repair | jonni to‘liq tiklaydi | xuddi shu | |
+| Magnit | 7 soniya yo‘lga yopishadi, burilish oldidan o‘zi sekinlaydi, rulni silliqlaydi | xuddi shu | |
+
+Jon 100. Devorga qattiq urilish ham jonni oladi, lekin o‘zi portlatmaydi. Jon tugasa mashina portlaydi va 2,6 soniyadan keyin to‘la jon bilan qaytadi. Sizni Shunt quvlayotgan bo‘lsa, ekranda masofasi chiqadi: keskin chetga qoching, qalqon yoqing yoki orqaga Bolt oting.
 
 ## Fayllar
 
@@ -40,7 +61,9 @@ Sozlamada kadr tezligi 50 dan 100 gacha tanlanadi. Brauzer monitor tezligidan os
 | `umumiy/mashinalar.js` | mashinalar va shina sozlamalari |
 | `umumiy/yol.js` | trassa |
 | `umumiy/tarmoq.js` | paket formati, raqibni silliq ko‘rsatish, vaqtni moslash |
+| `umumiy/qurol.js` | aslahalar soni, joyi va mashinaga ta’siri |
 | `server.js` | xonalar, aylana va marra hakamligi |
+| `jang.js` | aslahalar hakami: kim oldi, kimga tegdi, jon |
 | `web/` | sahifa, 3D sahna, ovoz |
 | `sinov/` | sinovlar va o‘lchovlar |
 | `godot/` | alohida Godot prototipi, bu o‘yinga bog‘liq emas |
@@ -48,7 +71,7 @@ Sozlamada kadr tezligi 50 dan 100 gacha tanlanadi. Brauzer monitor tezligidan os
 ## Tekshirish
 
 ```bash
-npm test                       # fizika va xona sinovlari, 40 soniyacha
+npm test                       # fizika, xona va aslaha sinovlari, 40 soniyacha
 npm run olchov                 # eski va yangi fizika yonma-yon
 node sinov/klaviatura.mjs      # faqat klaviatura bilan haydab bo‘ladimi
 node sinov/aylana.mjs          # uch mashinaning aylana vaqti

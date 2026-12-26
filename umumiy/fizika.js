@@ -5,7 +5,7 @@
 import { MASHINALAR, SHINA } from './mashinalar.js';
 
 export const QADAM = 1 / 120;
-const BOLAK = 4, G = 9.81, RO = 1.225, SEKIN = 3;// SEKIN: bundan past tezlikda sirpanish shu tezlikka nisbatan olinadi
+const BOLAK = 4, G = 9.81, RO = 1.225, SEKIN = 3, BOSH = {};// SEKIN: bundan past tezlikda sirpanish shu tezlikka nisbatan olinadi
 const cheg = (x, a, b) => x < a ? a : x > b ? b : x;
 
 // Pacejka egri chizig‘ining B si: cho‘qqi aynan sirpanish = 1 da turadi, kp va ap ma’noli son bo‘lib qoladi.
@@ -25,6 +25,8 @@ export class Mashina {
   constructor(tur, yol = null) {
     this.tur = tur; this.p = { ...MASHINALAR[tur] }; this.S = { ...SHINA, _B: undefined }; this.yol = yol;
     this.w = new Float64Array(4); this.yuk = new Float64Array(4); this.slip = { k: 0, af: 0, ar: 0 }; this.dog = new Float64Array(4);
+    // Aslaha ta’siri. nitro: qo‘shimcha tezlanish m/s² (manfiy: tormoz), magnit: 0..1 yo‘lga yopishish, qalqon: turtki o‘tmaydi, karaxt: boshqaruvsiz qolgan vaqt, s.
+    this.nitro = 0; this.magnit = 0; this.qalqon = false; this.karaxt = 0;
     this.qoy(0, 0, 0);
   }
   qoy(x, z, yaw, tez = 0) {
@@ -58,7 +60,8 @@ export class Mashina {
   }
 
   qadam(k) {
-    const { p, S } = this, L = p.a + p.b, h = QADAM / BOLAK;
+    const { p, S } = this, L = p.a + p.b, h = QADAM / BOLAK, yop = 1 + 1.2 * this.magnit;
+    if (this.karaxt > 0) { this.karaxt -= QADAM; k = BOSH }
     let gaz = cheg(k.gaz || 0, 0, 1), tor = cheg(k.tormoz || 0, 0, 1);
     // To‘xtab turib tormoz 0,25 s bosilsa, orqaga yuradi.
     if (tor > 0.1 && !gaz && this.tezlik < 0.6) { this.tur0 += QADAM; if (this.tur0 > 0.25) this.orqaga = true } else if (!this.orqaga) this.tur0 = 0;
@@ -69,7 +72,7 @@ export class Mashina {
     const tez = Math.abs(this.u), bf = tez > 1 ? Math.atan2(this.v + this.r * p.a, tez) : 0;
     const erk = Math.atan(S.ap) * (S.rulErk + 3 * cheg(1 - tez / 9, 0, 1)), 
       // Tezlik oshgani sari rul torayadi: shinalar ushlab tura oladigan burilish + ozgina zaxira.
-      eng = Math.min(0.61, Math.atan(L * p.mu * G / (tez * tez + 1)) + S.rulQosh), xoh = cheg(k.rul || 0, -1, 1) * eng;
+      eng = Math.min(0.61, Math.atan(L * p.mu * G * yop / (tez * tez + 1)) + S.rulQosh), xoh = cheg(k.rul || 0, -1, 1) * eng;
     const nish = this.u > 0 ? cheg(cheg(xoh, bf - erk, bf + erk), -0.7, 0.7) : xoh, tezR = (k.rul ? S.rulTez : 5) * QADAM;
     this.rul += cheg(nish - this.rul, -tezR, tezR);
 
@@ -91,7 +94,7 @@ export class Mashina {
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
 
     for (let q = 0; q < BOLAK; q++) {
-      const pas = 0.5 * RO * p.cla * this.u * this.u, W = p.massa * G + pas;
+      const pas = 0.5 * RO * p.cla * this.u * this.u, W = p.massa * G * yop + pas;
       const dx = p.massa * this.ax * p.cg / L, dy = p.massa * this.ay * p.cg / p.iz;
       const F0 = W * p.b / L / 2, R0 = W * p.a / L / 2;
       const Fz = this.yuk;// 0 old chap, 1 old o‘ng, 2 orqa chap, 3 orqa o‘ng
@@ -126,9 +129,10 @@ export class Mashina {
         this.dog[g] = ro;
       }
       X -= 0.5 * RO * p.cda * this.u * Math.abs(this.u);
+      if (this.nitro > 0) X += this.nitro * p.massa * cheg(1 - this.u / 88, 0, 1) * 1.6; else if (this.nitro < 0 && this.u > 6) X += this.nitro * p.massa;
       // Yashirin yordam: orqa cho‘qqidan o‘tib ketsa, ortiqcha burilish yumshatiladi (ESC). Qo‘l tormozida o‘chadi.
       const ort = Math.abs(Math.atan2(this.v - this.r * p.b, Math.max(tez, SEKIN))) - S.ap;
-      if (ort > 0 && !k.qol) M -= cheg(this.r, -2, 2) * p.inersiya * Math.min(ort * 40, 7);
+      if (ort > 0 && !k.qol && this.karaxt <= 0) M -= cheg(this.r, -2, 2) * p.inersiya * Math.min(ort * 40, 7);
       const ax = X / p.massa, ay = Y / p.massa;
       this.u += (ax + this.r * this.v) * h; this.v += (ay - this.r * this.u) * h; this.r += M / p.inersiya * h;
       const f = 1 - Math.exp(-h / 0.07); this.ax += (ax - this.ax) * f; this.ay += (ay - this.ay) * f;
@@ -153,6 +157,7 @@ export class Mashina {
 
 // Mashina-mashina: har mashina bo‘ylab uchta doira. Har qurilma faqat o‘z mashinasini suradi, boshqasini egasi suradi.
 export function toqnash(m, r) {
+  if (m.qalqon) return 0;// qalqon ichidagini turtib bo‘lmaydi, ikkinchisi o‘zi chetga chiqadi
   const q = MASHINALAR[r.tur], dx = r.x - m.x, dz = r.z - m.z; if (dx * dx + dz * dz > 49) return 0;
   const R1 = m.p.en / 2, R2 = q.en / 2, l1 = m.p.uzun / 2 - R1, l2 = q.uzun / 2 - R2; let eng = 0, b = null;
   for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) {
@@ -162,6 +167,6 @@ export function toqnash(m, r) {
   if (!b) return 0;
   const { nx, nz, px, pz } = b; m.x -= nx * Math.min(eng * 0.5, 0.06); m.z -= nz * Math.min(eng * 0.5, 0.06);
   const vx = m.vx + m.r * pz, vz = m.vz - m.r * px, qn = (vx - r.vx) * nx + (vz - r.vz) * nz; if (qn <= 0) return 0;
-  const jami = 1 / (1 / m.p.massa + 1 / q.massa), J = qn * jami * 1.15; m.turt(px * 0.45, pz * 0.45, -nx * J, -nz * J);
+  const jami = 1 / (1 / m.p.massa + (r.qalqon ? 0 : 1 / q.massa)), J = qn * jami * 1.15; m.turt(px * 0.45, pz * 0.45, -nx * J, -nz * J);
   m.zarba = Math.max(m.zarba, qn); return qn;
 }

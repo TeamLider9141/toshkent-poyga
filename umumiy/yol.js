@@ -56,7 +56,7 @@ export const YOL = {
     const nx = -y.nx * t, nz = -y.nz * t; m.x += nx * eng; m.z += nz * eng;// n: devordan yo‘lga
     const vx = m.vx + m.r * pz, vz = m.vz - m.r * px, vn = vx * nx + vz * nz; if (vn >= 0) return;
     const qo = pz * nx - px * nz, J = -vn * 1.15 / (1 / m.p.massa + qo * qo / m.p.inersiya), vt = vx * y.tx + vz * y.tz, Jt = -Math.sign(vt) * Math.min(0.12 * J, Math.abs(vt) * m.p.massa * 0.5);
-    m.turt(px, pz, nx * J + y.tx * Jt, nz * J + y.tz * Jt); m.zarba = Math.max(m.zarba, -vn);
+    m.turt(px, pz, nx * J + y.tx * Jt, nz * J + y.tz * Jt); m.zarba = Math.max(m.zarba, -vn); m.devorga = Math.max(m.devorga || 0, -vn);
     // Devorga tekkan mashina yo‘l bo‘ylab to‘g‘rilanadi: o‘yinchi tiqilib qolmasin.
     let f = Math.atan2(-y.tz, y.tx) - m.yaw; f = Math.atan2(Math.sin(f), Math.cos(f)); if (Math.abs(f) < 1.2) m.r += f * 0.12;
   },

@@ -1,5 +1,5 @@
 // Tarmoq paketlari va raqib mashinani bashorat qilish. Brauzer, server va sinovlar shu bitta faylni ishlatadi.
-export const HOLAT = 1, VAQT = 2, BIR = 27, HAMMA = 32, HZ = 30;// paket turlari; BIR: bitta holat uzunligi (turisiz), HAMMA: serverdan har o‘yinchiga
+export const HOLAT = 1, VAQT = 2, SNARYAD = 3, JISM = 19, BIR = 27, HAMMA = 32, HZ = 30;// paket turlari; BIR: bitta holat uzunligi (turisiz), HAMMA: serverdan har o‘yinchiga
 export const BAYROQ = { tormoz: 1, qol: 2, gaz: 4, orqaga: 8 };
 const c16 = x => Math.max(-32767, Math.min(32767, Math.round(x)));
 
@@ -13,6 +13,15 @@ export function yoz(m, k, t, sakrash) {
 }
 export function oqi(d, o) {// o: bayroq turgan joy
   return { bay: d.getUint8(o), sakrash: d.getUint16(o + 1, true), t: d.getUint32(o + 3, true) / 4, x: d.getFloat32(o + 7, true), z: d.getFloat32(o + 11, true), yaw: d.getInt16(o + 15, true) / 1e4, vx: d.getInt16(o + 17, true) / 200, vz: d.getInt16(o + 19, true) / 200, r: d.getInt16(o + 21, true) / 2000, rul: d.getInt8(o + 23) / 150, ayl: d.getUint8(o + 24) * 40, iz: d.getUint8(o + 25) / 255, uz: d.getUint8(o + 26) };
+}
+
+// Uchayotgan snaryadlar (Shunt, Bolt): server sekundiga 30 marta yuboradi. nish: kimni quvlayapti, 255 bo‘lsa hech kimni.
+export function yozJism(q, t) {
+  const b = new ArrayBuffer(6 + q.length * JISM), d = new DataView(b); d.setUint8(0, SNARYAD); d.setUint8(1, q.length); d.setUint32(2, Math.max(0, Math.round(t * 4)), true);
+  q.forEach((j, i) => { const o = 6 + i * JISM; d.setUint16(o, j.n, true); d.setFloat32(o + 2, j.x, true); d.setFloat32(o + 6, j.z, true); d.setFloat32(o + 10, j.vx, true); d.setFloat32(o + 14, j.vz, true); d.setUint8(o + 18, j.nish ?? 255) }); return b;
+}
+export function oqiJism(d) {
+  const t = d.getUint32(2, true) / 4; return Array.from({ length: d.getUint8(1) }, (_, i) => { const o = 6 + i * JISM, nish = d.getUint8(o + 18); return { n: d.getUint16(o, true), t, x: d.getFloat32(o + 2, true), z: d.getFloat32(o + 6, true), vx: d.getFloat32(o + 10, true), vz: d.getFloat32(o + 14, true), nish: nish === 255 ? null : nish } });
 }
 
 const bur = a => Math.atan2(Math.sin(a), Math.cos(a));
