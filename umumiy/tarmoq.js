@@ -1,5 +1,6 @@
 // Tarmoq paketlari va raqib mashinani bashorat qilish. Brauzer, server va sinovlar shu bitta faylni ishlatadi.
 export const HOLAT = 1, VAQT = 2, SNARYAD = 3, JISM = 19, BIR = 27, HAMMA = 32, HZ = 30;// paket turlari; BIR: bitta holat uzunligi (turisiz), HAMMA: serverdan har o‘yinchiga
+export const KOD = 3;// xona kodi necha xonali: server shuncha beradi, sahifa shuncha kutadi
 export const BAYROQ = { tormoz: 1, qol: 2, gaz: 4, orqaga: 8 };
 const c16 = x => Math.max(-32767, Math.min(32767, Math.round(x)));
 

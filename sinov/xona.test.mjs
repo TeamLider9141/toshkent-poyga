@@ -11,13 +11,21 @@ const toxtat = c => c.forEach(m => clearInterval(m.yurish));
 describe('xona', { concurrency: true }, () => {
 test('xona, ro‘yxat, ranglar, xatolar', async t => {
   const s = await yoq(); t.after(() => s.p.kill()); const c = await xonaOch(s.port, 8); const x = c[7].xona;
-  assert.match(c[0].kod, /^\d{6}$/); assert.equal(x.oy.length, 8); assert.equal(new Set(x.oy.map(o => o.rang)).size, 8, 'ranglar takrorlanmaydi'); assert.deepEqual(x.oy.slice(0, 3).map(o => o.mashina), ['jiguli', 'jiguli', 'bmw'].slice(0, 1).concat(['bmw', 'batmobil']));
+  assert.match(c[0].kod, /^\d{3}$/); assert.equal(x.oy.length, 8); assert.equal(new Set(x.oy.map(o => o.rang)).size, 8, 'ranglar takrorlanmaydi'); assert.deepEqual(x.oy.slice(0, 3).map(o => o.mashina), ['jiguli', 'jiguli', 'bmw'].slice(0, 1).concat(['bmw', 'batmobil']));
   const d = new Mijoz(s.port); await d.ochiq; let q = d.kutish('xato'); d.yubor({ t: 'kir', kod: c[0].kod, ism: 'X' }); assert.match((await q).m, /to‘la/); q = d.kutish('xato'); d.yubor({ t: 'kir', kod: '99999x', ism: 'X' }); assert.match((await q).m, /yo‘q/);
   q = c[1].kutish(m => m.t === 'xona' && m.oy[1].mashina === 'batmobil'); c[1].yubor({ t: 'tanla', mashina: 'batmobil', rang: x.oy[1].rang }); await q;
   const eski = c[2].xona.oy[2].rang; c[2].yubor({ t: 'tanla', mashina: 'bmw', rang: x.oy[0].rang }); await kut(60); assert.equal(c[2].xona.oy[2].rang, eski, 'band rang berilmaydi');
   q = c[0].kutish('xato'); c[0].yubor({ t: 'boshla' }); assert.match((await q).m, /tayyor emas/); c[3].yubor({ t: 'boshla' }); c[3].yubor({ t: 'sozla', aylana: 5 }); await kut(60); assert.equal(c[0].xona.holat, 'lobbi'); assert.equal(c[0].xona.aylana, 3, 'faqat bosh o‘yinchi sozlaydi');
   c[7].yubor({ t: 'chiq' }); await kut(50); q = d.kutish('kirdi'); d.yubor({ t: 'kir', kod: c[0].kod, ism: '  Bot1\u0000\u202e ', mashina: '__proto__', rang: 'qizil' }); await q; await kut(50); const o = d.xona.oy.at(-1); assert.equal(o.ism, 'Bot1 2'); assert.equal(o.mashina, 'jiguli');
   c[0].yubor({ t: 'chiq' }); await kut(50); assert.equal(c[1].xona.bosh, c[1].id, 'bosh o‘yinchi almashadi'); for (const m of [...c, d]) m.ws.terminate();
+});
+
+// Uch xonali kod atigi 1000 ta, shuning uchun takror chiqishi oddiy hol: server to‘lguncha ham kodlar har xil bo‘lishi kerak.
+test('server to‘lguncha kodlar takrorlanmaydi', { timeout: 30000 }, async t => {
+  const s = await yoq(); t.after(() => s.p.kill()); const c = []; t.after(() => c.forEach(m => m.ws.terminate())); const och = async () => { const m = new Mijoz(s.port); c.push(m); await m.ochiq; return m };
+  for (let i = 0; i < 300; i++) { const m = await och(), q = m.kutish('kirdi'); m.yubor({ t: 'yarat', ism: 'B' + i }); await q }
+  assert.equal(new Set(c.map(m => m.kod)).size, 300); assert.ok(c.every(m => /^\d{3}$/.test(m.kod)));
+  const m = await och(), q = m.kutish('xato'); m.yubor({ t: 'yarat', ism: 'Ortiqcha' }); assert.match((await q).m, /to‘la/);
 });
 
 test('poyga: tartib, vaqt, uzilib qaytish, keyin ikkinchi poyga', { timeout: 90000 }, async t => {

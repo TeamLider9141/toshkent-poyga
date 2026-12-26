@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#18224f">
 <title>Toshkent poyga</title>
-<meta name="description" content="Do‘stlar bilan bir tarmoqda, 6 xonali kod orqali mashina poygasi">
+<meta name="description" content="Do‘stlar bilan bir tarmoqda, 3 xonali kod orqali mashina poygasi">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231257b0'/%3E%3Cpath d='M9 8h6l8 8-8 8H9l8-8z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preload" href="/web/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/web/uslub.css">
@@ -22,11 +22,11 @@
   <fieldset class="garaj"><legend>Mashina</legend><div id="mashinalar"></div></fieldset>
   <fieldset class="ranglar"><legend>Rang</legend><div id="ranglar"></div></fieldset>
   <button id="yarat" class="asosiy">Xona ochish</button>
-  <form id="kirForm" class="kirForm" novalidate><label for="kod">Do‘stingiz bergan kod</label><div class="qator"><span class="raqam"><b>01</b><input id="kod" inputmode="numeric" maxlength="7" placeholder="000 000" autocomplete="off"><i class="bayroq">UZ</i></span><button>Kirish</button></div></form>
+  <form id="kirForm" class="kirForm" novalidate><label for="kod">Do‘stingiz bergan kod</label><div class="qator"><span class="raqam"><b>01</b><input id="kod" inputmode="numeric" maxlength="3" placeholder="000" autocomplete="off"><i class="bayroq">UZ</i></span><button>Kirish</button></div></form>
 </main>
 
 <section id="lobbi" class="panel" aria-label="Xona">
-  <div class="kodBlok"><p>Xona kodi</p><span class="raqam katta"><b>01</b><output id="xonaKod">000 000</output><i class="bayroq">UZ</i></span><p id="manzil" class="manzil"></p><button id="nusxa" class="yengil">Havolani nusxalash</button></div>
+  <div class="kodBlok"><p>Xona kodi</p><span class="raqam katta"><b>01</b><output id="xonaKod">000</output><i class="bayroq">UZ</i></span><p id="manzil" class="manzil"></p><button id="nusxa" class="yengil">Havolani nusxalash</button></div>
   <ul id="royxat" class="royxat"></ul>
   <details id="almash"><summary>Mashina va rangni almashtirish</summary><div id="mashinalar2"></div><div id="ranglar2"></div></details>
   <fieldset class="aylanalar"><legend>Aylanalar soni</legend><div id="aylanalar"></div></fieldset>

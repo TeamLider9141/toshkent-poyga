@@ -2,7 +2,7 @@
   "name": "toshkent-poyga",
   "version": "0.1.0",
   "private": true,
-  "description": "Bir tarmoqda, 6 xonali kod bilan o‘ynaladigan mashina poygasi",
+  "description": "Bir tarmoqda, 3 xonali kod bilan o‘ynaladigan mashina poygasi",
   "type": "module",
   "main": "server.js",
   "scripts": {

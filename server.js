@@ -1,8 +1,8 @@
-// Toshkent poyga serveri: sahifani beradi, o‘yinchilarni 6 xonali kod bilan xonaga yig‘adi, holatlarni tarqatadi.
+// Toshkent poyga serveri: sahifani beradi, o‘yinchilarni 3 xonali kod bilan xonaga yig‘adi, holatlarni tarqatadi.
 // Har mashinani egasining qurilmasi hisoblaydi (boshqaruvda kechikish yo‘q), aylana va marra hisobini esa server yuritadi.
 import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import zlib from 'node:zlib';
 import { randomInt, randomBytes } from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { WebSocketServer } from 'ws';
-import { MASHINALAR, RANGLAR } from './umumiy/mashinalar.js'; import { UZUNLIK, yaqin, startJoy } from './umumiy/yol.js'; import { HOLAT, VAQT, BIR, HAMMA, HZ, oqi } from './umumiy/tarmoq.js'; import { Jang } from './jang.js';
+import { MASHINALAR, RANGLAR } from './umumiy/mashinalar.js'; import { UZUNLIK, yaqin, startJoy } from './umumiy/yol.js'; import { HOLAT, VAQT, BIR, HAMMA, HZ, KOD, oqi } from './umumiy/tarmoq.js'; import { Jang } from './jang.js';
 
 const PORT = +(process.env.PORT ?? 3200), ILDIZ = path.dirname(fileURLToPath(import.meta.url)), ENG_KOP = 8, XONALAR = 300, AYLANALAR = [1, 2, 3, 5];
 const KUTISH = 4500, MARRADAN_KEYIN = 45e3, JOY_SAQLASH = 25e3, BOSH_XONA = 20 * 60e3, ENG_TEZ = 95;
@@ -74,7 +74,7 @@ function tugadimi(X) {
 const AMAL = {
   yarat(ws, m) {
     if (ws.x) return; if (xonalar.size >= XONALAR) return xato(ws, 'Server to‘la. Birozdan keyin urinib ko‘ring.');
-    let kod; do kod = String(randomInt(1e6)).padStart(6, '0'); while (xonalar.has(kod));
+    let kod; do kod = String(randomInt(10 ** KOD)).padStart(KOD, '0'); while (xonalar.has(kod));
     const X = { kod, bosh: null, holat: 'lobbi', aylana: 3, oy: [], natija: new Map(), vaqt: hozir(), start: 0, muddat: 0 }; xonalar.set(kod, X); joyla(ws, X, m); log(`xona ${kod}: ochildi`);
   },
   kir(ws, m) {
