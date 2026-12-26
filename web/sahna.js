@@ -1,6 +1,7 @@
 // 3D dunyo: kechki Toshkent, trassa, mashinalar, tutun va kamera. Qurilmaga yengil bo‘lishi uchun soyalar hisoblanmaydi,
 // binolar, daraxtlar va chiroqlar bir nechta umumiy bo‘lakka birlashtirilgan.
 import * as T from 'three';
+import { Tutun, MashinaEffekti } from './effekt.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MASHINALAR } from '/umumiy/mashinalar.js';
@@ -100,11 +101,28 @@ export class Sahna {
     [['Somsa issiq', 150, 1, '#d8432b'], ['Choy damlandi', 520, 1, '#0f7f5d'], ['Metro 5 daqiqa', 905, -1, '#1257b0'], ['Non tandirdan', 1290, 1, '#b5661a'], ['Tez, lekin ehtiyot', 1640, 1, '#6a2f8f']].forEach(([y, q, t, r]) => { const n = nuqta(q, t * (DEVOR + 7)), g = new T.Group(), e = new T.Mesh(new T.PlaneGeometry(9, 4.2), new T.MeshBasicMaterial({ side: T.DoubleSide, map: rasm(512, 240, (c, w, h) => { c.fillStyle = r; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.13)'; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(i * 90 - 40, h); c.lineTo(i * 90 + 5, h - 70); c.lineTo(i * 90 + 50, h); c.fill() } c.fillStyle = '#fff'; c.font = '700 66px Barlow, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(y, w / 2, h / 2 - 8, w - 50) }) })); e.position.y = 6.6; const u = new T.Mesh(new T.CylinderGeometry(.18, .22, 5, 6), m(0x444a55)); u.position.y = 2.4; g.add(e, u); g.position.set(n.x, 0, n.z); g.rotation.y = n.yaw - Math.PI / 2 + t * .45; s.add(g) });
   }
   effekt() {
-    // Tutun: bitta umumiy nuqtalar to‘plami.
-    const n = this.tn = 160, g = new T.BufferGeometry(); this.tu = Array.from({ length: n }, () => ({ u: 0 })); this.ti = 0; g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('q', new T.BufferAttribute(new Float32Array(n * 2), 2).setUsage(T.DynamicDrawUsage));
-    this.tutun = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { m: { value: this.nurT }, p: { value: 500 } }, vertexShader: 'attribute vec2 q;varying float a;uniform float p;void main(){a=q.y;vec4 v=modelViewMatrix*vec4(position,1.);gl_PointSize=min(q.x*p/max(-v.z,.5),420.);gl_Position=projectionMatrix*v;}', fragmentShader: 'uniform sampler2D m;varying float a;void main(){gl_FragColor=vec4(vec3(.86,.82,.84),texture2D(m,gl_PointCoord).a*a);}' })); this.tutun.frustumCulled = false; this.s.add(this.tutun);
+    this.tutun = new Tutun(this.s);
     // Shina izlari: aylanma ro‘yxat.
-    const k = this.in = 900, e = new T.BufferGeometry(); e.setAttribute('position', new T.BufferAttribute(new Float32Array(k * 18), 3).setUsage(T.DynamicDrawUsage)); this.izG = e; this.ii = 0; const iz = new T.Mesh(e, new T.MeshBasicMaterial({ color: 0x121216, transparent: true, opacity: .42, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })); iz.frustumCulled = false; this.s.add(iz);
+    const k = this.in = 900, e = this.izG = new T.BufferGeometry();
+    this.ii = 0;
+    for (const [key,size] of [['position',3],['uv',2],['color',4]]) {
+      e.setAttribute(key,new T.BufferAttribute(new Float32Array(k*6*size),size).setUsage(T.DynamicDrawUsage));
+    }
+    const map=rasm(64,128,(ctx,w,h)=>{
+      const gradient=ctx.createLinearGradient(0,0,w,0);
+      for (const [x,a] of [[0,0],[.08,.8],[.48,1],[.93,.85],[1,0]]) gradient.addColorStop(x,'rgba(255,255,255,'+a+')');
+      ctx.fillStyle=gradient; ctx.fillRect(0,0,w,h);
+      ctx.globalCompositeOperation='destination-out';
+      for(const x of [14,25,38,49]) { ctx.globalAlpha=.52; ctx.fillRect(x,0,2,h) }
+      for(let i=0;i<1400;i++){
+        ctx.globalAlpha=Math.random()*.43;
+        ctx.fillRect(Math.random()*w,Math.random()*h,1,3);
+      }
+    },true);
+    const iz=new T.Mesh(e,new T.MeshBasicMaterial({map,vertexColors:true,color:0x100f18,transparent:true,opacity:.67,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
+    iz.material.forceSinglePass=true;
+    iz.frustumCulled=false;
+    this.s.add(iz);
   }
   async yukla(foiz) {
     const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); let n = 0; const nom = Object.keys(MASHINALAR).flatMap(t => [t, t + '-uzoq']);
@@ -114,14 +132,14 @@ export class Sahna {
     const p = MASHINALAR[tur], g = this.model[f].clone(), kuz = new T.Group(), gil = []; let boyoq = null; g.updateMatrixWorld(true);
     for (const o of [...g.children]) {
       const nm = o.name; o.traverse(q => { if (q.material?.name === 'boyoq') { boyoq ??= q.material.clone(); q.material = boyoq } });
-      if (nm.startsWith('gild')) { const old = nm[4] === 'F', pv = new T.Group(); pv.position.set(old ? p.a : -p.b, p.gildirak, (nm[5] === 'L' ? -1 : 1) * p.iz / 2); pv.rotation.order = 'YXZ'; o.position.x += p.mx - pv.position.x; o.position.y -= pv.position.y; o.position.z -= pv.position.z; pv.add(o); pv.old = old; gil.push(pv) } else { o.position.x += p.mx; kuz.add(o) }
+      if (nm.startsWith('gild')) { const old = nm[4] === 'F', pv = new T.Group(); pv.position.set(old ? p.a : -p.b, p.gildirak, (nm[5] === 'L' ? -1 : 1) * p.iz / 2); pv.rotation.order = 'YXZ'; o.position.x += p.mx - pv.position.x; o.position.y -= pv.position.y; o.position.z -= pv.position.z; pv.add(o); pv.old = old; pv.indeks = (old ? 0 : 2) + (nm[5] === 'L' ? 0 : 1); gil.push(pv) } else { o.position.x += p.mx; kuz.add(o) }
     }
     if (tur === 'jiguli') { kuz.position.y = -.075; kuz.rotation.z = -.012 }
     const c = new T.Color(rang); if (tur === 'batmobil') c.multiplyScalar(.3).add(new T.Color(.008, .008, .01)); boyoq?.color.copy(c); const G = new T.Group(), og = new T.Group(); og.add(kuz); G.add(og, ...gil); return { G, og, gil, boyoq };
   }
   // Ro‘yxat uchun kichik rasm.
   rasmi(tur) {
-    const p0 = { jiguli: 9.4, bmw: 10.6, batmobil: 12 }[tur] ?? 12, w = 276, h = 138, s = new T.Scene(), k = new T.PerspectiveCamera(p0, 2, .1, 60), n = this._nusxa(tur, tur, '#dfe5ee'), p = MASHINALAR[tur]; s.add(n.G, new T.HemisphereLight(0xffffff, 0x8a8f99, 2.2)); const q = new T.DirectionalLight(0xffffff, 2.4); q.position.set(3, 6, 5); s.add(q); k.position.set(p.mx + 8.2, 3.1, 13); k.lookAt(p.mx, .52, 0);
+    const p0 = { jiguli: 9.4, bmw: 10.6, batmobil: 12, chiron: 10.2, aventador: 10.4, italia: 10 }[tur] ?? 12, w = 276, h = 138, s = new T.Scene(), k = new T.PerspectiveCamera(p0, 2, .1, 60), n = this._nusxa(tur, tur, MASHINALAR[tur].rang ?? '#dfe5ee'), p = MASHINALAR[tur]; s.add(n.G, new T.HemisphereLight(0xffffff, 0x8a8f99, 2.2)); const q = new T.DirectionalLight(0xffffff, 2.4); q.position.set(3, 6, 5); s.add(q); k.position.set(p.mx + 8.2, 3.1, 13); k.lookAt(p.mx, .52, 0);
     const t = new T.WebGLRenderTarget(w, h, { samples: 4, colorSpace: T.SRGBColorSpace }), a = new Uint8Array(w * h * 4), e = this.r.toneMapping; this.r.setRenderTarget(t); this.r.setClearColor(0, 0); this.r.clear(); this.r.render(s, k); this.r.readRenderTargetPixels(t, 0, 0, w, h, a); this.r.setRenderTarget(null); this.r.toneMapping = e; t.dispose();
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), d = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((h - 1 - y) * w + x) * 4, al = a[i + 3] / 255 || 1; for (let m = 0; m < 3; m++) d.data[j + m] = 255 * Math.min(1, (a[i + m] / 255 / al)) ** .454; d.data[j + 3] = a[i + 3] } g.putImageData(d, 0, 0); return c.toDataURL('image/png');
   }
@@ -131,27 +149,59 @@ export class Sahna {
     const tekis = (w, h, m, x, y) => { const q = new T.Mesh(new T.PlaneGeometry(w, h).rotateX(-Math.PI / 2), m); q.position.set(x, y, 0); g.add(q); return q }, qo = (r, o) => new T.MeshBasicMaterial({ map: this.nurT, color: r, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, fog: false });
     const soya = tekis(p.uzun * 1.25, p.en * 1.5, new T.MeshBasicMaterial({ map: this.nurT, color: 0x000000, transparent: true, opacity: .85, depthWrite: false }), p.mx, .03); soya.renderOrder = 1;
     const nur = tekis(p.uzun * 1.75, p.en * 2.5, qo(rang, .75), p.mx, .045); nur.renderOrder = 2; const fara = tekis(19, 8, qo(0xfff0cf, .3), p.mx + p.uzun / 2 + 7.5, .05); fara.renderOrder = 2;
-    const tq = new T.BufferGeometry(); tq.setAttribute('position', new T.Float32BufferAttribute([p.mx - p.uzun / 2 + .06, p.gildirak + .36, p.en * .37, p.mx - p.uzun / 2 + .06, p.gildirak + .36, -p.en * .37], 3)); const stop = new T.Points(tq, new T.PointsMaterial({ map: this.nurT, color: 0xff2a22, size: .9, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); g.add(stop);
     let yor = null; if (ism) { const mt = new T.SpriteMaterial({ depthTest: false, transparent: true, map: rasm(512, 96, (c, w, h) => { c.font = '600 54px Barlow, sans-serif'; const L = Math.min(w - 20, c.measureText(ism).width + 56), x = (w - L) / 2; c.fillStyle = 'rgba(14,20,44,.78)'; c.beginPath(); c.roundRect(x, 8, L, 78, 14); c.fill(); c.fillStyle = rang; c.fillRect(x + 14, 22, 9, 50); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ism, w / 2 + 10, 50, w - 90) }) }); yor = new T.Sprite(mt); yor.scale.set(4.2, .79, 1); yor.position.set(0, 2.35, 0); yor.renderOrder = 9; g.add(yor) }
-    const o = { id, tur, rang, ism, p, g, yaqinM, uzoqM, stop, nur, yor, ayl: 0, izq: 0, izE: null, og: 0, eg: 0 }; this.s.add(g); this.mash.set(id, o); return o;
+    const o = { id, tur, rang, ism, p, g, yaqinM, uzoqM, nur, yor, ayl: new Float64Array(4), izE: null, og: 0, eg: 0 }; o.fx = new MashinaEffekti(o); this.s.add(g); this.mash.set(id, o); return o;
   }
-  ol(id) { const e = this.mash.get(id); if (!e) return; this.s.remove(e.g); e.yor?.material.map.dispose(); e.yor?.material.dispose(); e.yaqinM.boyoq?.dispose(); e.uzoqM.boyoq?.dispose(); this.mash.delete(id) }
+  ol(id) { const e = this.mash.get(id); if (!e) return; this.s.remove(e.g); e.fx.yop(); for (const m of e.g.children) if (m.isMesh) { m.geometry.dispose(); m.material.dispose() } e.yor?.material.map.dispose(); e.yor?.material.dispose(); e.yaqinM.boyoq?.dispose(); e.uzoqM.boyoq?.dispose(); this.mash.delete(id) }
   // h: { x, z, yaw, og, eg, rul, tez (m/s), tormoz, iz 0..1 }
   joyla(id, h, dt) {
-    const o = this.mash.get(id); if (!o) return; o.g.position.set(h.x, 0, h.z); o.g.rotation.y = h.yaw; o.ayl -= h.tez / o.p.gildirak * dt; const uz = o.g.position.distanceToSquared(this.kam.position), past = !h.oz && uz > (this.past ? 500 : 2500); o.yaqinM.G.visible = !past; o.uzoqM.G.visible = past; const M = past ? o.uzoqM : o.yaqinM;
-    M.og.rotation.set(h.og || 0, 0, h.eg || 0); for (const w of M.gil) w.rotation.set(0, w.old ? h.rul || 0 : 0, h.qulf && !w.old ? 0 : o.ayl); o.stop.material.size = h.tormoz ? 1.7 : .8; o.stop.material.opacity = h.tormoz ? 1 : .55;
+    const o = this.mash.get(id); if (!o) return; o.g.position.set(h.x, 0, h.z); o.g.rotation.y = h.yaw;  const uz = o.g.position.distanceToSquared(this.kam.position), past = !h.oz && uz > (this.past ? 500 : 2500); o.yaqinM.G.visible = !past; o.uzoqM.G.visible = past; const M = past ? o.uzoqM : o.yaqinM;
+    M.og.rotation.set(h.og || 0, 0, h.eg || 0);
+    for (let i=0; i<4; i++) {
+      const omega = h.w?.[i] ?? (h.qulf && i>=2 ? 0 : h.tez / o.p.gildirak);
+      o.ayl[i] -= omega * dt;
+    }
+    for (const w of M.gil) w.rotation.set(0, w.old ? h.rul || 0 : 0, o.ayl[w.indeks]);
+    o.fx.yangila(o, h, Math.min(.1, dt), this, uz, past, M);
     // Raketa yoki mina zarbasi: mashina havoda bir marta ag‘darilib tushadi. Faqat ko‘rinish, fizika tekislikda qoladi.
     if (o.hop) { o.hop.t += dt; const u = Math.min(1, o.hop.t / .85), a = u < 1 ? u * u * (3 - 2 * u) * Math.PI * 2 * o.hop.ish : 0; for (const G of [o.yaqinM.G, o.uzoqM.G]) { G.rotation.x = a; G.position.set(0, 7.2 * u * (1 - u) + .6 * (1 - Math.cos(a)), -.6 * Math.sin(a)) } if (u >= 1) o.hop = null }
     o.g.visible = !o.yoq && !o.mil && (!!h.oz || uz > 18);// kamera ichiga kirib qolgan mashina ekranni to‘smasin
     if (o.yor) { o.yor.visible = uz < 14000 && uz > 45; const k = Math.max(.32, Math.sqrt(uz) / 27); o.yor.scale.set(4.2 * k, .79 * k, 1); o.yor.position.y = 1.75 + .55 * k }
-    // Tutun va iz.
-    const c = Math.cos(h.yaw), n = Math.sin(h.yaw), q = [-1, 1].map(t => [h.x - o.p.b * c + t * o.p.iz / 2 * n, h.z + o.p.b * n + t * o.p.iz / 2 * c]);
-    if (h.iz > .06) { o.izq += dt * (18 + 50 * h.iz); while (o.izq > 1) { o.izq--; const [x, z] = q[Math.random() < .5 ? 0 : 1], u = this.tu[this.ti++ % this.tn]; u.x = x; u.y = .25; u.z = z; u.vx = (h.vx || 0) * .18 + Math.random() - .5; u.vz = (h.vz || 0) * .18 + Math.random() - .5; u.u = u.U = .7 + Math.random() * .7; u.k = h.iz }
-      if (o.izE && Math.hypot(q[0][0] - o.izE[0][0], q[0][1] - o.izE[0][1]) < 6) { if (Math.hypot(q[0][0] - o.izE[0][0], q[0][1] - o.izE[0][1]) > .5) { const a = this.izG.attributes.position; for (let i = 0; i < 2; i++) { const [x0, z0] = o.izE[i], [x1, z1] = q[i], d = Math.hypot(x1 - x0, z1 - z0), wx = (z1 - z0) / d * .11, wz = -(x1 - x0) / d * .11, P = []; tort(P, [x0 - wx, .028, z0 - wz], [x0 + wx, .028, z0 + wz], [x1 - wx, .028, z1 - wz], [x1 + wx, .028, z1 + wz]); const j = this.ii++ % this.in; a.array.set(P, j * 18); a.addUpdateRange(j * 18, 18) } a.needsUpdate = true; o.izE = q } } else o.izE = q;
-    } else o.izE = null;
+    // Shina izi faqat sirpanishda qoladi.
+    if (h.iz > .06 && uz < 6400) this.shinaIzi(o,h);
+    else o.izE = null;
   }
   agdar(id) { const o = this.mash.get(id); if (o) o.hop = { t: 0, ish: Math.random() < .5 ? -1 : 1 } }
-  izTozala() { this.izG.attributes.position.array.fill(0); this.izG.attributes.position.clearUpdateRanges(); this.izG.attributes.position.needsUpdate = true }
+  shinaIzi(o,h) {
+    const c=Math.cos(h.yaw), n=Math.sin(h.yaw);
+    const q=[-1,1].map(t=>[h.x-o.p.b*c+t*o.p.iz*.5*n,h.z+o.p.b*n+t*o.p.iz*.5*c]);
+    const prev=o.izE;
+    if (prev) {
+      const d=Math.hypot(q[0][0]-prev[0][0],q[0][1]-prev[0][1]);
+      if (d<.32) return;
+      if (d<7) {
+        const {position,uv,color}=this.izG.attributes;
+        const width=o.p.en*.062;
+        for(let i=0;i<2;i++){
+          const [x0,z0]=prev[i], [x1,z1]=q[i];
+          const len=Math.hypot(x1-x0,z1-z0);
+          if (len<.001) continue;
+          const wx=(z1-z0)/len*width,wz=(x0-x1)/len*width,verts=[];
+          tort(verts,[x0-wx,.021,z0-wz],[x0+wx,.021,z0+wz],[x1-wx,.021,z1-wz],[x1+wx,.021,z1+wz]);
+          const j=this.ii++%this.in;
+          position.array.set(verts,j*18);
+          uv.array.set([0,0,1,0,0,len,1,0,1,len,0,len],j*12);
+          for(let v=0;v<6;v++) color.setXYZW(j*6+v,1,1,1,Math.min(1,h.iz*1.35));
+          for(const attr of [position,uv,color]){
+            attr.addUpdateRange(j*6*attr.itemSize,6*attr.itemSize);
+            attr.needsUpdate=true;
+          }
+        }
+      }
+    }
+    o.izE=q;
+  }
+  izTozala() { this.tutun.tozala(); for(const o of this.mash.values()) o.izE=null; this.izG.attributes.position.array.fill(0); this.izG.attributes.position.clearUpdateRanges(); this.izG.attributes.position.needsUpdate = true }
   svetofor(n) { this.svet.forEach((q, i) => q.material.color.setHex(n === 'yashil' ? 0x2dff6a : i < n ? 0xff2b2b : 0x2a1115)) }
 
   // Orqadan quvuvchi kamera: prujina bilan ergashadi, tezlikda kengayadi, tormozda engashadi.
@@ -172,11 +222,11 @@ export class Sahna {
   }
   siljit(fx, fy) { const { clientWidth: w, clientHeight: h } = this.r.domElement; if (fx || fy) this.kam.setViewOffset(w, h, w * fx, h * fy, w, h); else this.kam.clearViewOffset() }
   olchov(olcham = this.olcham) {
-    this.olcham = olcham; const c = this.r.domElement, w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, 2) * olcham; this.r.setPixelRatio(pr); this.r.setSize(w, h, false); this.kam.aspect = w / h; this.kam.updateProjectionMatrix(); this.tutun.material.uniforms.p.value = h * pr * .8; void c;
+    this.olcham = olcham; const c = this.r.domElement, w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, 2) * olcham; this.r.setPixelRatio(pr); this.r.setSize(w, h, false); this.kam.aspect = w / h; this.kam.updateProjectionMatrix();
   }
   chiz(dt) {
-    this.vaqt += dt; this.gumbazOsmon.position.copy(this.kam.position); const p = this.tutun.geometry.attributes.position, q = this.tutun.geometry.attributes.q;
-    this.tu.forEach((u, i) => { if (u.u > 0) { u.u -= dt; u.x += u.vx * dt; u.z += u.vz * dt; u.y += dt * .9; const e = 1 - u.u / u.U; p.setXYZ(i, u.x, u.y, u.z); q.setXY(i, 1 + e * 3.4, Math.max(0, .34 * u.k * (1 - e))) } else q.setXY(i, 0, 0) }); p.needsUpdate = q.needsUpdate = true;
-    this.r.render(this.s, this.kam); this.izG.attributes.position.clearUpdateRanges();
+    this.vaqt += dt; this.gumbazOsmon.position.copy(this.kam.position);
+    this.tutun.chiz(dt);
+    this.r.render(this.s, this.kam); for (const a of Object.values(this.izG.attributes)) a.clearUpdateRanges();
   }
 }
