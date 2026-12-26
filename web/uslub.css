@@ -20,10 +20,22 @@ legend, .maydon, .kirForm > label, .kodBlok > p { font-size: 16px; font-weight: 
 .asosiy { background: var(--sariq); color: var(--qora); font-weight: 700; font-size: 20px; padding: 13px 18px; border-radius: 10px } .asosiy:hover { background: #ffd65e } .asosiy:disabled { background: #7f9dc8; color: #0b2c5c; cursor: default }
 .yengil { background: none; padding: 6px 0; text-align: left; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px } .yengil:hover { text-decoration-thickness: 2px }
 
-#mashinalar, #mashinalar2 { display: grid; gap: 4px; margin-top: 6px }
+#mashinalar, #mashinalar2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 6px }
+:is(#mashinalar, #mashinalar2) .msh { grid-template-columns: 1fr; gap: 0; padding: 4px 3px 7px; justify-items: center; text-align: center; background-color: #093b802e }
+:is(#mashinalar, #mashinalar2) .msh:hover { background-color: #ffffff20 }
+:is(#mashinalar, #mashinalar2) .msh[aria-pressed=true] { background: var(--oq) }
+:is(#mashinalar, #mashinalar2) .msh b { font-size: 15px; text-wrap: balance }
+:is(#mashinalar, #mashinalar2) .msh span { font-size: 13px }
+@media (max-height: 790px), (max-width: 640px) {
+  :is(#mashinalar, #mashinalar2) { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  :is(#mashinalar, #mashinalar2) .msh img { width: min(100%, 88px); height: 40px }
+  :is(#mashinalar, #mashinalar2) .msh span { display: none }
+  :is(#mashinalar, #mashinalar2) .msh b { font-size: clamp(12px, 3.5vw, 14px); overflow-wrap: anywhere }
+  #kirish { gap: 12px; padding: 18px }
+}
 .msh { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; padding: 6px 10px 6px 6px; border-radius: 9px; background: none; text-align: left } .msh:hover { background: #ffffff14 } .msh[aria-pressed=true] { background: var(--oq); color: var(--qora) }
 .msh img { width: 92px; height: 46px; object-fit: contain } .msh b { display: block; font-size: 18px; font-weight: 700; line-height: 1.15 } .msh span { font-size: 15px; color: var(--och) } .msh[aria-pressed=true] span { color: #474d58 }
-#ranglar, #ranglar2 { display: flex; gap: 8px; margin-top: 8px } .rng { flex: 1; max-width: 38px; aspect-ratio: 1; border-radius: 50%; background: var(--r); box-shadow: 0 0 0 2px var(--kok), 0 0 0 3px #ffffff80 } .rng[aria-pressed=true] { box-shadow: 0 0 0 3px var(--kok), 0 0 0 7px var(--oq) } .rng:disabled { opacity: .22; cursor: default }
+#ranglar, #ranglar2 { display: flex; gap: 9px; margin-top: 10px } .rng { padding: 0; flex: 1; max-width: 38px; aspect-ratio: 1; border-radius: 50%; background: var(--r); box-shadow: 0 0 0 2px var(--kok), 0 0 0 3px #ffffff80 } .rng[aria-pressed=true] { box-shadow: 0 0 0 3px var(--kok), 0 0 0 7px var(--oq) } .rng:disabled { opacity: .22; cursor: default }
 
 /* Havola bilan kirgan odamga avval kod va “Kirish” ko‘rinadi. */
 [data-kod] #kirish > h1, [data-kod] #kirish > .maydon { order: -2 } [data-kod] #kirForm { order: -1; border: 0; padding: 0 } [data-kod] #kirForm button { background: var(--sariq); color: var(--qora) } [data-kod] #yarat { order: 2; background: none; color: var(--oq); font-size: 17px; font-weight: 600; padding: 2px; text-decoration: underline; text-underline-offset: 3px }

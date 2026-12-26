@@ -49,15 +49,35 @@ export const startJoy = i => ({ s: -6 - i * 8, d: i % 2 ? -3 : 3 });
 export const YOL = {
   joy(m) { const y = m._y ??= { i: -1, en: EN }; return yaqin(m.x, m.z, y.i, y) },
   devor(m) {
-    const y = yaqin(m.x, m.z, m._y.i, m._y); if (Math.abs(y.d) < DEVOR - 4) return;
-    const c = Math.cos(m.yaw), s = Math.sin(m.yaw), hl = m.p.uzun / 2 - 0.1, mx = m.p.mx, he = m.p.en / 2; let eng = 0, px = 0, pz = 0;
-    const t = Math.sign(y.d); for (const a of [-hl, hl]) for (const b of [-he, he]) { const wx = (a + mx) * c - b * s, wz = -(a + mx) * s - b * c, k = (y.d + wx * y.nx + wz * y.nz) * t - DEVOR; if (k > eng) { eng = k; px = wx; pz = wz } }
-    if (!eng) return;
-    const nx = -y.nx * t, nz = -y.nz * t; m.x += nx * eng; m.z += nz * eng;// n: devordan yo‘lga
-    const vx = m.vx + m.r * pz, vz = m.vz - m.r * px, vn = vx * nx + vz * nz; if (vn >= 0) return;
-    const qo = pz * nx - px * nz, J = -vn * 1.15 / (1 / m.p.massa + qo * qo / m.p.inersiya), vt = vx * y.tx + vz * y.tz, Jt = -Math.sign(vt) * Math.min(0.12 * J, Math.abs(vt) * m.p.massa * 0.5);
-    m.turt(px, pz, nx * J + y.tx * Jt, nz * J + y.tz * Jt); m.zarba = Math.max(m.zarba, -vn);
-    // Devorga tekkan mashina yo‘l bo‘ylab to‘g‘rilanadi: o‘yinchi tiqilib qolmasin.
-    let f = Math.atan2(-y.tz, y.tx) - m.yaw; f = Math.atan2(Math.sin(f), Math.cos(f)); if (Math.abs(f) < 1.2) m.r += f * 0.12;
+    const y = yaqin(m.x, m.z, m._y.i, m._y);
+    const t = Math.sign(y.d);
+    if (Math.abs(y.d) < DEVOR - 4) { m.devorTomon = 0; return }
+    const c = Math.cos(m.yaw), s = Math.sin(m.yaw);
+    const old = (c * y.nx - s * y.nz) * t;
+    const en = Math.abs(-s * y.nx - c * y.nz) * m.p.en / 2;
+    const chet = Math.abs(y.d) + en + Math.abs(old) * (m.p.uzun / 2 - .1) + old * m.p.mx;
+    const kir = chet - DEVOR;
+    // Burun devorga parallel bo‘lganda burchak ichkariga siljiydi.
+    // Shu oraliqni yangi urilish deb hisoblamaymiz.
+    const oraliq = Math.min(.9, .42 + Math.abs(old) * 3);
+    if (kir < -oraliq || (kir < 0 && m.devorTomon !== t)) { m.devorTomon = 0; return }
+
+    // Burchakdan qayta-qayta impuls bermay, faqat devor ichiga yo‘nalgan
+    // tezlikni kesamiz. Devordan uzoqlashishga hech qanday to‘siq yo‘q.
+    const nx = y.nx * t, nz = y.nz * t;
+    const vx = m.vx, vz = m.vz, vn = vx * nx + vz * nz;
+    const vt = vx * y.tx + vz * y.tz;
+    if (kir > 0) { m.x -= nx * kir; m.z -= nz * kir }
+    if (vn < -.3 && old <= 0) { m.devorTomon = 0; return }
+    m.devorTomon = t;
+    const yon = vt - Math.sign(vt) * Math.min(Math.abs(vt), Math.max(0, vn) * .035);
+    const oldinga = c * y.tx - s * y.tz >= -.15 ? 1 : -1;
+    const farq = Math.atan2(-y.tz * oldinga, y.tx * oldinga) - m.yaw;
+    const burchak = Math.atan2(Math.sin(farq), Math.cos(farq));
+    if (old * oldinga > 0 || Math.abs(vt) < 1) {
+      m.yaw += Math.max(-.045, Math.min(.045, burchak * .23));
+    }
+    if (m.r * t * oldinga > 0) m.r *= .24;
+    m.dunyoTezlik(yon * y.tx + Math.min(0, vn) * nx, yon * y.tz + Math.min(0, vn) * nz);
   },
 };

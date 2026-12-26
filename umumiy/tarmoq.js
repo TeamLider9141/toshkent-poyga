@@ -6,7 +6,7 @@ const c16 = x => Math.max(-32767, Math.min(32767, Math.round(x)));
 // Mashina holati -> 28 bayt. t: server vaqti, ms.
 export function yoz(m, k, t, sakrash) {
   const b = new ArrayBuffer(1 + BIR), d = new DataView(b), y = Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw));
-  d.setUint8(0, HOLAT); d.setUint8(1, (k.tormoz > 0.1 && !m.orqaga ? 1 : 0) | (k.qol ? 2 : 0) | (k.gaz > 0.1 ? 4 : 0) | (m.orqaga ? 8 : 0)); d.setUint16(2, sakrash, true); d.setUint32(4, Math.max(0, Math.round(t * 4)), true);
+  d.setUint8(0, HOLAT); d.setUint8(1, (k.tormoz > 0.1 && !m.orqaga ? 1 : 0) | (k.qol ? 2 : 0) | (k.gaz * (1 - (k.tormoz || 0)) > 0.1 ? 4 : 0) | (m.orqaga ? 8 : 0)); d.setUint16(2, sakrash, true); d.setUint32(4, Math.max(0, Math.round(t * 4)), true);
   d.setFloat32(8, m.x, true); d.setFloat32(12, m.z, true); d.setInt16(16, c16(y * 1e4), true); d.setInt16(18, c16(m.vx * 200), true); d.setInt16(20, c16(m.vz * 200), true); d.setInt16(22, c16(m.r * 2000), true);
   d.setInt8(24, Math.round(m.rul * 150)); d.setUint8(25, Math.min(255, m.ayl / 40)); d.setUint8(26, Math.round(m.iz * 255)); d.setUint8(27, m.uz);
   return b;

@@ -6,7 +6,7 @@ export function aylana(tur, jasorat, fps = 60) {
   let t = 0, yol = -20, s = UZUNLIK - 20, engV = 0, urildi = 0, engB = 0, yuz = 0; const vaqt = [];
   while (vaqt.length < 3 && t < 400) {
     m.kadr(h(m), 1 / fps); t += 1 / fps; const y = yaqin(m.x, m.z, m._y.i), ds = ((y.s - s + UZUNLIK * 1.5) % UZUNLIK) - UZUNLIK / 2; s = y.s; yol += ds;
-    engV = Math.max(engV, m.tezlik); if (m.zarba > 1) urildi++; if (m.tezlik > 8) engB = Math.max(engB, Math.abs(Math.atan2(m.v, m.u)) * 57.3); if (!yuz && m.tezlik > 27.78) yuz = t;
+    engV = Math.max(engV, m.tezlik); if (m.zarba > 1 || m.devorTomon) urildi++; if (m.tezlik > 8) engB = Math.max(engB, Math.abs(Math.atan2(m.v, m.u)) * 57.3); if (!yuz && m.tezlik > 27.78) yuz = t;
     if (yol >= UZUNLIK * vaqt.length) vaqt.push(t);
   }
   return { bir: vaqt[1] - vaqt[0], ikki: vaqt[2] - vaqt[1], engV: engV * 3.6, urildi, engB, yuz };

@@ -1,8 +1,8 @@
 // Sinov uchun o‘yinchi: haqiqiy serverga ulanadi, xohlangan pingni qo‘shib beradi (TCP kabi tartib saqlanadi).
-import { spawn } from 'node:child_process'; import WebSocket from 'ws';
+import { fileURLToPath } from 'node:url'; import { spawn } from 'node:child_process'; import WebSocket from 'ws';
 import { Mashina } from '../umumiy/fizika.js'; import { YOL, nuqta, startJoy } from '../umumiy/yol.js'; import { Soat, Uzoq, yoz, oqi, HOLAT, VAQT, BIR, HAMMA, HZ } from '../umumiy/tarmoq.js'; import { haydovchi } from './avtopilot.mjs';
 export const kut = ms => new Promise(r => setTimeout(r, ms)), hozir = () => performance.now();
-export const yoq = () => new Promise((ok, no) => { const p = spawn(process.execPath, [new URL('../server.js', import.meta.url).pathname], { env: { ...process.env, PORT: '0' } }); let s = ''; p.stdout.on('data', d => { s += d; const m = s.match(/localhost:(\d+)/); if (m) ok({ port: +m[1], p, jurnal: () => s }) }); p.stderr.on('data', d => { s += d; process.stderr.write(d) }); p.on('exit', c => no(new Error('server to‘xtadi: ' + c + s))) });
+export const yoq = () => new Promise((ok, no) => { const p = spawn(process.execPath, [fileURLToPath(new URL('../server.js', import.meta.url))], { env: { ...process.env, PORT: '0' } }); let s = ''; p.stdout.on('data', d => { s += d; const m = s.match(/localhost:(\d+)/); if (m) ok({ port: +m[1], p, jurnal: () => s }) }); p.stderr.on('data', d => { s += d; process.stderr.write(d) }); p.on('exit', c => no(new Error('server to‘xtadi: ' + c + s))) });
 export class Mijoz {
   constructor(port, { ping = 0, tebr = 0 } = {}) {
     this.k = { ping, tebr }; this.soat = new Soat(); this.uzoq = new Map(); this.kel = []; this.kutuv = []; this.bosib = new Map(); this.bayt = 0; this.paket = 0;
