@@ -29,7 +29,7 @@ export class Mashina {
   }
   qoy(x, z, yaw, tez = 0) {
     this.x = x; this.z = z; this.yaw = yaw; this.u = tez; this.v = 0; this.r = 0;
-    this.rul = 0; this.ax = this.ay = 0; this.og = this.ogT = this.eg = this.egT = 0;
+    this.sirpanish = 0; this.devorTomon = 0; this.rul = 0; this.ax = this.ay = 0; this.og = this.ogT = this.eg = this.egT = 0;
     this.uz = 1; this.almash = 0; this.orqaga = false; this.tur0 = 0; this.ayl = 900; this.zarba = 0; this.tash = 0; this.iz = 0;
     this.w.fill(tez / this.p.gildirak); this.qoldiq = 0;
     this.eski = { x: x - Math.cos(yaw) * tez * QADAM, z: z + Math.sin(yaw) * tez * QADAM, yaw, og: 0, eg: 0 };
@@ -44,11 +44,11 @@ export class Mashina {
   dunyoTezlik(vx, vz) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw); this.u = vx * c - vz * s; this.v = -vx * s - vz * c }
 
   // Kadr: k = { gaz 0..1, tormoz 0..1, rul -1..1, qol (qo‘l tormozi) }. Qolgan vaqt keyingi kadrga o‘tadi.
-  kadr(k, dt, qadamda) {
+  kadr(k, dt, qadamda, kirit) {
     this.qoldiq = Math.min(this.qoldiq + dt, 1);
     while (this.qoldiq >= QADAM - 1e-9) {
       this.qoldiq -= QADAM; const e = this.eski; e.x = this.x; e.z = this.z; e.yaw = this.yaw; e.og = this.og; e.eg = this.eg;
-      this.qadam(k); qadamda?.(this);
+      kirit?.(this.qoldiq); this.qadam(k); qadamda?.(this);
     }
   }
   // Ekranda ko‘rinadigan holat: ikki qadam orasidagi silliq joy.
@@ -65,13 +65,30 @@ export class Mashina {
     if (this.orqaga && (gaz || (!tor && this.tezlik < 0.3))) { this.orqaga = false; this.tur0 = 0 }
     if (this.orqaga) { gaz = tor; tor = 0 } else if (gaz && this.u < -0.8) tor = 1;
 
-    // Rul: oldingi shina cho‘qqidagi burchakdan oshmaydi. Shu chegara sirpanganda o‘z-o‘zidan teskari rul ham beradi.
-    const tez = Math.abs(this.u), bf = tez > 1 ? Math.atan2(this.v + this.r * p.a, tez) : 0;
-    const erk = Math.atan(S.ap) * (S.rulErk + 3 * cheg(1 - tez / 9, 0, 1)), 
-      // Tezlik oshgani sari rul torayadi: shinalar ushlab tura oladigan burilish + ozgina zaxira.
-      eng = Math.min(0.61, Math.atan(L * p.mu * G / (tez * tez + 1)) + S.rulQosh), xoh = cheg(k.rul || 0, -1, 1) * eng;
-    const nish = this.u > 0 ? cheg(cheg(xoh, bf - erk, bf + erk), -0.7, 0.7) : xoh, tezR = (k.rul ? S.rulTez : 5) * QADAM;
+    // Old o‘q yo‘nalishi va shinaning eng yaxshi sirpanish burchagi.
+    // VDrift CarDynamics::SetSteering, SuperTuxKart PlayerController::steer tamoyillari.
+    const tez = Math.abs(this.u), buyruq = cheg(k.rul || 0, -1, 1), bur = Math.abs(buyruq);
+    const bf = tez > 1 ? Math.atan2(this.v + this.r * p.a, tez) : 0;
+    const keng = cheg(1 - tez / 11, 0, 1), choqqi = Math.atan(S.ap);
+    const erk = choqqi * (S.rulErk + 4 * keng);
+    const eng = Math.min(.69, Math.atan(L * p.mu * G / (tez * tez + 1)) + S.rulQosh);
+    const devorga = this.devorTomon * buyruq > 0 && this.u > 0;
+    // Sirpanishga qarshi rul berganda old o‘qning yon tezligini ham hisobga olamiz.
+    const teskari = buyruq * this.r < 0 && buyruq * bf > 0 && this.u > 5;
+    const xoh = devorga ? 0 : buyruq * eng + (teskari ? bf * bur * .55 : 0);
+    const nish = this.u > 0 ? cheg(cheg(xoh, bf - erk, bf + erk), -.70, .70) : xoh;
+    // Tezlikda qisqa tugma tegishi bilan darhol to‘liq rul berilmaydi.
+    const tezR = (this.rul * nish < 0 ? 9 : !bur ? 7 : Math.min(S.rulTez, eng / .035)) * QADAM;
     this.rul += cheg(nish - this.rul, -tezR, tezR);
+
+    // Oddiy tormoz gazdan ustun. Qo‘l tormozi bilan drift alohida ishlaydi.
+    gaz *= 1 - tor;
+    const burilish = bur * cheg((this.u - 2) / 6, 0, 1);
+    // Orqa shina faqat yon yuk va tortish birga oshganda sirpanishga o‘tadi.
+    const yuk = cheg((Math.abs(this.ay) / (G * p.mu) - .52) / .43, 0, 1);
+    const barqaror = 1 - .72 * cheg((tez - 22) / 16, 0, 1);
+    const talab = k.qol || devorga || teskari ? 0 : gaz * gaz * yuk * burilish * barqaror;
+    this.sirpanish += (talab - this.sirpanish) * (1 - Math.exp(-QADAM * (talab > this.sirpanish ? 8 : 5)));
 
     // Uzatmalar qutisi.
     this.ayl = Math.max(900, this._ayl(this.uz));
@@ -102,12 +119,12 @@ export class Mashina {
         const old = g < 2, lx = old ? p.a : -p.b, ly = g % 2 ? -p.iz / 2 : p.iz / 2, fz = Math.max(0, Fz[g]);
         const bx = this.u - this.r * ly, by = this.v + this.r * lx, c = old ? Math.cos(this.rul) : 1, s = old ? Math.sin(this.rul) : 0;
         const vx = bx * c + by * s, vy = -bx * s + by * c, m = Math.max(Math.abs(vx), SEKIN);
-        // Qoplama: yo‘l chetidan chiqqan g‘ildirak o‘tda ozroq ushlaydi.
+        // Qoplama: yo‘l chetidan chiqqan g‘ildirak yo‘l yoqasida ozroq ushlaydi.
         let mu = p.mu * (old ? 1 : S.orqa) * cheg(1 - S.yuk * (fz / (old ? F0 : R0) - 1), 0.6, 1.15), qar = 0.013;
-        if (y) { const d = Math.abs(y.d + (lx * cy - ly * sy) * y.nx + (-lx * sy - ly * cy) * y.nz) - y.en; if (d > 0) { const t = Math.min(1, d / 0.6); mu *= 1 - 0.42 * t; qar += 0.055 * t; tash += t / 4 } }
+        if (y) { const d = Math.abs(y.d + (lx * cy - ly * sy) * y.nx + (-lx * sy - ly * cy) * y.nz) - y.en; if (d > 0) { const t = Math.min(1, d / 0.6); mu *= 1 - 0.09 * t; qar += 0.024 * t; tash += t / 4 } }
         const D = mu * fz, kap = (this.w[g] * p.gildirak - vx) / m, ta = vy / m;
-        const a1 = kap / S.kp, a2 = ta / S.ap, ro = Math.hypot(a1, a2), e = ro > 1e-6 ? D * shinaEgri(ro, S) / ro : 0;
-        let fx = e * a1; const fy = -e * a2;
+        const a1 = kap / S.kp, a2 = ta / (S.ap * (old ? 1 : 1 + .32 * this.sirpanish)), ro = Math.hypot(a1, a2), e = ro > 1e-6 ? D * shinaEgri(ro, S) / ro : 0;
+        let fx = e * a1; const fy = -e * a2 * S.yonUshlash * (old ? 1 : 1 - .105 * this.sirpanish);
         // G‘ildirak aylanishi. Sirpanish juda tez o‘zgaradi, shuning uchun qadam yarim-oshkormas hisoblanadi.
         const I = 1.1 + p.massa / 2500, kx = e / S.kp * p.gildirak / m;
         let T = 0;
@@ -115,7 +132,12 @@ export class Mashina {
           T = tort / 2; if (T * Math.sign(i) > 0) T *= cheg(1 - (Math.abs(kap) - S.kp) / S.kp * 1.6, 0.12, 1);// tortishni nazorat qilish
           T -= (this.w[g] - wo) * 55 + dvTor / 2;// orqa g‘ildiraklar bir-birini ushlaydi (LSD)
         }
-        let B = tor * D * p.gildirak * 1.12 * cheg(1 - (Math.abs(kap) - S.kp) / S.kp * 1.4, 0.05, 1);// ABS
+        // Burilishda shinaning yon kuchi uchun tormoz zaxirasi qoldiriladi.
+        const yon = Math.max(burilish, cheg(Math.abs(a2), 0, 1) * .7);
+        const zaxira = 1 - (old ? .42 : .38) * yon;
+        const limit = S.kp * zaxira;
+        const abs = cheg(1 - (Math.abs(kap) / limit - 1) * 1.6, .05, 1);
+        let B = tor * D * p.gildirak * 1.12 * zaxira * abs;
         if (k.qol && !old) B = Math.max(B, p.massa * G * 0.5 * p.gildirak);// qo‘l tormozi orqa g‘ildirakni qulflaydi
         B += qar * fz * p.gildirak;
         let w = this.w[g] + h * (T - fx * p.gildirak) / (I + h * p.gildirak * kx);
@@ -126,9 +148,9 @@ export class Mashina {
         this.dog[g] = ro;
       }
       X -= 0.5 * RO * p.cda * this.u * Math.abs(this.u);
-      // Yashirin yordam: orqa cho‘qqidan o‘tib ketsa, ortiqcha burilish yumshatiladi (ESC). Qo‘l tormozida o‘chadi.
-      const ort = Math.abs(Math.atan2(this.v - this.r * p.b, Math.max(tez, SEKIN))) - S.ap;
-      if (ort > 0 && !k.qol) M -= cheg(this.r, -2, 2) * p.inersiya * Math.min(ort * 40, 7);
+      // ESC orqa shina chegaraga yaqinlashganda burilishni yumshatadi. Qo‘l tormozida o‘chadi.
+      const ort = Math.abs(Math.atan2(this.v - this.r * p.b, Math.max(tez, SEKIN))) - S.ap * (.78 + .76 * this.sirpanish);
+      if (ort > 0 && !k.qol) M -= cheg(this.r, -2, 2) * p.inersiya * Math.min(ort * 65, 9);
       const ax = X / p.massa, ay = Y / p.massa;
       this.u += (ax + this.r * this.v) * h; this.v += (ay - this.r * this.u) * h; this.r += M / p.inersiya * h;
       const f = 1 - Math.exp(-h / 0.07); this.ax += (ax - this.ax) * f; this.ay += (ay - this.ay) * f;
