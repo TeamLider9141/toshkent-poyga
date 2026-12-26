@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AiProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/driver/ai_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+bot_name = "Qaldirg‘och"
+color = Color(0.98, 0.75, 0.2, 1)
+pace = 0.96
+aggression = 0.3
+risk = 0.3
+reserve = 20.0
+pulse_preference = 0.3
+shield_skill = 0.9

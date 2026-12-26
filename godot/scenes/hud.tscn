@@ -1,0 +1,508 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/ui/energy_bar.gd" id="bar"]
+[ext_resource type="PackedScene" path="res://scenes/ability_slot.tscn" id="slot"]
+[ext_resource type="Shader" path="res://scripts/ui/edge_glow.gdshader" id="edge"]
+
+[sub_resource type="ShaderMaterial" id="edge_paint"]
+shader = ExtResource("edge")
+shader_parameter/tint = Color(1, 0.2, 0.5, 1)
+shader_parameter/strength = 0.0
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 14.0
+content_margin_top = 8.4
+content_margin_right = 14.0
+content_margin_bottom = 8.4
+bg_color = Color(0.03, 0.04, 0.08, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="alarm"]
+content_margin_left = 18.0
+content_margin_top = 10.799999999999999
+content_margin_right = 18.0
+content_margin_bottom = 10.799999999999999
+bg_color = Color(0.35, 0.02, 0.12, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.3, 0.5, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="big"]
+content_margin_left = 34.0
+content_margin_top = 20.4
+content_margin_right = 34.0
+content_margin_bottom = 20.4
+bg_color = Color(0.03, 0.04, 0.08, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.15)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="barback"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0, 0, 0, 0.5)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="barfill"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(1, 0.3, 0.5, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="LabelSettings" id="huge"]
+font_size = 60
+outline_size = 10
+outline_color = Color(0, 0, 0, 0.6)
+
+[sub_resource type="LabelSettings" id="count"]
+font_size = 150
+outline_size = 20
+outline_color = Color(0, 0, 0, 0.6)
+
+[sub_resource type="LabelSettings" id="say"]
+font_size = 30
+outline_size = 9
+outline_color = Color(0, 0, 0, 0.75)
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("hud")
+slot_scene = ExtResource("slot")
+
+[node name="Edge" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("edge_paint")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="RaceInfo" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Rows" type="VBoxContainer" parent="RaceInfo"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Top" type="HBoxContainer" parent="RaceInfo/Rows"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Left" type="PanelContainer" parent="RaceInfo/Rows/Top"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 0)
+mouse_filter = 2
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Box" type="VBoxContainer" parent="RaceInfo/Rows/Top/Left"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PlaceRow" type="HBoxContainer" parent="RaceInfo/Rows/Top/Left/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Place" type="Label" parent="RaceInfo/Rows/Top/Left/Box/PlaceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "1"
+label_settings = SubResource("huge")
+
+[node name="PlaceTotal" type="Label" parent="RaceInfo/Rows/Top/Left/Box/PlaceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 22
+text = "/4-o‘rin"
+
+[node name="Lap" type="Label" parent="RaceInfo/Rows/Top/Left/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Aylana 1/3"
+
+[node name="Middle" type="CenterContainer" parent="RaceInfo/Rows/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="Warning" type="PanelContainer" parent="RaceInfo/Rows/Top/Middle"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+custom_minimum_size = Vector2(380, 0)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("alarm")
+
+[node name="Box" type="VBoxContainer" parent="RaceInfo/Rows/Top/Middle/Warning"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="WarningText" type="Label" parent="RaceInfo/Rows/Top/Middle/Warning/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Impuls kelmoqda!"
+horizontal_alignment = 1
+
+[node name="WarningHelp" type="Label" parent="RaceInfo/Rows/Top/Middle/Warning/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Qalqonni yoqing: K"
+horizontal_alignment = 1
+
+[node name="WarningBar" type="ProgressBar" parent="RaceInfo/Rows/Top/Middle/Warning/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 10)
+mouse_filter = 2
+theme_override_styles/background = SubResource("barback")
+theme_override_styles/fill = SubResource("barfill")
+step = 0.0
+show_percentage = false
+
+[node name="Right" type="PanelContainer" parent="RaceInfo/Rows/Top"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 0)
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Box" type="VBoxContainer" parent="RaceInfo/Rows/Top/Right"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Time" type="Label" parent="RaceInfo/Rows/Top/Right/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "0:00.00"
+
+[node name="Best" type="Label" parent="RaceInfo/Rows/Top/Right/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Eng yaxshi aylana: —"
+
+[node name="Order" type="Label" parent="RaceInfo/Rows/Top/Right/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "1. Siz"
+
+[node name="Space" type="Control" parent="RaceInfo/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Bottom" type="HBoxContainer" parent="RaceInfo/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="PowerBox" type="VBoxContainer" parent="RaceInfo/Rows/Bottom"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(540, 0)
+size_flags_horizontal = 0
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="Head" type="HBoxContainer" parent="RaceInfo/Rows/Bottom/PowerBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EnergyText" type="Label" parent="RaceInfo/Rows/Bottom/PowerBox/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Energiya 0"
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+
+[node name="DriftText" type="Label" parent="RaceInfo/Rows/Bottom/PowerBox/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+
+[node name="EnergyBar" type="Control" parent="RaceInfo/Rows/Bottom/PowerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 22)
+mouse_filter = 2
+script = ExtResource("bar")
+
+[node name="Slots" type="HBoxContainer" parent="RaceInfo/Rows/Bottom/PowerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Space" type="Control" parent="RaceInfo/Rows/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SpeedBox" type="PanelContainer" parent="RaceInfo/Rows/Bottom"]
+layout_mode = 2
+custom_minimum_size = Vector2(170, 0)
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Rows" type="VBoxContainer" parent="RaceInfo/Rows/Bottom/SpeedBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -8
+
+[node name="Speed" type="Label" parent="RaceInfo/Rows/Bottom/SpeedBox/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+label_settings = SubResource("huge")
+horizontal_alignment = 1
+
+[node name="Unit" type="Label" parent="RaceInfo/Rows/Bottom/SpeedBox/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "km/soat"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_top = 0.27
+anchor_right = 1.0
+anchor_bottom = 0.27
+text = ""
+label_settings = SubResource("say")
+horizontal_alignment = 1
+
+[node name="Count" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 14
+anchor_top = 0.42
+anchor_right = 1.0
+anchor_bottom = 0.42
+grow_vertical = 2
+text = ""
+label_settings = SubResource("count")
+horizontal_alignment = 1
+
+[node name="StartPanel" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="StartPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(620, 0)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("big")
+
+[node name="Rows" type="VBoxContainer" parent="StartPanel/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="StartPanel/Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "Impuls poygasi"
+
+[node name="Text" type="Label" parent="StartPanel/Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Burilishda drift qiling, energiya yig‘iladi. Uni impuls, qalqon yoki tezlanishga sarflang."
+autowrap_mode = 3
+
+[node name="Keys" type="GridContainer" parent="StartPanel/Panel/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 30
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="A0" type="Label" parent="StartPanel/Panel/Rows/Keys"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Yurish, burilish"
+
+[node name="B0" type="Label" parent="StartPanel/Panel/Rows/Keys"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "W A S D yoki strelkalar"
+theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
+
+[node name="A1" type="Label" parent="StartPanel/Panel/Rows/Keys"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Drift"
+
+[node name="B1" type="Label" parent="StartPanel/Panel/Rows/Keys"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Bo‘sh joy (Space)"
+theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
+
+[node name="A2" type="Label" parent="StartPanel/Panel/Rows/Keys"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Impuls: oldingi raqibni turtadi"
+
+[node name="B2" type="Label" parent="StartPanel/Panel/Rows/Keys"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "J"
+theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
+
+[node name="A3" type="Label" parent="StartPanel/Panel/Rows/Keys"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Qalqon: bitta impulsni ushlaydi"
+
+[node name="B3" type="Label" parent="StartPanel/Panel/Rows/Keys"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "K"
+theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
+
+[node name="A4" type="Label" parent="StartPanel/Panel/Rows/Keys"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Tezlanish"
+
+[node name="B4" type="Label" parent="StartPanel/Panel/Rows/Keys"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "L"
+theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
+
+[node name="A5" type="Label" parent="StartPanel/Panel/Rows/Keys"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Yo‘lga qaytish"
+
+[node name="B5" type="Label" parent="StartPanel/Panel/Rows/Keys"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "R"
+theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
+
+[node name="Go" type="Label" parent="StartPanel/Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Boshlash: Enter"
+horizontal_alignment = 1
+
+[node name="ResultPanel" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="ResultPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(560, 0)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("big")
+
+[node name="Rows" type="VBoxContainer" parent="ResultPanel/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="ResultTitle" type="Label" parent="ResultPanel/Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "1-o‘rin"
+
+[node name="Head" type="Label" parent="ResultPanel/Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "O‘rin, haydovchi, umumiy vaqt, eng yaxshi aylana"
+modulate = Color(1, 1, 1, 0.6)
+
+[node name="ResultRows" type="GridContainer" parent="ResultPanel/Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 26
+theme_override_constants/v_separation = 6
+columns = 4
+
+[node name="Again" type="Label" parent="ResultPanel/Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Qayta boshlash: Enter"
+horizontal_alignment = 1

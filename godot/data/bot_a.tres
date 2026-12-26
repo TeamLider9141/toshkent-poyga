@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AiProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/driver/ai_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+bot_name = "Lochin"
+color = Color(0.2, 0.55, 1, 1)
+pace = 0.98
+aggression = 0.8
+risk = 0.6
+reserve = 0.0
+pulse_preference = 0.65
+shield_skill = 0.6

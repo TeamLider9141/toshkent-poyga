@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# Windows fayli bayt-baytiga saqlanadi: CRLF bilan tushishi shart.
+*.bat -text
+*.glb binary
+*.woff2 binary

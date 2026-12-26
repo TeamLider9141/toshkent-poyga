@@ -1,0 +1,3 @@
+1-orinda o'yinda multiplayer optimizatsiya qilingan holatda bo'lishi kerak bo'ladi. o'yinda user lar dastlabgi MVP darajasida yasalgan race da ping pastroq (fps esa har bir devices qurilmasiga mos holatda 50-100 gacha tanlash imkoniyati bo'lishi)=> o'yin dastlab localhostda ip bo'yicha qo'lishadi, bir kishi game race yaratadi. kod xosil qilib berilganida, qolganlar ham o'sha kodni kiritgan holatda kirishadi, va ismlarini yozishadi, shunga qarab ro'yhat paydo bo'ladi, ro'yhatda kim qanaqa mashina va shu kabi narsalar tahlagani ko'rinib turishi kerak bo'ladi. (ideyasi https://tashkentdrive.com/en shundan olishing mumkin)
+
+
