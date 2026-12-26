@@ -100,6 +100,7 @@ export class Sahna {
     // LED ekranlar.
     [['Somsa issiq', 150, 1, '#d8432b'], ['Choy damlandi', 520, 1, '#0f7f5d'], ['Metro 5 daqiqa', 905, -1, '#1257b0'], ['Non tandirdan', 1290, 1, '#b5661a'], ['Tez, lekin ehtiyot', 1640, 1, '#6a2f8f']].forEach(([y, q, t, r]) => { const n = nuqta(q, t * (DEVOR + 7)), g = new T.Group(), e = new T.Mesh(new T.PlaneGeometry(9, 4.2), new T.MeshBasicMaterial({ side: T.DoubleSide, map: rasm(512, 240, (c, w, h) => { c.fillStyle = r; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.13)'; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(i * 90 - 40, h); c.lineTo(i * 90 + 5, h - 70); c.lineTo(i * 90 + 50, h); c.fill() } c.fillStyle = '#fff'; c.font = '700 66px Barlow, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(y, w / 2, h / 2 - 8, w - 50) }) })); e.position.y = 6.6; const u = new T.Mesh(new T.CylinderGeometry(.18, .22, 5, 6), m(0x444a55)); u.position.y = 2.4; g.add(e, u); g.position.set(n.x, 0, n.z); g.rotation.y = n.yaw - Math.PI / 2 + t * .45; s.add(g) });
   }
+  nuqtaO = { value: 500 };// nuqtalarning ekrandagi o‘lchami, oyna balandligiga bog‘liq
   effekt() {
     this.tutun = new Tutun(this.s);
     // Shina izlari: aylanma ro‘yxat.
@@ -222,7 +223,7 @@ export class Sahna {
   }
   siljit(fx, fy) { const { clientWidth: w, clientHeight: h } = this.r.domElement; if (fx || fy) this.kam.setViewOffset(w, h, w * fx, h * fy, w, h); else this.kam.clearViewOffset() }
   olchov(olcham = this.olcham) {
-    this.olcham = olcham; const c = this.r.domElement, w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, 2) * olcham; this.r.setPixelRatio(pr); this.r.setSize(w, h, false); this.kam.aspect = w / h; this.kam.updateProjectionMatrix();
+    this.olcham = olcham; const c = this.r.domElement, w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, 2) * olcham; this.r.setPixelRatio(pr); this.r.setSize(w, h, false); this.kam.aspect = w / h; this.kam.updateProjectionMatrix(); this.nuqtaO.value = h * pr * .8;
   }
   chiz(dt) {
     this.vaqt += dt; this.gumbazOsmon.position.copy(this.kam.position);
