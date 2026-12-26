@@ -1,5 +1,5 @@
 // Aslahalarning brauzer tomoni: server xabarlari -> mashinaga ta’sir, ekrandagi sumka va jon, ovoz va 3D ko‘rinish.
-import { QUROL, SUMKA, JON, NITRO, TORMOZ, tasir } from '/umumiy/qurol.js'; import { oqiJism } from '/umumiy/tarmoq.js'; import { belgiSvg } from '/web/belgilar.js'; import { JangSahna } from '/web/jangsahna.js';
+import { QUROL, SUMKA, JON, NITRO, TORMOZ, tasir } from '/umumiy/qurol.js'; import { oqiJism } from '/umumiy/tarmoq.js'; import { yangiTegish } from '/umumiy/yol.js'; import { belgiSvg } from '/web/belgilar.js'; import { JangSahna } from '/web/jangsahna.js';
 const $ = id => document.getElementById(id), svg = {}; for (const t in QUROL) svg[t] = belgiSvg(t);
 
 export class JangMijoz {
@@ -22,9 +22,9 @@ export class JangMijoz {
     this.yubor({ t: 'ot', i: this.tan, orqa: !!orqa }); this.izT = 1;
   }
   // Har kadrda, fizikadan oldin: kuchlarni mashinaga beradi. Magnit tugashigacha qolgan soniyani qaytaradi.
-  kuchlar(m, t, dt, zarba) {
+  kuchlar(m, t, dt, tiq) {
     const o = this.men(); if (!o) return 0; const q = (o.magnit - t) / 1000; m.nitro = t < o.nitro ? (o.orqa ? TORMOZ : NITRO) : 0; m.qalqon = t < o.shield; m.magnit = q > 0 ? Math.min(1, m.magnit + dt * 4, q / .5) : 0;
-    const d = m.devorga || 0; m.devorga = 0; if (d > 3) zarba(d); if (d > 9) this.yubor({ t: 'urildi', v: +d.toFixed(1) }); return q;
+    const d = m.devorga || 0; m.devorga = 0; const yangi = yangiTegish(m, d, t); if (yangi) tiq(yangi); if (d > 9) this.yubor({ t: 'urildi', v: +d.toFixed(1) }); return q;
   }
 
   // ---------- Serverdan ----------

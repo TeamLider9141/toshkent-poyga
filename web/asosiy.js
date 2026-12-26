@@ -102,7 +102,7 @@ function poygaKadr(n, dt) {
     const olik = jang.olik(t), faol = !olik && !p.tugadi && !$('sozlama').open && !document.hidden;
     const pad = faol ? gamepad() : null;
     const xom = p.tugadi && !olik ? { tormoz: m.tezlik > 9 ? .5 : 0, gaz: m.tezlik < 8 ? .3 : 0, rul: avto(m) } : {}, k = {};
-    const magnit = q > 0 ? 0 : jang.kuchlar(m, t, dt, zarbaBer);
+    const magnit = q > 0 ? 0 : jang.kuchlar(m, t, dt, v => ovoz.tiq(v));
     // xom: o‘yinchi bosgani, k: Magnit yordami qo‘shilgani. Har fizika qadamida yangilanadi.
     const kirit = vaqt => { if (faol) tugmalar.ol(vaqt, xom, pad); Object.assign(k, magnit > 0 ? magnitYordam(m, xom, magnit) : xom) };
     kirit(n - (q > 0 ? 0 : dt * 1000));

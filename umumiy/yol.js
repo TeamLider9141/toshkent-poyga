@@ -81,3 +81,9 @@ export const YOL = {
     m.dunyoTezlik(yon * y.tx + Math.min(0, vn) * nx, yon * y.tz + Math.min(0, vn) * nz);
   },
 };
+
+// Devorga yangi tegish kuchi, m/s. Devorga suyanib ketayotganda yoki darrov qayta tekkanda 0: ovoz bir marta chiqadi, taqirlamaydi.
+export function yangiTegish(m, d, t) {
+  if (!m.devorTomon && !d) return 0;
+  const yangi = t - (m.tegT ?? -1e9) > 700; m.tegT = t; return yangi && d > 1 ? d : 0;
+}
