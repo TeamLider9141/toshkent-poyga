@@ -93,6 +93,29 @@ export function teleminora(nurT) {
   const qz = new T.BufferGeometry(); qz.setAttribute('position', new T.Float32BufferAttribute([0, 253, 0, 5, 152, 0, -5, 152, 0, 0, 152, 5, 12, 100, 0, -12, 100, 0, 0, 100, 12, 0, 100, -12], 3)); G.add(new T.Points(qz, new T.PointsMaterial({ map: nurT, color: 0xff4a4a, size: 8, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }))); return G;
 }
 
+// ---------- Toshkent City minoralari ----------
+// Burilib toraygan oynavand minoralar, qovurg‘alarida LED. R: { x, z, h, r, tor, bur, past, tepa, kuch, a }. Tuman yutmaydi, uzoqdan mo‘ljal bo‘lib turadi.
+export function minoralar(R, nurT) {
+  const G = new T.Group(), P = [], C = [], U = [], LP = [], LC = [], QN = 40, OQ = [], t = tasodif(91);
+  for (const { x, z, h, r, tor = .62, bur = .9, past, tepa, kuch = 1, a = 0, qov = 5 } of R) {
+    const M = Math.round(h / 5), nuq = (i, j, k = 1) => { const f = j / M, e = i / QN * 6.2832, c = Math.cos(e), s = Math.sin(e), b = Math.pow(Math.abs(c) ** 3.4 + Math.abs(s) ** 3.4, -1 / 3.4) * r * k * aralash(1, tor, f * f) * (1 + .05 * Math.sin(f * 3.14)), g = e + a + bur * f; return [x + Math.cos(g) * b, h * f * (1 + .075 * Math.cos(e - .8) * f), z + Math.sin(g) * b, .85 + .3 * Math.max(0, Math.cos(g - 2.6))] };
+    for (let j = 0; j < M; j++) for (let i = 0; i < QN; i++) { const q = [[i, j], [i, j + 1], [i + 1, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]; for (const [e, f] of q) { const [X, Y, Z, n] = nuq(e, f), c = kuch * n * (.75 + .5 * f / M); P.push(X, Y, Z); C.push(c, c, c); U.push(e / 8, f / 8) } if (i % qov === 0) for (const [e, f] of [[i, j], [i, j + 1], [i + .9, j], [i + .9, j], [i, j + 1], [i + .9, j + 1]]) { const [X, Y, Z] = nuq(e, f, 1.022), w = f / M, c = [0, 1, 2].map(k => aralash(past[k], tepa[k], w) * kuch); LP.push(X, Y, Z); LC.push(...c) } }
+    for (let i = 0; i < QN; i++) for (const [e, f, k] of [[i, M, 1.03], [i, M + .5, 1.03], [i + 1, M, 1.03], [i + 1, M, 1.03], [i, M + .5, 1.03], [i + 1, M + .5, 1.03]]) { const [X, Y, Z] = nuq(e, f, k); LP.push(X, Y, Z); LC.push(...tepa.map(c => c * 1.4 * kuch)) } OQ.push(x, h * 1.09, z);
+  }
+  const mesh = (p, c, u, map) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); if (u) g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); G.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide, ...(map && { map }) }))) };
+  // Bitta plitka: 8 ustun x 16 qavat, oynalarning bir qismi yoniq.
+  mesh(P, C, U, rasm(512, 512, (g, w) => { g.fillStyle = '#1b2a45'; g.fillRect(0, 0, w, w); for (let j = 0; j < 16; j++) { for (let i = 0; i < 16; i++) { const q = t(); g.fillStyle = q < .16 ? t.dan(['#e6c08a', '#f0d6ae', '#dba868']) : q < .4 ? t.dan(['#5d7da6', '#7593b8', '#4c6a92']) : `hsl(216,42%,${t(21, 30)}%)`; g.fillRect(i * 32 + 2, j * 32 + 5, 28, 23) } g.fillStyle = '#3d5478'; g.fillRect(0, j * 32, w, 4) } }, true, 8)); mesh(LP, LC);
+  const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(OQ, 3)); G.add(new T.Points(q, new T.PointsMaterial({ map: nurT, color: 0xff5050, size: 9, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }))); return G;
+}
+// Musiqali favvora: hovuz atrofida rangli suv ustunlari. Bitta to‘r, qo‘shiluvchi nur.
+export function favvora(x, z, r) {
+  const P = [], C = [], U = [], RG = [[.2, 1.5, 2.2], [2, .35, 1.3], [.6, .6, 2.4], [2.1, 1.2, .4]], ustun = (X, Z, h, w, c) => { for (const a of [0, 1.05, 2.09]) { const e = Math.cos(a) * w, f = Math.sin(a) * w; for (const [k, v] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) { P.push(X + e * k, v * h, Z + f * k); U.push((k + 1) / 2, v); C.push(...c) } } };
+  ustun(0, 0, r * 1.5, 2.6, [1.6, 1.9, 2.3]); for (const [n, R, h, w] of [[10, .42, .85, 1.5], [20, .85, .5, 1.1]]) for (let i = 0; i < n; i++) { const a = i / n * 6.2832; ustun(Math.cos(a) * r * R, Math.sin(a) * r * R, r * h * (i % 2 ? .8 : 1), w, RG[(i + (n === 10 ? 1 : 0)) % 4]) }
+  const g = new T.BufferGeometry(); for (const [n, a, k] of [['position', P, 3], ['color', C, 3], ['uv', U, 2]]) g.setAttribute(n, new T.Float32BufferAttribute(a, k));
+  const map = rasm(64, 256, (c, w, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y++) { const f = 1 - y / h, e = (3 + 13 * f * f + 9 * Math.max(0, f - .8) * 5) * 1.6, q = c.createLinearGradient(32 - e, 0, 32 + e, 0), k = (.75 - .5 * f) * Math.min(1, (1 - f) * 7); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.5, `rgba(255,255,255,${k})`); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, y, w, 1) } don(c, w, h, 1500, .3) });
+  const o = new T.Mesh(g, new T.MeshBasicMaterial({ map, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); o.position.set(x, .3, z); return o;
+}
+
 // ---------- Gulzor ----------
 // Yam-yashil tup ustida mayda gullar: o‘t kartasining o‘zi, teksturasi boshqa. ranglar: gul ranglari.
 export function gulTuri(ranglar) {
