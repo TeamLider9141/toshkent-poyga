@@ -1,7 +1,7 @@
 // Aslahalar hakami. Bitta poyga uchun bitta Jang: kim nimani oldi, nima qayerda uchyapti, kimga tegdi, jon qancha qoldi.
 // Vaqt va tasodif tashqaridan beriladi, shuning uchun sinovlar uni serversiz va kutmasdan yurita oladi.
 // yubor(xabar, id): id berilsa faqat o‘sha o‘yinchiga, berilmasa hammaga.
-import { QUROL, BUYUMLAR, SUMKA, JON, MUDDAT, turTanla, devorZarari } from './umumiy/qurol.js';
+import { QUROL, BUYUMLAR, SUMKA, JON, MUDDAT, ORQALI, turTanla, devorZarari } from './umumiy/qurol.js';
 import { baho, MINA_UCHISH } from './umumiy/nishon.js'; import { MASHINALAR } from './umumiy/mashinalar.js'; import { DEVOR, UZUNLIK, nuqta, yaqin } from './umumiy/yol.js'; import { yozJism } from './umumiy/tarmoq.js';
 
 const cheg = (x, a, b) => x < a ? a : x > b ? b : x, UZOQ = Math.hypot;
@@ -55,7 +55,7 @@ export class Jang {
   // nish: o‘yinchi ekranida belgilangan raqib. Shart serverda qayta tekshiriladi, to‘g‘ri kelmasa oddiy otiladi.
   ot(id, i, orqa, hozir, nish = null) {
     const o = this.oy.get(id); if (!this._tirik(o) || hozir - o.oxOt < 150) return; const tur = o.sumka[i]; if (!tur) return;
-    o.oxOt = hozir; o.sumka.splice(i, 1); o.j = this._joy(o, hozir); o.j0 ??= o.j; this.yubor({ t: 'sumka', q: o.sumka }, id); this['_' + tur](o, !!orqa, hozir, this._nishon(o, nish, tur, !!orqa, hozir, 1.25)?.id ?? null);
+    o.oxOt = hozir; o.sumka.splice(i, 1); if (orqa && !ORQALI.has(tur)) return this.yubor({ t: 'sumka', q: o.sumka, tashlandi: tur }, id); o.j = this._joy(o, hozir); o.j0 ??= o.j; this.yubor({ t: 'sumka', q: o.sumka }, id); this['_' + tur](o, !!orqa, hozir, this._nishon(o, nish, tur, !!orqa, hozir, 1.25)?.id ?? null);
   }
   _nishon(o, nish, tur, orqa, hozir, keng) { const q = nish === o.id ? null : this.oy.get(nish); if (!this._tirik(q)) return null; const j = this._joy(q, hozir); return baho(o.j, j, tur, orqa, keng) < Infinity ? { id: q.id, j } : null }
   _qoy(j) { j.n = this.n = (this.n + 1) & 65535; this.jism.set(j.n, j); this.yubor({ t: 'jism', ...this._korinish(j) }); return j }

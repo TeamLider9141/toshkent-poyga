@@ -13,7 +13,7 @@ export const QUROL = {
   shield: { nom: 'Shield', izoh: 'Bir necha soniya hech narsa tegmaydi', rang: '#f1f4ff', zarar: 0, vazn: 1 },
   nitro: { nom: 'Nitro', izoh: 'Keskin tezlanish. Orqaga: keskin tormoz', rang: '#3ede72', zarar: 0, vazn: 1.3 },
   repair: { nom: 'Repair', izoh: 'Jonni to‘liq tiklaydi', rang: '#ffe03a', zarar: 0, vazn: 0.7 },
-  magnit: { nom: 'Magnit', izoh: 'Yo‘lga yopishadi: burilish oson, o‘zi sekinlaydi', rang: '#ff962b', zarar: 0, vazn: 1.1 },
+  magnit: { nom: 'Magnit', izoh: 'Burilishda yo‘lga yopishadi va o‘zi sekinlaydi. Rul sizda qoladi', rang: '#ff962b', zarar: 0, vazn: 1.1 },
 };
 export const TURLAR = Object.keys(QUROL);
 // Hammasi ms. himoya: portlab qaytgandan keyin tegmaslik vaqti, dam: kuchli zarbadan keyingi nafas.
@@ -62,14 +62,21 @@ export function qaytishTezligi(oldingi, s) {
 // Nitro kuchi, m/s². Orqaga ishlatilsa manfiy: havo tormozi.
 export const NITRO = 10, TORMOZ = -20;
 
-// Magnit yordami: ushlashni fizika oshiradi (Mashina.magnit), bu yerda esa haydovchiga yordam. Yo‘lni o‘zi ushlab turadi,
-// burilish tezligidan oshsa sekinlatadi. O‘yinchining ruli ustun qoladi: qatorni o‘zi tanlaydi.
+// Magnit yordami: ushlashni fizika oshiradi (Mashina.magnit), bu yerda esa haydovchiga yordam. Faqat burilishda ishlaydi:
+// tezlik oshsa sekinlatadi, rul qo‘yib yuborilsa mashinani o‘z qatorida olib o‘tadi. To‘g‘ri yo‘lda rulga umuman tegmaydi,
+// burilishda ham o‘yinchining ruli ustun: teskari tomonga bursa, yordam butunlay chekinadi.
 // qolgan: Magnit tugashigacha soniya. Oxirida oddiy shinaga mos tezlikkacha tushiradi, aks holda burilish o‘rtasida uchib ketardi.
+const egri = s => Math.abs(K[Math.floor(((s + UZUNLIK) % UZUNLIK) / H) % N]);
 export function magnitYordam(m, k, qolgan) {
   const y = m._y ?? yaqin(m.x, m.z), v = m.tezlik; if (m.orqaga || m.u < 5 || Math.cos(m.yaw) * y.tx - Math.sin(m.yaw) * y.tz < 0.3) return k;
-  const n = nuqta(y.s + 5 + v * 0.42, y.d * 0.55 - (k.rul < 0 ? 2.6 : k.rul > 0 ? -2.6 : 0) * Math.abs(k.rul)); let f = Math.atan2(-(n.z - m.z), n.x - m.x) - m.yaw; f = Math.atan2(Math.sin(f), Math.cos(f));
-  const kuch = Math.min(1, m.magnit * 1.5), yop = 1 + 1.2 * Math.min(1, Math.max(0, (qolgan - 0.4) / 0.8)), g = 9.81 * m.p.mu * yop * 0.86; let eng = 95;
-  for (let q = 0; q < 24 + v * v / 26; q += H) eng = Math.min(eng, Math.sqrt(g / Math.max(Math.abs(K[Math.floor(((y.s + q) % UZUNLIK) / H) % N]), 1e-4) + 2 * 11 * Math.max(0, q - 3)));
-  const ort = v - eng, rul = Math.max(-1, Math.min(1, f * 4.5));
-  return { ...k, rul: (k.rul || 0) * (1 - kuch) + rul * kuch, gaz: ort > 0 ? 0 : k.gaz, tormoz: Math.max(k.tormoz || 0, ort > 0.8 ? Math.min(1, ort * 0.3) : 0) };
+  const yop = 1 + 1.2 * Math.min(1, Math.max(0, (qolgan - 0.4) / 0.8)), g = 9.81 * m.p.mu * yop * 0.86; let eng = 95, e = 0;
+  for (let q = 0; q < 24 + v * v / 26; q += H) { const c = egri(y.s + q); eng = Math.min(eng, Math.sqrt(g / Math.max(c, 1e-4) + 2 * 11 * Math.max(0, q - 3))); if (q < 4 + v * 0.45) e = Math.max(e, c) }
+  const ort = v - eng, kuch = Math.min(1, m.magnit * 1.5) * Math.min(1, Math.max(0, (e - 0.004) / 0.006)), oz = k.rul || 0; let rul = oz;
+  if (kuch) {
+    const n = nuqta(y.s + 5 + v * 0.42, Math.max(-6, Math.min(6, y.d))); let f = Math.atan2(-(n.z - m.z), n.x - m.x) - m.yaw; f = Math.atan2(Math.sin(f), Math.cos(f)); const yo = Math.max(-1, Math.min(1, f * 4.5));
+    rul = oz * yo < 0 ? oz : Math.max(-1, Math.min(1, oz + yo * kuch * (1 - Math.abs(oz) * 0.6)));
+  }
+  return { ...k, rul, gaz: ort > 0 ? 0 : k.gaz, tormoz: Math.max(k.tormoz || 0, ort > 0.8 ? Math.min(1, ort * 0.3) : 0) };
 }
+// Orqaga ham ishlaydigan aslahalar. Qolganlarida ↓ aslahani tashlab yuboradi: sumkada joy bo‘shaydi.
+export const ORQALI = new Set(['shunt', 'bolt', 'mine', 'nitro']);

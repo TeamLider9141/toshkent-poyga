@@ -41,8 +41,8 @@ test('Mina: orqaga tushadi, oldinga otiladi, tez mashinani ham o‘tkazib yuborm
 });
 test('Shock birinchi ketayotganning oldiga tushadi', () => { const M = maydon([[20, 0, 30], [180, 0, 40], [60, 0, 30]], { 0: ['shock'] }); M.ot(0); const q = M.bor('jism'); assert.equal(q.length, 3); for (const j of q) { const s = yaqin(j.x, j.z).s; assert.ok(s > 195 && s < 260, `s=${s}`) } M.yur(2500); assert.equal(M.bor('zarba', m => m.id === 1 && m.tur === 'shock').length, 1); assert.equal(M.jon(2), JON) });
 test('Shock: birinchining o‘zi otsa ham oldiga tushadi, unga tegmaydi, ortidagiga tegadi', () => {
-  for (const orqa of [false, true]) { const M = maydon([[120, 0, 40], [90, 0, 45], [20, 0, 40]], { 0: ['shock'] }); M.ot(0, 0, orqa); const q = M.bor('jism'); assert.equal(q.length, 3); for (const j of q) { const s = yaqin(j.x, j.z).s; assert.ok(s > 135 && s < 200, `s=${s}`) } M.yur(4000); assert.equal(M.jon(0), JON); assert.equal(M.bor('zarba', m => m.id === 1 && m.tur === 'shock').length, 1) }
-  const O = maydon([[120, 0, 40], [90, 0, 40]], { 1: ['shock'] }); O.ot(1, 0, true); for (const j of O.bor('jism')) assert.ok(yaqin(j.x, j.z).s > 135, 'orqaga otilsa ham birinchining oldida');
+  { const M = maydon([[120, 0, 40], [90, 0, 45], [20, 0, 40]], { 0: ['shock'] }); M.ot(0); const q = M.bor('jism'); assert.equal(q.length, 3); for (const j of q) { const s = yaqin(j.x, j.z).s; assert.ok(s > 135 && s < 200, `s=${s}`) } M.yur(4000); assert.equal(M.jon(0), JON); assert.equal(M.bor('zarba', m => m.id === 1 && m.tur === 'shock').length, 1) }
+  const O = maydon([[120, 0, 40], [90, 0, 40]], { 1: ['shock'] }); O.ot(1); assert.equal(O.bor('jism').length, 3); for (const j of O.bor('jism')) assert.ok(yaqin(j.x, j.z).s > 135, 'orqadagi otsa ham birinchining oldida');
 });
 test('Shock maydoni bitta mashinani uradi: butun guruhni emas', () => { const M = maydon([[20, 0, 0], ...[0, 1, 2, 3, 4].map(i => [180 - i * 12, 0, 40])], { 0: ['shock'] }); M.ot(0); M.yur(5000); const n = M.bor('zarba', m => m.tur === 'shock').length; assert.ok(n >= 1 && n <= 3, `${n}`) });
 test('Barge faqat yaqindagini itaradi va minani yo‘q qiladi', () => { const M = maydon([[60, 0], [61, 4], [90, 0]], { 0: ['barge'], 2: ['mine'] }); M.j.oy.get(2).h && M.ot(2, 0, true); M.j.jism.forEach(j => { const n = nuqta(66, 0); j.x = n.x; j.z = n.z }); M.ot(0); const z = M.bor('zarba'); assert.deepEqual(z.map(m => m.id), [1]); assert.equal(M.j.jism.size, 0); const y = yaqin(nuqta(61, 4).x, nuqta(61, 4).z); assert.ok(z[0].nx * y.nx + z[0].nz * y.nz > 0.9, 'chetga itaradi') });
@@ -111,4 +111,16 @@ test('nishonli Bolt: yon qatordagi raqibga uchala o‘q tegadi, belgisiz esa ken
 test('Shunt belgilangan raqibga ketadi: burilish ortidagi eng yaqin oldindagiga', () => {
   const j = (id, s, d = 0) => ({ id, ...nuqta(s, d) }), men = j(0, 20); assert.equal(nishonTop(men, [j(1, 250), j(2, 130), j(3, 10)], 'shunt'), 2); assert.equal(nishonTop(men, [j(1, 300)], 'shunt'), null);
   const M = maydon([[20, 0, 40], [60, 5, 45], [90, 0, 45]], { 0: ['shunt'] }); M.ot(0, 0, false, 2); assert.equal([...M.j.jism.values()][0].nish, 2);
+});
+
+for (const tur of Object.keys(MASHINALAR)) test(`${tur}: Magnit to‘g‘ri yo‘lda rulga aralashmaydi`, () => {
+  const yur = magnit => { const n = nuqta(150, 0), m = new Mashina(tur, YOL); m.qoy(n.x, n.z, n.yaw, 40); m.magnit = magnit; for (let t = 0; t < .7; t += 1 / 60) { const k = { gaz: 1, rul: t < .35 ? 1 : 0 }; m.kadr(magnit ? magnitYordam(m, k, 5) : k, 1 / 60) } return Math.abs(yaqin(m.x, m.z).d) };
+  const oddiy = yur(0), bilan = yur(1); assert.ok(bilan > 2.5 && bilan >= oddiy * .9, `oddiy ${oddiy.toFixed(1)} m, magnit bilan ${bilan.toFixed(1)} m`);
+});
+test('Magnit burilishda ham o‘yinchining teskari rulini bosib qo‘ymaydi', () => {
+  let eng = 0; for (let s = 0; s < UZUNLIK; s += H) if (Math.abs(K[Math.floor(s / H) % N]) > Math.abs(K[Math.floor(eng / H) % N])) eng = s; const n = nuqta(eng), m = new Mashina('bmw', YOL); m.qoy(n.x, n.z, n.yaw, 15); m.magnit = 1;
+  assert.ok(Math.abs(magnitYordam(m, { gaz: 1, rul: 0 }, 5).rul) > .1); for (const rul of [1, -1]) assert.equal(magnitYordam(m, { gaz: 1, rul }, 5).rul, rul);
+});
+test('↓ orqaga otilmaydigan aslahani tashlaydi, orqaga otiladiganini otadi', () => {
+  const M = maydon([[20, 0, 40]], { 0: ['shield', 'mine'] }); M.ot(0, 0, true); const o = M.j.oy.get(0); assert.deepEqual(o.sumka, ['mine']); assert.equal(o.shield, 0); M.yur?.(200);
 });

@@ -39,7 +39,7 @@ export class JangMijoz {
   _jang(m) { m.buyum.forEach((t, b) => this.js.buyumQoy(b, t)); for (const j of m.jism) this.js.jismQoy(j); this.H = new Map(m.oy.map(o => [o.id, o])); this.sumka = m.sumka; this.sumkaChiz(); this.jonChiz() }
   _oldi(m) { this.js.buyumQoy(m.b, null); if (m.id === this.id) this.ovoz.aslaha('oldi') }
   _buyum(m) { this.js.buyumQoy(m.b, m.tur) }
-  _sumka(m) { this.sumka = m.q; if (m.yangi && m.q.length === 1) this.tan = 0; this.tan = Math.max(0, Math.min(this.tan, m.q.length - 1)); this.sumkaChiz(); if (m.yangi) this.izoh(m.q.at(-1), '+ ') }
+  _sumka(m) { this.sumka = m.q; if (m.yangi && m.q.length === 1) this.tan = 0; this.tan = Math.max(0, Math.min(this.tan, m.q.length - 1)); this.sumkaChiz(); if (m.yangi) this.izoh(m.q.at(-1), '+ '); if (m.tashlandi) { $('aslahaIzoh').textContent = `${QUROL[m.tashlandi].nom} tashlandi`; this.izT = performance.now() + 1100 } }
   _jism(m) { this.js.jismQoy(m, true); this.ovoz.aslaha(m.tur, this.yaqinlik(m.dan ?? m)) }
   _ketdi(m) { this.js.jismOl(m.n, m.sabab, m.x, m.z); if (m.sabab === 'otildi') this.ovoz.aslaha('sindi', this.yaqinlik(m)) }
   _kuch(m) { const o = this.H.get(m.id); if (!o) return; o[m.tur] = m.gacha; if (m.tur === 'nitro') o.orqa = m.orqa; this.ovoz.aslaha(m.tur, this.yaqinlik(this.joy(m.id))) }
