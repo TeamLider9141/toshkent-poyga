@@ -67,7 +67,7 @@ Yo‘ldagi belgilar ustidan o‘tsangiz, aslaha olasiz. Bir vaqtda 3 tagacha saq
 |---|---|---|---|
 | Shunt | oldindagi eng yaqin raqibni quvib uradi | yo‘lda to‘siq bo‘lib qoladi | 35 |
 | Bolt | ketma-ket 3 ta o‘q; mina va Shunt’ni ham yo‘q qiladi | orqaga 3 ta o‘q | 9 × 3 |
-| Shock | birinchi ketayotganning oldiga 3 ta chaqmoq maydoni; siz birinchi bo‘lsangiz, o‘zingizning oldingizga tushadi, lekin sizga tegmaydi | xuddi shu | 16 |
+| Shock | birinchi ketayotganning oldiga 3 ta chaqmoq maydoni; siz birinchi bo‘lsangiz, o‘zingizning oldingizga uzoqroqqa tushadi va o‘zingizga ham tegadi | xuddi shu | 16 |
 | Barge | 13 metr ichidagilarni itaradi, minalarni yo‘q qiladi | xuddi shu | 12 |
 | Mine | oldinga uloqtiriladi | orqaga qo‘yiladi | 30 |
 | Shield | 5 soniya hech narsa tegmaydi | xuddi shu | |
