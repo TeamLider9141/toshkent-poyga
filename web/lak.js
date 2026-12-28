@@ -102,11 +102,14 @@ const metall=`
   // Lakning yuza qatlami: qirraga yaqin joyda aks tiniqlashadi, tepadan qaraganda bo‘yoq rangi ustun.
   float qatlam=.04+.96*pow(1.-clamp(dot(N,V),0.,1.),5.);
   vec3 spec=env*(.25+.3*rim+.6*qatlam+coat*.42)+specular*(.73-.28*valley);
+  // Kunduzi osmon butun kuzovga yorug‘ aks beradi: tik qaraganda uni bo‘yoq rangiga bo‘yaymiz, aks holda rang oqarib ketadi.
+  spec*=mix(vec3(1.),mix(coat*.75+.035,vec3(.55),qatlam),kun);
+  base*=1.+.16*kun;
   outgoingLight=base+spec*(.63+.37*ao)+dropSpec*(.23+env*.54);
 `;
 
 const oyna=`
-  vec3 glass=vec3(.009,.017,.023)+vec3(.52,.73,.83)*env*(.49+.48*rim);
+  vec3 glass=vec3(.009,.017,.023)+vec3(.52,.73,.83)*env*(.49+.48*rim)*mix(vec3(1.),vec3(.34,.27,.24),kun);
   #ifdef MOTOR
     // Orqa shisha ostidagi havo yo‘llari, metall qovurg‘alar va tirgaklar.
     if (bodyP.x<-.89 && abs(bodyP.z)<.54 && bodyP.y>.8) {
@@ -134,12 +137,12 @@ export function lak(m,world,glass=false,motor=false){
     s.uniforms.street={value:world.aks};
     s.uniforms.cliff={value:world.qoya};
     s.uniforms.valley=world.dara;
-    s.uniforms.rainAmount=world.nam;
+    s.uniforms.rainAmount=world.nam; s.uniforms.kun=world.kun;
     s.uniforms.lamps={value:world.lamps};
     s.uniforms.drops={value:world.tomchi};
     s.vertexShader='varying vec3 bodyP; varying float olchov;\n'+s.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nbodyP=position; olchov=length(modelMatrix[0].xyz);');
-    s.fragmentShader='varying vec3 bodyP; varying float olchov; uniform sampler2D drops; uniform samplerCube street,cliff; uniform vec3 lamps[4]; uniform float valley,rainAmount;\n'
+    s.fragmentShader='varying vec3 bodyP; varying float olchov; uniform sampler2D drops; uniform samplerCube street,cliff; uniform vec3 lamps[4]; uniform float valley,rainAmount,kun;\n'
       +(motor?'#define MOTOR\n':'')+(glass==='combined'?'#define COMBINED_GLASS\n':'')+s.fragmentShader.replace('#include <opaque_fragment>',
         sirt+(glass?oyna:metall)+'\n#include <opaque_fragment>');
   };

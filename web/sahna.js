@@ -42,7 +42,7 @@ export class Sahna {
     // Aks xaritalari bir marta yaratiladi, zona almashganda ustidan qayta chiziladi: mashina materiallari shu teksturalarni ushlab turadi.
     const tur = this.r.extensions.has('EXT_color_buffer_float') ? T.HalfFloatType : T.UnsignedByteType, kub = n => { const t = new T.WebGLCubeRenderTarget(n, { type: tur, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), k = new T.CubeCamera(.12, 1450, t); k.layers.enable(1); return { t, k } };
     this.kub = [kub(256), kub(128)]; this.aks = this.kub[0].t.texture; this.qoya = this.kub[1].t.texture;
-    this.dara={value:0}; this.nam={value:0};
+    this.dara={value:0}; this.nam={value:0}; this.kun={value:0};
     this.lamps=[V(),V(),V(),V()];
     this.lampTrack={};
     this._zonaQur();
@@ -340,7 +340,7 @@ export class Sahna {
     const {x,z}=this.h||this.kam.position;
     const path=yaqin(x,z,this.lampTrack.i??-1,this.lampTrack);
     this.dara.value=this.dunyo.dara(path.s);
-    this.nam.value=this.obHavo?this.zona.nam:0;
+    this.nam.value=this.obHavo?this.zona.nam:0; this.kun.value=this.zona.quyosh&&!this.zona.nam?1:0;
     let closest=0,min=Infinity;
     for(let i=0;i<this.lampalar.length;i++){
       const light=this.lampalar[i],d=(light.x-x)**2+(light.z-z)**2;
@@ -353,7 +353,7 @@ export class Sahna {
     if(this.oy.bor && this.oy.n++ % (this.past?2:1)===0) this._oynaOl();
     if (this.obHavo && this.r.extensions.has('EXT_color_buffer_float')) {
       this.post??=new ObHavo(this.r);
-      this.post.chiz(this.s,this.kam,this.vaqt,this.h,this.past);
+      this.post.chiz(this.s,this.kam,this.vaqt,this.h,this.past,this,dt);
     } else this.r.render(this.s, this.kam);
     if(this.oy.bor) this._oynaQoy();
     for (const a of Object.values(this.izG.attributes)) a.clearUpdateRanges();

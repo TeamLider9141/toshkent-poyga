@@ -25,7 +25,7 @@ const joylar = {
 
 // Bir marta yaratiladigan, chetlari tutashuvchi shovqin. Ikki qatlam
 // har xil tezlikda siljiydi, shuning uchun tutun shakli tarqalib o‘zgaradi.
-function shovqin() {
+export function shovqin() {
   const n = 128, a = new Uint8Array(n*n);
   let seed = 513;
   const grid = Float32Array.from(a, () => (seed = seed * 16807 % 2147483647) / 2147483647);
@@ -318,7 +318,7 @@ export class MashinaEffekti {
           (h.vx||0)*.84-6*c,(h.vz||0)*.84+6*s,h.nitro||fire,h.nitro?3:2);
       }
     }
-    if (scene.obHavo && v>11 && near && !past) {
+    if (scene.obHavo && scene.nam.value>.2 && v>11 && near && !past) {
       this.sprayTime+=dt*(scene.past?14:36);
       const n=Math.min(3,Math.floor(this.sprayTime));
       this.sprayTime%=1;
