@@ -199,3 +199,12 @@ body:not([data-tegish]) #aslahaIzoh { font-size:14px; padding:3px 10px }
 @media(max-width:640px),(max-width:940px) { .zn b { font-size:11px } #zonalar { gap:4px } #zonaIzoh { font-size:13px } }
 /* Kichik ekranda ham FPS va ping ko‘rinadi, faqat ixchamroq. */
 @media (max-width:940px) { #olchov { gap: 10px; padding: 6px 10px; font-size: 13px } #olchov b { font-size: 22px } }
+
+/* Botlar: birinchi ekrandagi tez tugma, xonadagi soni va darajasi, ro‘yxatlardagi belgi. */
+#botBilan { background:var(--tun); border:1px solid #8eaeee70; border-radius:10px; padding:10px 18px; font-weight:700; font-size:18px } #botBilan:hover { background:#0a3470 }
+[data-kod] #botBilan { display:none }
+.botlar legend small { font-size:14px; font-weight:500; color:var(--och); margin-left:6px }
+.botlar .tanlov { gap:5px } .botlar .tn { padding:7px 2px }
+em.bot { font-style:normal; font-weight:600; font-size:12px; line-height:1; margin-left:6px; padding:2px 5px 3px; border-radius:4px; background:#ffffff2e; color:var(--och) } #jadval em.bot { margin-left:0 }
+@media(max-width:640px),(max-height:740px) { #botBilan { padding:8px 12px; font-size:16px } }
+@media(max-width:640px) and (min-height:561px) { #kirish { max-height:71% } [data-ekran=kirish] #model { bottom:72.5% } }
