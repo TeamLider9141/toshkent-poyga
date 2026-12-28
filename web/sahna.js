@@ -1,7 +1,7 @@
 import { surat } from './rasm.js';
-import { yomgir, lak, boyash, disklar, orqa } from './lak.js';
+import { yomgir, lak, boyash, disklar, orqa, xira } from './lak.js';
 import { gt } from './gt.js';
-import { kuzov, batmobil } from './kuzov.js'; import { SHAKLLAR } from './shakllar.js';
+import { kuzov, batmobil, SALONLAR } from './kuzov.js'; import { SHAKLLAR } from './shakllar.js';
 import { ObHavo } from './ob-havo.js';
 import { dunyoQur, tozala } from './dunyo.js';
 import { shamol } from './daraxt.js';
@@ -21,6 +21,8 @@ T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.re
       shadow = mix( mix( texture2DCompare( shadowMap, bk, shadowCoord.z ), texture2DCompare( shadowMap, bk + vec2( tk.x, 0. ), shadowCoord.z ), fk.x ), mix( texture2DCompare( shadowMap, bk + vec2( 0., tk.y ), shadowCoord.z ), texture2DCompare( shadowMap, bk + tk, shadowCoord.z ), fk.x ), fk.y );
     $2`);
 
+// Oyna materialiga salon o‘lchamini va model nuqtalarini metrga o‘tkazadigan matritsani yozadi.
+const salon = (m, o, f) => { if (SALONLAR[f]) { o.updateWorldMatrix(true, false); m.userData.salon = SALONLAR[f]; m.userData.salonM = o.matrixWorld.clone() } return m };
 const nurRasm = () => rasm(64, 64, (g, w) => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.3, 'rgba(255,255,255,.45)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w) });
 
 export class Sahna {
@@ -127,7 +129,7 @@ export class Sahna {
         m.envMapIntensity=1.28;
         if(m.name==='boyoq') m.roughness=.3;
         if(!f.endsWith('-uzoq') && (m.name==='oyna'||(m.metalness===.58 && m.roughness===.17 && o.parent.name==='kuzov'))) {
-          o.material=lak(m.clone(),this,true,f==='aventador');
+          o.material=lak(salon(m.clone(),o,f),this,true,f==='aventador');
         }
       });
       if(!f.endsWith('-uzoq')) {
@@ -141,8 +143,9 @@ export class Sahna {
         });
       }
       if(f.startsWith('batmobil')) batmobil(g.scene);
-      if(f==='jiguli') lak(g.scene.getObjectByName('qattiq').material,this,'combined');
-      if(f==='aventador') g.scene.getObjectByName('kuzov').add(orqa(this.muhit));
+      if(f==='jiguli') { const o=g.scene.getObjectByName('qattiq'); lak(salon(o.material,o,f),this,'combined') }
+      if(f==='aventador') { const q=orqa(this.muhit); xira(q.material,this); g.scene.getObjectByName('kuzov').add(q) }
+      const M=new Set(); g.scene.traverse(o=>{ const m=o.material; if(m && !M.has(m) && m.onBeforeCompile===T.Material.prototype.onBeforeCompile && !['boyoq','oyna','chiroq','stop'].includes(m.name)){ M.add(m); xira(m,this) } });
       this.model[f]=g.scene; foiz?.(++n/nom.length);
     }));
   }
@@ -156,6 +159,7 @@ export class Sahna {
       this.gtModel=gt(this.model.aventador,this.muhit);
       this.gtModel.traverse(o=>{
         if(o.material?.name==='oyna') lak(o.material,this,true);
+        else if(o.material?.name==='trim') xira(o.material,this);
       });
     }
     const p = MASHINALAR[tur], g = (maxsus ? this.gtModel : this._model(f)).clone(), kuz = new T.Group(), gil = []; let boyoq = null; g.updateMatrixWorld(true);

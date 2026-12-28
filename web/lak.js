@@ -112,8 +112,10 @@ const metall=`
 const oyna=`
   vec3 ichki=vec3(.009,.017,.023);
   #ifdef SALON
-    // Oyna ortidagi salon: o‘rindiqlar, rul va panel nur bilan topiladi, narigi oynadan esa tashqari ko‘rinadi. salon: o‘rindiq x, bel, tom, yarim kenglik.
-    vec3 D=normalize(bodyP-kozK),q1=(vec3(sign(D.x)*8.,D.y>0.?salon.z:salon.y-.12,sign(D.z)*salon.w)-bodyP)/D;
+  {
+    // Oyna ortidagi salon: o‘rindiqlar, rul va panel nur bilan topiladi, narigi oynadan esa tashqari ko‘rinadi. salon: o‘rindiq x, bel, tom, yarim kenglik (manfiy bo‘lsa orqa o‘rindiq yo‘q).
+    vec3 bodyP=ichP; float yarim=abs(salon.w);
+    vec3 D=normalize(bodyP-kozK),q1=(vec3(sign(D.x)*8.,D.y>0.?salon.z:salon.y-.12,sign(D.z)*yarim)-bodyP)/D;
     q1.x=((D.x>0.?salon.x+1.05:salon.x-1.25)-bodyP.x)/D.x;
     float tq=max(0.,min(q1.x,min(q1.y,q1.z)));
     vec3 chiq=bodyP+D*tq;
@@ -122,16 +124,17 @@ const oyna=`
     ichki=mix(vec3(.013,.014,.017)+.03*max(0.,-D.y),textureCube(street,Dw,1.).rgb*vec3(.3,.34,.36)*mix(1.,.62,kun),tashqi);
     for(int k=0;k<2;k++){
       float x0=salon.x-float(k)*.78,t1=(x0-bodyP.x)/D.x; vec3 s1=bodyP+D*t1;
-      if(t1>0.&&t1<tq+.05){
-        vec2 a=vec2(abs(s1.z)-salon.w*.5,s1.y-salon.y);
+      if(t1>0.&&t1<tq+.05&&(k==0||salon.w>0.)){
+        vec2 a=vec2(abs(s1.z)-yarim*.5,s1.y-salon.y);
         float bosh=length(max(abs(a-vec2(0.,(salon.z-salon.y)*.52))-vec2(.075,.045),0.))-.04, tana=length(max(abs(a+vec2(0.,.2))-vec2(.15,.27),0.))-.07;
         float d=min(bosh,tana),kk=1.-smoothstep(-.006,.008,d);
         ichki=mix(ichki,vec3(.014,.015,.018)*(1.+1.8*smoothstep(-.05,0.,d))*(.7+.7*kun),kk*(1.-.35*float(k)));
       }
     }
     float t2=(salon.x+.62-bodyP.x)/D.x; vec3 s2=bodyP+D*t2;
-    if(t2>0.&&t2<tq+.05) ichki=mix(ichki,vec3(.012),1.-smoothstep(.012,.02,abs(length((s2.zy-vec2(-salon.w*.5,salon.y+.02))*vec2(1.,1.08))-.175)));
+    if(t2>0.&&t2<tq+.05) ichki=mix(ichki,vec3(.012),1.-smoothstep(.012,.02,abs(length((s2.zy-vec2(-yarim*.5,salon.y+.02))*vec2(1.,1.08))-.175)));
     ichki*=.9-.75*pow(1.-clamp(abs(dot(N,V)),0.,1.),3.);
+  }
   #endif
   vec3 glass=ichki+vec3(.52,.73,.83)*env*(.49+.48*rim)*mix(vec3(1.),vec3(.34,.27,.24),kun);
   #ifdef MOTOR
@@ -164,13 +167,25 @@ export function lak(m,world,glass=false,motor=false){
     s.uniforms.rainAmount=world.nam; s.uniforms.kun=world.kun;
     s.uniforms.lamps={value:world.lamps};
     s.uniforms.drops={value:world.tomchi};
-    if(salon) s.uniforms.salon={value:salon};
-    const S=salon?'#define SALON\nvarying vec3 kozK;\n':'';
-    s.vertexShader=S+'varying vec3 bodyP; varying float olchov;\n'+s.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nbodyP=position; olchov=length(modelMatrix[0].xyz);'+(salon?' kozK=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;':''));
+    if(salon) { s.uniforms.salon={value:salon}; s.uniforms.salonM={value:m.userData.salonM??new T.Matrix4()} }
+    const S=salon?'#define SALON\nvarying vec3 kozK,ichP;\n':'';
+    s.vertexShader=S+(salon?'uniform mat4 salonM;\n':'')+'varying vec3 bodyP; varying float olchov;\n'+s.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nbodyP=position; olchov=length(modelMatrix[0].xyz);'+(salon?' ichP=(salonM*vec4(position,1.)).xyz; kozK=(salonM*inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;':''));
     s.fragmentShader=S+(salon?'uniform vec4 salon;\n':'')+'varying vec3 bodyP; varying float olchov; uniform sampler2D drops; uniform samplerCube street,cliff; uniform vec3 lamps[4]; uniform float valley,rainAmount,kun;\n'
       +(motor?'#define MOTOR\n':'')+(glass==='combined'?'#define COMBINED_GLASS\n':'')+s.fragmentShader.replace('#include <opaque_fragment>',
         sirt+(glass?oyna:metall)+'\n#include <opaque_fragment>');
+  };
+  return m;
+}
+
+// Karbon, panjara va plastmassa: kunduzi yotiq qora yuza osmonni oynadek qaytarib oppoq bo‘lib qolmasin.
+export function xira(m,world){
+  const eski=m.onBeforeCompile;
+  m.customProgramCacheKey=()=>'xira'+eski.toString();
+  m.onBeforeCompile=(s,r)=>{
+    eski.call(m,s,r); s.uniforms.kun=world.kun;
+    s.fragmentShader='uniform float kun;\n'+s.fragmentShader.replace('#include <opaque_fragment>',
+      'outgoingLight-=totalSpecular*kun*.86*(1.-smoothstep(.01,.12,dot(diffuseColor.rgb,vec3(.3,.5,.2))));\n#include <opaque_fragment>');
   };
   return m;
 }
