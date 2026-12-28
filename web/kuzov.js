@@ -124,7 +124,8 @@ export function kuzov(q, muhit, uzoq = false) {
   }
 
   // ---------- Sirtga yopishadigan qismlar ----------
-  const soyalar = {}, soya = (tom, yuz) => soyalar[tom + yuz] ??= (() => { const [oq, ish] = OQ[tom], S = (yuz === 'h' ? [...sirt.t, ...sirt.k] : sirt[yuz]), p = [], n = [], ind = []; for (const e of S) for (const t of oq === 2 ? [1] : [1, -1]) { const b = p.length / 3; for (let i = 0; i < e.p.length; i++) { p.push(i % 3 === 2 ? e.p[i] * t : e.p[i]); n.push(i % 3 === 2 ? e.n[i] * t : e.n[i]) } for (const i of e.ind) ind.push(b + i) } return new Soya(p, n, ind, oq, ish) })();
+  // Old va orqa bezaklar faqat bamperga tushadi: eshikdagi botiqqa sachramasin.
+  const soyalar = {}, soya = (tom, yuz) => soyalar[tom + yuz] ??= (() => { const [oq, ish] = OQ[tom], S = (yuz === 'h' ? [...sirt.t, ...sirt.k] : sirt[yuz]), p = [], n = [], ind = []; for (const e of S) for (const t of oq === 2 ? [1] : [1, -1]) { const b = p.length / 3; for (let i = 0; i < e.p.length; i++) { p.push(i % 3 === 2 ? e.p[i] * t : e.p[i]); n.push(i % 3 === 2 ? e.n[i] * t : e.n[i]) } for (let i = 0; i < e.ind.length; i += 3) if (oq || yuz !== 't' || e.p[e.ind[i] * 3] * ish > q.oq[ish > 0 ? 0 : 1] * ish * .7) ind.push(b + e.ind[i], b + e.ind[i + 1], b + e.ind[i + 2]) } return new Soya(p, n, ind, oq, ish) })();
   const nuqta = (tom, yuz, u, v, off) => { const r = soya(tom, yuz).nuqta(u, v); if (!r) return null; return { p: r.p.map((a, i) => a + r.n[i] * off), n: r.n } };
   const K = {
     uzoq, geo, tor, nuqta, raqam: q.raqam ?? '01 A777AA',
@@ -182,6 +183,7 @@ export function kuzov(q, muhit, uzoq = false) {
 export const SALONLAR = { jiguli: [-.02, .95, 1.4, .66], bmw: [-.08, .95, 1.36, .7], chiron: [.02, .82, 1.19, -.68], aventador: [.12, .78, 1.11, -.66], italia: [.02, .82, 1.18, -.66] };
 // Tayyor modelning yassi oq chirog‘i ustiga kosali linzalar. N: chiroq yuzasi qaragan tomon, R: [x, y, z, radius], chiziq: linzalar ustidagi ingichka nur.
 const KOSA = [[1.16, .004, .02], [1.08, .012, .16], [1, .012, .5], [.95, .004, .1], [.8, -.006, .3], [.62, -.01, .75], [.56, .004, .05], [.5, .012, .9], [.3, .022, 1.5], [0, .026, 2.2]];
+const yorug = new T.MeshBasicMaterial({ name: 'led', vertexColors: true, side: T.DoubleSide });
 function linza(o, N, R, chiziq) {
   const q = [], c = [], ind = [], S = 20, n = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(), v = new T.Vector3();
   const halqa = (x, y, z, r, L, uz = 1) => { const k0 = q.length / 3; for (const [k, d, y0] of L) for (let j = 0; j < S; j++) { const w = j / S * Math.PI * 2; v.set(x, y, z).addScaledVector(a, Math.cos(w) * k * r * uz).addScaledVector(b, Math.sin(w) * k * r).addScaledVector(n, d + .012); o.worldToLocal(v); q.push(v.x, v.y, v.z); c.push(y0, y0 * .97, y0 * .88) } for (let i = 1; i < L.length; i++) for (let j = 0; j < S; j++) { const A = k0 + (i - 1) * S, j1 = (j + 1) % S; ind.push(A + j, A + S + j, A + S + j1, A + j, A + S + j1, A + j1) } };
@@ -189,7 +191,7 @@ function linza(o, N, R, chiziq) {
     n.set(N[0], N[1], N[2] * t).normalize(); a.set(-N[2] * t, 0, N[0]).normalize(); b.crossVectors(n, a).normalize();
     for (const [x, y, z, r] of R) halqa(x, y, z * t, r, KOSA); if (chiziq) halqa(chiziq[0], chiziq[1], chiziq[2] * t, chiziq[3], [[1, .004, 1.1], [0, .008, 1.5]], chiziq[4]);
   }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ind); const m = material('led', null).clone(); m.side = T.DoubleSide; o.add(new T.Mesh(g, m));
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ind); o.add(new T.Mesh(g, yorug));
 }
 export const jiguliFara = g => { g.updateMatrixWorld(true); linza(g.getObjectByName('qattiq'), [1, 0, 0], [[1.886, .796, .603, .07], [1.896, .796, .413, .07]]) };
 // Batmobil modelida orqa chiroqlar old faralar bilan bitta oq to‘rda, g‘ildirak qalpoqlari ham oppoq. Orqasi alohida qizil stopga ajratiladi, qalpoqlar po‘lat rangga keltiriladi.
@@ -211,7 +213,7 @@ export function gildirakQoy(g, q, muhit, uzoq) {
   }
   // Arka ichi qora: g‘ildirak ustidan mashinaning narigi tomoni ko‘rinib turmasin.
   const p = [], ind = []; for (const e of qora) { const b = p.length / 3; p.push(...e.attributes.position.array); for (const i of e.index.array) ind.push(b + i); e.dispose() }
-  const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(p, 3)); e.setIndex(ind); const m = new T.Mesh(e, new T.MeshBasicMaterial({ name: 'arka', color: 0x050608, side: T.DoubleSide })); m.name = 'arka'; g.add(m);
+  const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(p, 3)); e.setAttribute('color', new T.Float32BufferAttribute(p.map(() => .002), 3)); e.setIndex(ind); const m = new T.Mesh(e, yorug); m.name = 'arka'; g.add(m);
 }
 export const GILDIRAKLAR = {
   jiguli: { disk: { tur: 'temir', n: 12, rang: 0x8f959c, qalpoq: 0xe4e8ec, d: .7 } },
