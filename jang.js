@@ -53,7 +53,7 @@ export class Jang {
 
   // ---------- Otish ----------
   ot(id, i, orqa, hozir) {
-    const o = this.oy.get(id); if (!this._tirik(o) || hozir - o.oxOt < 150) return; const tur = o.sumka[i]; if (!tur || (tur === 'repair' && o.jon >= JON)) return;
+    const o = this.oy.get(id); if (!this._tirik(o) || hozir - o.oxOt < 150) return; const tur = o.sumka[i]; if (!tur) return;
     o.oxOt = hozir; o.sumka.splice(i, 1); o.j = this._joy(o, hozir); o.j0 ??= o.j; this.yubor({ t: 'sumka', q: o.sumka }, id); this['_' + tur](o, !!orqa, hozir);
   }
   _qoy(j) { j.n = this.n = (this.n + 1) & 65535; this.jism.set(j.n, j); this.yubor({ t: 'jism', ...this._korinish(j) }); return j }

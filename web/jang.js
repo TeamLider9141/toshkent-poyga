@@ -18,7 +18,7 @@ export class JangMijoz {
   tanla(i) { if (i < this.sumka.length) { this.tan = i; this.sumkaChiz(); this.izoh() } }
   keyingi(q = 1) { const n = this.sumka.length; if (n) this.tanla((this.tan + q + n) % n) }
   ot(orqa) {
-    const tur = this.sumka[this.tan]; if (!tur || this.olik(this.t)) return; if (tur === 'repair' && (this.men()?.jon ?? JON) >= JON) return this.xabarYoz('Jon to‘la', 900);
+    const tur = this.sumka[this.tan]; if (!tur || this.olik(this.t)) return;
     this.yubor({ t: 'ot', i: this.tan, orqa: !!orqa }); this.izT = 1;
   }
   // Har kadrda, fizikadan oldin: kuchlarni mashinaga beradi. Magnit tugashigacha qolgan soniyani qaytaradi.

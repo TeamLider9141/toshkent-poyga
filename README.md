@@ -52,7 +52,7 @@ Yo‘ldagi belgilar ustidan o‘tsangiz, aslaha olasiz. Bir vaqtda 3 tagacha saq
 | Mine | oldinga uloqtiriladi | orqaga qo‘yiladi | 30 |
 | Shield | 5 soniya hech narsa tegmaydi | xuddi shu | |
 | Nitro | 2,4 soniya keskin tezlanish | keskin tormoz | |
-| Repair | jonni to‘liq tiklaydi | xuddi shu | |
+| Repair | jonni to‘liq tiklaydi, jon to‘la bo‘lsa ham ishlatsa bo‘ladi | xuddi shu | |
 | Magnit | 7 soniya yo‘lga yopishadi, burilish oldidan o‘zi sekinlaydi, rulni silliqlaydi | xuddi shu | |
 
 Shunt yoki Mine tekkan mashina bir ag‘darilib, oldinga qarab tushadi va 0,4 soniyada yana boshqariladi.

@@ -66,6 +66,8 @@ dialog { margin: auto; width: min(440px, calc(100% - 24px)); max-height: calc(10
 /* FPS va ping: eng o‘ng yuqori burchakda, yonida sozlama tugmasi. */
 .tepa { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); display: flex; flex-direction: row-reverse; gap: 10px; align-items: center } .tepa #sozBtn { position: static }
 #olchov { display: flex; gap: 16px; align-items: baseline; padding: 8px 14px; border-radius: 9px; background: #0d1a3fd9; font-size: 17px; font-weight: 600; line-height: 1; text-shadow: none; white-space: nowrap } #olchov b { font-size: 28px; font-weight: 700 }
+/* FPS doim yashil. Ping: 50 ms gacha ko‘k, 200 gacha yashil, undan baland qizil. */
+#olchov span:first-child, #hud .pYashil { color: #3ede72 } #hud .pKok { color: #5cb8ff } #hud .pQizil { color: #ff6a5e }
 /* Orqa oyna: ichini 3D sahna chizadi, bu yerda faqat o‘rni va hoshiyasi. */
 #hud { --ow: clamp(280px, 32vw, 500px); --ot: 14px; --on: 3.5; --opast: calc(var(--ot) + var(--ow) / var(--on)) } #oyna { position: absolute; left: 50%; top: var(--ot); translate: -50% 0; width: var(--ow); aspect-ratio: var(--on); border-radius: 12px; box-shadow: 0 0 0 3px #14161c, 0 0 0 4px #ffffff59, 0 4px 14px #0a103080; visibility: hidden } #oyna.bor { visibility: visible } #oyna[hidden] { display: none }
 /* Sumka: uchta joy, tanlangani oq hoshiyada. Tagida jon. */
