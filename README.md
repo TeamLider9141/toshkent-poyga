@@ -55,6 +55,10 @@ O‘yin sekinlashsa, avval sozlamada **Nam asfalt, tuman va yorug‘lik** ni o�
 
 FPS va ping poygada o‘ng yuqori burchakda turadi. Sozlamada kadr tezligi 30 dan 240 gacha tanlanadi. Brauzer monitor tezligidan oshira olmaydi: 60 Hz ekranda 144 tanlansa ham 60 chiqadi. Fizika har doim sekundiga 120 marta hisoblanadi, shuning uchun FPS mashinaning yurishiga ta’sir qilmaydi.
 
+### Botlar
+
+“Botlar bilan o‘ynash” 7 ta botli xona ochadi. Istalgan xonada egasi bot sonini (jami 8 mashinagacha) va darajasini tanlaydi: Oson, O‘rta, Qiyin, Usta. To‘la xonaga do‘stingiz kirsa, bitta bot joy bo‘shatadi. Bot mashinasi xona egasining klassidan olinadi. Fizikasi odamniki bilan bir xil, qo‘shimcha tezlik berilmaydi. O‘lchovlar `sinov/bot-tahlil.md` da.
+
 ## Aslahalar
 
 Yo‘ldagi belgilar ustidan o‘tsangiz, aslaha olasiz. Bir vaqtda 3 tagacha saqlanadi, olingan belgi 6 soniyada qayta chiqadi.
@@ -89,13 +93,15 @@ Jon 100. Devorga qattiq urilish ham jonni oladi (bir urilishda ko‘pi bilan 5),
 | `web/` | sahifa, 3D sahna, ovoz |
 | `rasm/` | shu sahifadagi rasmlar |
 | `ovozlar/` | har mashinaning dvigatel ovozi va ularni yozadigan dastur |
+| `bot.js` | botlar miyasi |
 | `sinov/` | sinovlar va o‘lchovlar |
 | `godot/` | alohida Godot prototipi, bu o‘yinga bog‘liq emas |
 
 ## Tekshirish
 
 ```bash
-npm test                       # fizika, effekt, xona, aslaha va ovoz sinovlari, 40 soniyacha
+npm test                       # fizika, effekt, xona, aslaha, ovoz va bot sinovlari, bir daqiqacha
+npm run bot-tahlil             # botlar qanday yurishini o‘lchaydi
 npm run olchov                 # eski va yangi fizika yonma-yon
 node sinov/klaviatura.mjs      # faqat klaviatura bilan haydab bo‘ladimi
 node sinov/aylana.mjs          # olti mashinaning aylana vaqti
