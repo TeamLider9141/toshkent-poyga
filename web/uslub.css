@@ -233,6 +233,7 @@ em.bot { font-style:normal; font-weight:600; font-size:12px; line-height:1; marg
 /* Panel: o‘rtasi siljiydi, asosiy tugma esa pastda doim ko‘rinib turadi. */
 .panel { overflow:hidden } .ichi { display:flex; flex-direction:column; gap:inherit; flex:0 1 auto; min-height:0; overflow:hidden auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#ffffff66 transparent; margin:-5px -10px; padding:5px 10px } .ichi > * { flex:none }
 .oxir { display:flex; flex-direction:column; gap:10px; flex:none } #lobbi .oxir, #natija .oxir { border-top:1px solid #ffffff2b; padding-top:12px } .oxir .yengil { align-self:center; padding:3px 8px; font-size:15px }
+dialog { scrollbar-width:thin; scrollbar-color:#ffffff66 transparent }
 #sozlama .oxir { flex-direction:row; position:sticky; bottom:-26px; margin:0 -26px -26px; padding:14px 26px 18px; background:#101c32; border-top:1px solid #ffffff2b; justify-content:space-between; gap:12px }
 [data-kod] #kirish .oxir { flex-direction:column } [data-kod] #kirForm { order:-1; border:0; padding:0 } [data-kod] #yarat { order:2 }
 /* Uzun nomlar so‘z o‘rtasidan bo‘linmaydi: kartaga sig‘adigan shrift. */
