@@ -25,7 +25,7 @@ const joylar = {
 
 // Bir marta yaratiladigan, chetlari tutashuvchi shovqin. Ikki qatlam
 // har xil tezlikda siljiydi, shuning uchun tutun shakli tarqalib o‘zgaradi.
-function shovqin() {
+export function shovqin() {
   const n = 128, a = new Uint8Array(n*n);
   let seed = 513;
   const grid = Float32Array.from(a, () => (seed = seed * 16807 % 2147483647) / 2147483647);

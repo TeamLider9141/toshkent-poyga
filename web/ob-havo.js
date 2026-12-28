@@ -149,6 +149,9 @@ void main() {
 const rang=umumiy+YOMGIR+`
 uniform sampler2D tuman, suv,oyna;
 uniform bool arzon;
+uniform vec4 buz[3];
+uniform float buzK[3];
+uniform int buzN;
 vec2 hash(vec2 p){
   vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
   p3+=dot(p3,p3.yzx+33.33);
@@ -210,9 +213,23 @@ vec4 aks(vec3 p,vec3 r) {
   }
   return vec4(0.);
 }
+// Portlash to‘lqini tasvirni bukadi: nur shar qobig‘iga urinib o‘tgan joyda siljiydi.
+vec2 bukish(){
+  vec2 s=vec2(0.);
+  if(buzN==0) return s;
+  vec3 dir=normalize(world(v,.9)-eye);
+  for(int i=0;i<buzN;i++){
+    vec3 c=buz[i].xyz-eye; float t=dot(c,dir); if(t<0.) continue;
+    float d=length(c-dir*t)-buz[i].w, w=.16*buz[i].w+.15;
+    vec4 m=vp*vec4(buz[i].xyz,1.); vec2 o=v-(m.xy/m.w*.5+.5);
+    s-=o/max(length(o),.02)*exp(-d*d/(w*w))*buzK[i];
+  }
+  return s*.022;
+}
 void main() {
-  vec3 col=texture2D(rasm,v).rgb;
-  vec3 p=world(v,texture2D(chuqur,v).r);
+  vec2 uv0=clamp(v+bukish(),.001,.999);
+  vec3 col=texture2D(rasm,uv0).rgb;
+  vec3 p=world(uv0,texture2D(chuqur,uv0).r);
   vec3 delta=p-eye;
   float dist=length(delta);
   if(nam>.01 && abs(p.y)<.085 && dist<79.) {
@@ -224,7 +241,7 @@ void main() {
     vec3 normal=normalize(vec3(slope.x,1.,slope.y));
     vec3 ray=normalize(delta);
     vec4 ref=(arzon || dist>28.) ? vec4(0.) : aks(p,reflect(ray,normal));
-    vec2 uv=vec2(v.x,1.-v.y)+vec2(.19,.82)*slope;
+    vec2 uv=vec2(uv0.x,1.-uv0.y)+vec2(.19,.82)*slope;
     vec3 planar=texture2D(oyna,clamp(uv,.001,.999)).rgb;
     vec3 city=mix(planar,ref.rgb,ref.a*.4*(1.-smoothstep(19.,28.,dist)));
     float wet=.17+.57*smoothstep(.22,.74,w.r);
@@ -237,7 +254,7 @@ void main() {
     // Halqa qirrasi osmon yorug‘ini ushlaydi, aks tushmagan joyda ham ko‘rinadi.
     col+=nurRang*(.085*length(splash)+.2*max(0.,dot(splash,normalize(delta.xz))))*nam;
   }
-  vec4 air=texture2D(tuman,v);
+  vec4 air=texture2D(tuman,uv0);
   col=col*air.a+air.rgb;
   if(yomgir>0.){
     vec3 dir=normalize(delta);
@@ -245,7 +262,7 @@ void main() {
     if(!arzon) drops+=parda(dir,42.,1300.,57.)*.7*step(42.,dist);
     col+=nurRang*drops*.085*(1.-smoothstep(.25,.8,abs(dir.y)));
   }
-  col*=1.-.45*smoothstep(.18,.78,length(v-.5));
+  col*=1.-.45*smoothstep(.18,.78,length(uv0-.5));
   col=pow(max(col,vec3(0.)),vec3(1.08,1.075,1.06));
   gl_FragColor=vec4(col,1.);
   #include <tonemapping_fragment>
@@ -269,7 +286,7 @@ export class ObHavo {
     const u=this.u={};
     const fields={rasm:this.frame.texture,chuqur:this.frame.depthTexture,tuman:this.air.texture,bright:this.light.texture,
       oyna:this.water.texture,arzon:false,noiseTex:shovqin(),suv:spektr(),vaqt:0,steam:0,axis:new T.Vector2(),eye:new T.Vector3(),
-      car:new T.Vector3(),sun:new T.Vector3(),vp:new T.Matrix4(),inverseVP:new T.Matrix4(),nam:0,
+      car:new T.Vector3(),sun:new T.Vector3(),vp:new T.Matrix4(),inverseVP:new T.Matrix4(),nam:0,buz:[new T.Vector4(),new T.Vector4(),new T.Vector4()],buzK:[0,0,0],buzN:0,
       bulutQora:new T.Color(),bulutOq:new T.Color(),nurRang:new T.Color()};
     for (const k in fields) u[k]={value:fields[k]};
     this.yomgir=new Yomgir(u);
@@ -320,6 +337,9 @@ export class ObHavo {
     const q=z.quyosh,sun=u.sun.value;
     if(q) sun.fromArray(q).normalize().multiplyScalar(600).add(k.position).project(k);
     sun.set(sun.x*.5+.5,sun.y*.5+.5,!q||sun.z>1?0:1-T.MathUtils.smoothstep(Math.abs(sun.x),.9,1.45));
+    const B=S?.buzilish??[];
+    u.buzN.value=past?0:Math.min(3,B.length);
+    for(let i=0;i<u.buzN.value;i++) { const q=B[B.length-1-i]; u.buz.value[i].set(q.x,q.y,q.z,q.r); u.buzK.value[i]=q.k; }
     u.vaqt.value=t;
     u.steam.value=h?Math.max(h.nitro||0,T.MathUtils.smoothstep(h.tez,39,69)) : 0;
     if(h) {
