@@ -100,13 +100,19 @@ const OQ = [1, 1, 1];
 
 // ---------- Yer ----------
 // Balandligi f(x, z, d) bo‘lgan yer, d: yo‘lgacha masofa. Yo‘l yonida mayda, uzoqda yirik to‘r. rangi(x, z, h, tik, d) -> [r, g, b].
+// Qaytadi: (x, z) -> yo‘l yonidagi to‘rning chizilgan balandligi. To‘r yirik, shuning uchun u f dan farq qiladi: tik yonbag‘irdagi narsa shunga qarab qo‘yiladi.
 export function yer(guruh, mat, f, rangi, { mayda = 5, yirik = 20, chegara = 78, eni = 300, sozla } = {}) {
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = 0; i < N; i++) { x0 = Math.min(x0, X[i]); x1 = Math.max(x1, X[i]); z0 = Math.min(z0, Z[i]); z1 = Math.max(z1, Z[i]) } x0 -= eni; x1 += eni; z0 -= eni; z1 += eni;
-  const y = {}, KAT = 160;
+  const y = {}, KAT = 160; let sirt;
   for (const [q, ichki] of [[mayda, true], [yirik, false]]) {
     const nx = Math.ceil((x1 - x0) / q), nz = Math.ceil((z1 - z0) / q), D = new Float32Array((nx + 1) * (nz + 1)), HH = new Float32Array(D.length), B = new Map();
     for (let k = 0; k <= nz; k++) { let t = -1; for (let i = 0; i <= nx; i++) { const x = x0 + i * q, z = z0 + k * q, j = k * (nx + 1) + i; let b = Infinity; for (let e = 0; e < N; e += 3) { const w = (x - X[e]) ** 2 + (z - Z[e]) ** 2; if (w < b) { b = w; t = e } } yaqin(x, z, t, y); D[j] = Math.sqrt(b) < 60 ? Math.min(Math.abs(y.d), Math.sqrt(b)) : Math.sqrt(b); HH[j] = f(x, z, D[j]) - (ichki ? 0 : 1.6) } }
     const bal = (i, k) => HH[cheg(k, 0, nz) * (nx + 1) + cheg(i, 0, nx)];
+    if (ichki) sirt = (x, z) => {
+      const u = (x - x0) / q, v = (z - z0) / q, i = Math.floor(u), k = Math.floor(v), a = u - i, b = v - k, A = bal(i, k), B = bal(i + 1, k), C = bal(i, k + 1), E = bal(i + 1, k + 1);
+      if ((i + k) % 2) return a + b < 1 ? A + a * (B - A) + b * (C - A) : E + (1 - a) * (C - E) + (1 - b) * (B - E);
+      return b > a ? A + b * (C - A) + a * (E - C) : A + a * (B - A) + b * (E - B);
+    };
     for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) {
       const J = [k * (nx + 1) + i, k * (nx + 1) + i + 1, (k + 1) * (nx + 1) + i, (k + 1) * (nx + 1) + i + 1], m = Math.min(...J.map(j => D[j])), M = Math.max(...J.map(j => D[j])); if (ichki ? m > chegara : M < chegara - 2 || m < mayda) continue;
       const kk = Math.floor(i * q / KAT / (ichki ? 1 : 2)) + '_' + Math.floor(k * q / KAT / (ichki ? 1 : 2)); let b = B.get(kk); if (!b) B.set(kk, b = { P: [], N: [], C: [], U: [], I: [], j: new Map() });
@@ -115,6 +121,7 @@ export function yer(guruh, mat, f, rangi, { mayda = 5, yirik = 20, chegara = 78,
     }
     for (const b of B.values()) { const g = new T.BufferGeometry(); for (const [n, w, s] of [['position', b.P, 3], ['normal', b.N, 3], ['color', b.C, 3], ['uv', b.U, 2]]) g.setAttribute(n, new T.Float32BufferAttribute(w, s)); g.setIndex(b.I); const o = new T.Mesh(g, mat); o.receiveShadow = true; o.matrixAutoUpdate = false; o.renderOrder = 3; sozla?.(o, ichki); guruh.add(o) }
   }
+  return sirt;
 }
 // Yer uchun takrorlanadigan kulrang sirt: rang uchlardagi ranglardan keladi.
 export const yerRasm = (tur = 'tuproq') => rasm(512, 512, (g, w, h) => {

@@ -1,6 +1,6 @@
 // Botlar: haydashi (brauzersiz, sun’iy vaqtda) va xonadagi hayoti (haqiqiy serverda).
 import { describe, test } from 'node:test'; import assert from 'node:assert/strict';
-import { poyga, urug } from './bot-poyga.mjs'; import { yoq, Mijoz, kut, hozir } from './mijoz.mjs'; import { nuqta, startJoy, yolTanla, UZUNLIK } from '../umumiy/yol.js'; import { ZONALAR } from '../umumiy/zonalar.js'; import { MASHINALAR } from '../umumiy/mashinalar.js'; import { DARAJALAR, rangFarq } from '../umumiy/bot.js'; import { yoz } from '../umumiy/tarmoq.js';
+import { poyga, urug } from './bot-poyga.mjs'; import { yoq, Mijoz, kut, hozir } from './mijoz.mjs'; import { nuqta, startJoy, yaqin, yolTanla, UZUNLIK } from '../umumiy/yol.js'; import { ZONALAR } from '../umumiy/zonalar.js'; import { MASHINALAR } from '../umumiy/mashinalar.js'; import { DARAJALAR, rangFarq } from '../umumiy/bot.js'; import { yoz } from '../umumiy/tarmoq.js';
 const D = Object.keys(DARAJALAR), M = Object.keys(MASHINALAR), orta = q => q.reduce((a, b) => a + b, 0) / q.length;
 
 const cpu = [], orin = {};
@@ -16,6 +16,20 @@ test('aralash poygalarda o‘rtacha o‘rin darajaga mos, server yuki kichik', (
   const j = D.map(d => orta(orin[d])); for (let i = 1; i < 4; i++) assert.ok(j[i] < j[i - 1] - .3, 'o‘rinlar: ' + j.map(q => q.toFixed(2))); assert.ok(orta(cpu) < 2, `bir tikda ${orta(cpu).toFixed(2)} ms`);
 });
 
+// Tezlik chegaralari o‘yinchi yozuvlaridan keyin qo‘yilgan: botlar yana sekinlashib qolmasin.
+test('hamma klass va zonada Usta tez va toza yuradi', () => {
+  const KM = { S: 118, A: 110, B: 106, C: 103 }; let devor = 0, qayt = 0, n = 0;
+  for (const zona in ZONALAR) for (const k in KM) {
+    const C = M.filter(m => MASHINALAR[m].klass === k), p = poyga({ zona, aylana: 3, tas: urug(7), oy: Array.from({ length: 8 }, (_, i) => ({ mashina: C[i % C.length], daraja: 'usta' })) }), q = p.O.flatMap(o => o.aylanalar.slice(1)).sort((a, b) => a - b), v = UZUNLIK / q[q.length >> 1] * 3.6;
+    for (const o of p.O) { assert.ok(o.vaqt, `${zona} ${k} ${o.mashina} marraga yetmadi`); devor += o.hisob.devor; qayt += o.hisob.qayt; n += 3 } assert.ok(v > KM[k], `${zona} ${k}: ${v.toFixed(0)} km/soat`);
+  }
+  assert.ok(devor < n * .25 && qayt < n * .04, `${n} aylanada devorga ${devor}, trassaga qaytish ${qayt}`);
+});
+test('birinchi ketayotgan bot Shock otib o‘zini urmaydi', () => {
+  const p = poyga({ zona: 'shahar', aylana: 1, tas: urug(3), oy: Array.from({ length: 2 }, () => ({ mashina: 'p1', daraja: 'usta' })) }), bot = [...p.miya.values()][0], R = [0, 1].map(id => ({ id, tur: 'p1', x: id ? -900 : 0, z: 0, s: 0, bosib: id ? 0 : 500, v: 40, d: 0 }));
+  const o = { sumka: ['shock'], bosib: 500, nitro: 0, magnit: 0, shield: 0, jon: 100 }, jang = { oy: new Map([[bot.id, o]]), jism: new Map() }; bot.m._y = { ...yaqin(bot.m.x, bot.m.z), en: 7.5 };
+  assert.equal(bot.qurol(1e6, R, jang), null); o.bosib = 0; R[1].bosib = 500; assert.deepEqual(bot.qurol(1e6, R, jang), [0, false, null]);
+});
 test('marradan o‘tgan bot yo‘l chetida to‘xtaydi va boshqa hisoblanmaydi', () => {
   const p = poyga({ zona: 'shahar', aylana: 1, oy: Array.from({ length: 4 }, () => ({ mashina: M[0], daraja: 'usta' })) }), oxir = new Map(); for (let t = p.T * 1000; p.B.b.size && t < p.T * 1000 + 10e3; t += 33) p.B.yur(t, [], (id, b) => { oxir.set(id, new DataView(b)) });
   assert.equal(p.B.b.size, 0); for (const d of oxir.values()) assert.equal(d.getInt16(18, true), 0, 'oxirgi paketda tezlik nol');

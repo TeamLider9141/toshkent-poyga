@@ -60,7 +60,7 @@ export class Mashina {
   }
 
   qadam(k) {
-    const { p, S } = this, L = p.a + p.b, h = QADAM / BOLAK, yop = 1 + 1.2 * this.magnit;
+    const { p, S } = this, L = p.a + p.b, h = QADAM / BOLAK, yop = 1 + S.magnit * this.magnit;
     const karaxt = this.karaxt > 0; if (karaxt) { this.karaxt -= QADAM; k = BOSH }
     let gaz = cheg(k.gaz || 0, 0, 1), tor = cheg(k.tormoz || 0, 0, 1);
     // To‘xtab turib tormoz 0,25 s bosilsa, orqaga yuradi.
@@ -74,7 +74,7 @@ export class Mashina {
     const bf = tez > 1 ? Math.atan2(this.v + this.r * p.a, tez) : 0;
     const keng = cheg(1 - tez / 11, 0, 1), choqqi = Math.atan(S.ap);
     const erk = choqqi * (S.rulErk + 4 * keng);
-    const eng = Math.min(.69, Math.atan(L * p.mu * G * yop / (tez * tez + 1)) + S.rulQosh);
+    const eng = Math.min(.69, Math.atan(L * p.mu * G * Math.sqrt(yop) / (tez * tez + 1)) + S.rulQosh);
     const devorga = this.devorTomon * buyruq > 0 && this.u > 0;
     // Sirpanishga qarshi rul berganda old o‘qning yon tezligini ham hisobga olamiz.
     const teskari = buyruq * this.r < 0 && buyruq * bf > 0 && this.u > 5;
@@ -88,7 +88,7 @@ export class Mashina {
     gaz *= 1 - tor;
     const burilish = bur * cheg((this.u - 2) / 6, 0, 1);
     // Orqa shina faqat yon yuk va tortish birga oshganda sirpanishga o‘tadi.
-    const yuk = cheg((Math.abs(this.ay) / (G * p.mu * yop) - .52) / .43, 0, 1);
+    const yuk = cheg((Math.abs(this.ay) / (G * p.mu * yop) - .4) / .4, 0, 1);
     const barqaror = 1 - .72 * cheg((tez - 22) / 16, 0, 1);
     const talab = k.qol || devorga || teskari ? 0 : gaz * gaz * yuk * burilish * barqaror * (1 - this.magnit);// Magnit yoqilganda drift yo‘q
     this.sirpanish += (talab - this.sirpanish) * (1 - Math.exp(-QADAM * (talab > this.sirpanish ? 8 : 5)));
