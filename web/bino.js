@@ -73,6 +73,17 @@ const JABHA = {
     for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x = i * k, y = j * k, w = k * .46; g.fillStyle = '#ddd3c0'; g.fillRect(x + k * .27 - 12, y + k * .2 - 20, w + 24, 18); deraza(g, e, t, x + k * .27, y + k * .2, w, k * .5, { yoniq: t() < yoniq, qism: i % 2 ? 2 : 3, foyda: 0 }); if (t() < .35) konditsioner(g, x + k * .8 - 20, y + k * .5) }
     for (let j = 0; j < 4; j++) { g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(0, j * k + k - 5, k * 4, 5); g.fillStyle = 'rgba(230,215,190,.5)'; g.fillRect(0, j * k + k - 14, k * 4, 9) }
   },
+  // Sharqona uy: nayzador ravoqli tokchalar, yog‘och rom va qavatlar orasida koshin belbog‘.
+  sharq(g, e, t, k, yoniq) {
+    g.fillStyle = '#e9d8b6'; g.fillRect(0, 0, k * 4, k * 4); dog(g, k * 4, k * 4, 60, .07);
+    const ravoq = (x, y, w, h) => { g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + h * .36); g.quadraticCurveTo(x + w * .06, y + h * .12, x + w / 2, y); g.quadraticCurveTo(x + w * .94, y + h * .12, x + w, y + h * .36); g.lineTo(x + w, y + h); g.closePath() };
+    for (let j = 0; j < 4; j++) { for (let i = 0; i < 4; i++) {
+      const x = i * k, y = j * k; g.strokeStyle = '#f7ead0'; g.lineWidth = 6; g.strokeRect(x + 26, y + 42, k - 52, k - 58); g.fillStyle = 'rgba(96,62,28,.32)'; g.fillRect(x + 29, y + 45, k - 58, 5);
+      g.fillStyle = '#2b7f96'; g.fillRect(x + 32, y + 50, k - 64, 62); g.fillStyle = '#e6c46a'; for (const u of [50, k - 50]) { g.save(); g.translate(x + u, y + 66); g.rotate(Math.PI / 4); g.fillRect(-7, -7, 14, 14); g.restore() }
+      ravoq(x + 52, y + 54, k - 104, k - 72); g.fillStyle = '#f4e6c8'; g.fill(); ravoq(x + 60, y + 64, k - 120, k - 82); g.fillStyle = '#b08a58'; g.fill();
+      deraza(g, e, t, x + 76, y + 118, k - 152, k * .36, { yoniq: t() < yoniq, foyda: 0, rom: '#7a4a24', tokcha: false }); g.fillStyle = '#6d4120'; g.fillRect(x + 72, y + 106, k - 144, 9); for (let q = 0; q < 6; q++) g.fillRect(x + 78 + q * (k - 160) / 5, y + 84, 4, 22);
+    } g.fillStyle = '#1d6483'; g.fillRect(0, j * k + 4, k * 4, 28); g.fillStyle = '#f2e4c2'; g.fillRect(0, j * k + 2, k * 4, 4); g.fillRect(0, j * k + 30, k * 4, 5); for (let i = 0; i < 32; i++) { g.save(); g.translate(i * k / 8 + 16, j * k + 18); g.rotate(Math.PI / 4); g.fillStyle = i % 2 ? '#e8c25e' : '#8fd6d8'; g.fillRect(-7, -7, 14, 14); g.restore() } g.fillStyle = 'rgba(70,44,18,.35)'; g.fillRect(0, j * k + 35, k * 4, 6) }
+  },
   // Oynavand ofis: qavat belbog‘i va ustunlar.
   ofis(g, e, t, k, yoniq) {
     for (let j = 0; j < 4; j++) { for (let i = 0; i < 4; i++) { const x = i * k, y = j * k; const q = g.createLinearGradient(x, y, x + k, y + k); const s = t(0, 26) | 0; q.addColorStop(0, `rgb(${92 + s},${120 + s},${142 + s})`); q.addColorStop(.5, `rgb(${46 + s},${64 + s},${84 + s})`); q.addColorStop(1, `rgb(${70 + s},${94 + s},${114 + s})`); g.fillStyle = q; g.fillRect(x, y, k, k);
@@ -185,6 +196,17 @@ export function dacha(Y, a) {
   Y.quti('tosh', w * .28, h, -d * .2, 1, b + 1.6, 1, { uv: [4, 4] }); Y.quti('tosh', w * .28, h + b + 1.6, -d * .2, 1.3, .2, 1.3, { r: [.7, .7, .7], tag: true });
 }
 // ---------- Sharq hovlisi ----------
+// Ko‘p qavatli mahalliy uy: tekis tom, koshin belbog‘, peshtoqli o‘yma eshik va yuqori qavatda ustunli ayvon. a.ayvon: 1 (chapda), -1 (o‘ngda), 0 (butun eni).
+export function sharqUy(Y, a) {
+  const { w, d, qavat, r, t, ayvon = 0 } = a, zam = 4.2, h = zam + qavat * QAVAT, n = Math.round(w / BAY), uv = [w / n * 4, QAVAT * 4], yog = [.44, .28, .16], z = d / 2; Y.quti(a.dokon ? 'dokon' : 'suvoq', 0, 0, 0, w + .3, zam, d + .3, { r: a.dokon ? [1, 1, 1] : kop(r, .92), uv: a.dokon ? [27.2, 4.2] : [4, 4], siljish: a.dokon ? [(t(0, 8) | 0) / 8, 0] : [0, 0] }); Y.quti('suvoq', 0, zam - .1, 0, w + .7, .3, d + .7, { r: kop(r, 1.08), uv: [4, 4], tag: true });
+  Y.quti('sharq', 0, zam, 0, w, h - zam, d, { r, uv, tom: 'tom', siljish: [0, 1 - zam / uv[1]] }); Y.quti('girih', 0, h, 0, w + .12, .9, d + .12, { uv: [2.2, 2.2], tom: 'tom' }); Y.quti('suvoq', 0, h + .9, 0, w + .5, .28, d + .5, { r: kop(r, 1.08), uv: [4, 4], tag: true, tom: 'tom', tomR: [.9, .78, .6] }); if (!a.batafsil) return h + 1.2;
+  // Peshtoq va eshik.
+  const ex = ayvon ? ayvon * w * .3 : 0; Y.quti('suvoq', ex, 0, z + .25, 5, zam + 1.6, 1, { r: kop(r, 1.06), uv: [4, 4] }); Y.ravoq('girih', ex, 0, z + .8, 4.7, zam + 1.4, 2.8, 3.8, .1, { uv: [3, 3], orqa: 'suvoq', orqaR: kop(r, .6) }); Y.tort('eshik', [ex - 1.05, .1, z + .8], [ex + 1.05, .1, z + .8], [ex + 1.05, 3, z + .8], [ex - 1.05, 3, z + .8]);
+  // Ayvon: o‘yma ustunlar, panjara va to‘sinli tom.
+  const W = ayvon ? w * .5 : w * .94, x0 = ayvon ? -ayvon * (w - W) / 2 : 0, y0 = zam + .2, H = h - y0 + .25, m = Math.max(3, Math.round(W / 3.2)); Y.quti('suvoq', x0, y0 - .28, z + 1, W, .28, 2.1, { r: yog, uv: [4, 4], tag: true, tom: 'tom' }); Y.quti('suvoq', x0, y0 + H, z + 1.1, W + .5, .34, 2.7, { r: yog, uv: [4, 4], tag: true, tom: 'tom' }); Y.quti('suvoq', x0, y0 + .85, z + 1.92, W, .09, .1, { r: yog }); Y.quti('suvoq', x0, y0 + .16, z + 1.92, W, .07, .08, { r: yog });
+  for (let i = 0; i <= m; i++) { const x = x0 - W / 2 + .2 + i * (W - .4) / m; Y.aylanma('suvoq', x, y0, z + 1.9, [[.2, 0], [.2, .25], [.09, .45], [.15, 1], [.1, H - 1], [.28, H - .45], [.28, H]], 7, { r: yog }); if (i < m) for (let q = 1; q < 5; q++) Y.quti('suvoq', x + q * (W - .4) / m / 5, y0 + .2, z + 1.92, .07, .66, .06, { r: yog, tom: false }) } for (let i = 0; i < W / 1.4; i++) Y.quti('suvoq', x0 - W / 2 + .5 + i * 1.4, y0 + H - .16, z + 1.5, .14, .16, 2.2, { r: kop(yog, .8), tag: true });
+  return h + 1.2;
+}
 export const eshikRasm = () => new T.MeshLambertMaterial({ vertexColors: true, map: rasm(256, 512, (g, w, h) => { g.fillStyle = '#6b4322'; g.fillRect(0, 0, w, h); for (const x of [0, 128]) { g.fillStyle = '#4c2d14'; g.fillRect(x + 6, 6, 116, h - 12); for (let j = 0; j < 4; j++) { g.fillStyle = '#7f5430'; g.fillRect(x + 18, 22 + j * 122, 92, 104); for (const [r, c] of [[40, '#573518'], [28, '#94683d'], [14, '#4a2b12']]) for (const b of [0, Math.PI / 4]) { g.save(); g.translate(x + 64, 74 + j * 122); g.rotate(b); g.fillStyle = c; g.fillRect(-r * .7, -r * .7, r * 1.4, r * 1.4); g.restore() } } } don(g, w, h, 3000, .15) }) });
 export function hovliUy(Y, a) {
   const { w, d, r, t, qavat = 1 } = a, h = 3.7 * qavat + .5; Y.quti('suvoq', 0, 0, 0, w, h, d, { r, uv: [4, 4], tom: 'tom', tomR: [.9, .78, .6] }); Y.quti('suvoq', 0, 0, 0, w + .2, .7, d + .2, { r: kop(r, .7), uv: [4, 4] }); for (const [x, z, p, q] of [[0, d / 2 - .15, w, .3], [0, -d / 2 + .15, w, .3], [w / 2 - .15, 0, .3, d - .6], [-w / 2 + .15, 0, .3, d - .6]]) Y.quti('suvoq', x, h, z, p, .5, q, { r: kop(r, 1.04), uv: [4, 4] });
