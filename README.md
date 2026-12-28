@@ -110,6 +110,7 @@ npm run olchov                 # eski va yangi fizika yonma-yon
 node sinov/klaviatura.mjs      # faqat klaviatura bilan haydab bo‘ladimi
 node sinov/aylana.mjs          # hamma mashinaning aylana vaqti
 node sinov/tarmoq-olchov.mjs   # raqib joyi qancha xato ko‘rinadi
+node sinov/yuklama.mjs 6 45     # to‘la xonalar yuki: tik vaqti, KB/s, xotira
 node sinov/ui.mjs               # ekranlar: ustma-ust tushish, kesilgan matn (Chrome kerak)
 ```
 
