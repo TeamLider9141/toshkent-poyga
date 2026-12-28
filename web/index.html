@@ -17,13 +17,19 @@
 <div id="yuklash" class="yuklash"><p>Mashinalar yuklanmoqda</p><progress id="foiz" max="1" value="0"></progress></div>
 
 <main id="kirish" class="panel">
-  <h1>Toshkent poyga</h1>
+  <h1><i aria-hidden="true"></i>Toshkent <em>poyga</em></h1>
   <label class="maydon">Ismingiz<input id="ism" maxlength="16" autocomplete="nickname" enterkeyhint="done" placeholder="Masalan, Aziz"></label>
-  <fieldset class="garaj"><legend>Mashina</legend><div id="mashinalar"></div></fieldset>
+  <fieldset class="garaj"><legend>Mashina</legend><div id="mashinalar"></div>
+    <button id="gt" type="button" aria-pressed="false"><img id="gtRasm" alt=""><b>Bo‘ron GT</b> <span>Aventador · maxsus kuzov</span></button></fieldset>
   <fieldset class="ranglar"><legend>Rang</legend><div id="ranglar"></div></fieldset>
   <button id="yarat" class="asosiy">Xona ochish</button>
   <form id="kirForm" class="kirForm" novalidate><label for="kod">Do‘stingiz bergan kod</label><div class="qator"><span class="raqam"><b>01</b><input id="kod" inputmode="numeric" maxlength="3" placeholder="000" autocomplete="off"><i class="bayroq">UZ</i></span><button>Kirish</button></div></form>
 </main>
+
+<aside id="model">
+  <button id="motor" type="button" title="Dvigatel ovozini eshitish"></button>
+  <strong id="modelNom"></strong><span id="modelIzoh"></span>
+</aside>
 
 <section id="lobbi" class="panel" aria-label="Xona">
   <div class="kodBlok"><p>Xona kodi</p><span class="raqam katta"><b>01</b><output id="xonaKod">000</output><i class="bayroq">UZ</i></span><p id="manzil" class="manzil"></p><button id="nusxa" class="yengil">Havolani nusxalash</button></div>
@@ -58,6 +64,7 @@
   <fieldset><legend>Tasvir sifati</legend><div id="sifat" class="tanlov"></div></fieldset>
   <label class="maydon">Ovoz<input id="ovoz" type="range" min="0" max="1" step="0.05"></label>
   <label class="belgi"><input id="silk" type="checkbox"> Kamera silkinishi</label>
+  <label class="belgi"><input id="obHavo" type="checkbox"> Nam asfalt, tuman va yorug‘lik</label>
   <label class="belgi"><input id="oynaSoz" type="checkbox"> Orqa oyna</label>
   <table class="tugmalar"><tr><td>W S</td><td>gaz, tormoz va orqaga</td></tr><tr><td>A D</td><td>burilish</td></tr><tr><td>Bo‘sh joy</td><td>qo‘l tormozi, sirpanish</td></tr><tr><td>↑</td><td>aslahani oldinga ishlatish</td></tr><tr><td>↓</td><td>aslahani orqaga ishlatish</td></tr><tr><td>← →</td><td>aslahani almashtirish</td></tr><tr><td>1 2 3</td><td>aslahani raqami bilan tanlash</td></tr><tr><td>Shift</td><td>bosib turilsa, orqaga qarash</td></tr><tr><td>R</td><td>trassaga qaytish</td></tr><tr><td>C</td><td>kamera</td></tr></table>
   <div class="qator"><button class="asosiy" value="yop">Yopish</button><button id="tark" class="yengil" type="button">Poygadan chiqish</button></div>

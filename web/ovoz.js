@@ -22,6 +22,14 @@ export class Ovoz {
   }
   ovozi(k) { this.kuch = k; if (this.c) this.bosh.gain.setTargetAtTime(k, this.c.currentTime, .05) }
   // Xonadagi mashinalar ovozini poyga boshlanguncha olib qo‘yadi.
+  nomi(tur) {
+    return {jiguli:'I4',bmw:'I6 Turbo',batmobil:'Turbina',chiron:'W16 Turbo',aventador:'V12',italia:'V8'}[tur];
+  }
+  sinov(tur) {
+    this.yoq();
+    if(!this.c) return;
+    this.preview={tur,start:this.c.currentTime};
+  }
   tayyorla(turlar) { for (const t of turlar) if (t in DVIGATEL) yukla(t) }
   // Halqalarni dvigatelga ulaydi. Hammasi bir paytda boshlanadi va bir xil aylanishda buriladi, shuning uchun portlashlari ustma-ust tushadi.
   _ulash(d, halqalar) {
@@ -41,7 +49,17 @@ export class Ovoz {
   }
   // m: o‘z mashinam, r: eng yaqin raqib { tur, ayl, gaz, uzoq, pan, dop }
   yangila(m, r) {
-    if (!this.c || this.c.state !== 'running') return; const t = this.c.currentTime, v = m ? m.tezlik : 0; if (!m) { for (const d of [this.men, this.raqib]) d.chiq.gain.setTargetAtTime(0, t, .15); for (const q of [this.chiy, this.chiy2, this.sham, this.osh]) q.g.gain.setTargetAtTime(0, t, .15); return }
+    if (!this.c || this.c.state !== 'running') return; const t = this.c.currentTime, v = m ? m.tezlik : 0; if (m) this.preview=null;
+    if (this.preview) {
+      const age=t-this.preview.start;
+      if (age<1.75) {
+        const gas=Math.sin(Math.PI*age/1.75);
+        this._dv(this.men,this.preview.tur,950+4100*gas,gas,.34);
+        return;
+      }
+      this.preview=null;
+    }
+    if (!m) { for (const d of [this.men, this.raqib]) d.chiq.gain.setTargetAtTime(0, t, .15); for (const q of [this.chiy, this.chiy2, this.sham, this.osh]) q.g.gain.setTargetAtTime(0, t, .15); return }
     this._dv(this.men, m.tur, m.ayl, m.gazi * (m.almash > 0 ? .3 : 1), .42); if (r) this._dv(this.raqib, r.tur, r.ayl, r.gaz, .4 / (1 + (r.uzoq / 9) ** 2), r.uzoq, r.pan, r.dop); else this.raqib.chiq.gain.setTargetAtTime(0, t, .1);
     // Chiyillash chegaradan oldinroq asta boshlanadi: o‘yinchi shina uzilishini eshitib biladi.
     const s = Math.max(0, Math.min(1, (Math.max(...m.dog) - .8) / 1.3)) * Math.min(1, v / 8), q = 1 - m.tash; this.chiy.g.gain.setTargetAtTime(s * .3 * q, t, .05); this.chiy2.g.gain.setTargetAtTime(s * s * .22 * q, t, .05); this.chiy.f.frequency.setTargetAtTime(950 + v * 9, t, .1);

@@ -1,21 +1,44 @@
 // Aslahalarning 3D ko‘rinishi: yo‘ldagi belgilar, snaryadlar, qalqon, nitro olovi, portlash. Hisob-kitob yo‘q, faqat chizish.
 // Hamma shakl va material bir marta yaratiladi, poyga paytida faqat ko‘chiriladi: telefonlarda ham qotmasin.
 import * as T from 'three';
-import { QUROL, TURLAR, BUYUMLAR } from '/umumiy/qurol.js'; import { MASHINALAR } from '/umumiy/mashinalar.js'; import { belgiChiz } from '/web/belgilar.js';
+import { QUROL, TURLAR, BUYUMLAR } from '/umumiy/qurol.js'; import { MASHINALAR } from '/umumiy/mashinalar.js'; import { model } from './buyum.js';
+import { material } from './detal.js';
+import { surat } from './rasm.js';
 
 const QOSH = { transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }, rang = t => new T.Color(QUROL[t].rang), UCH = 420, TOL = 8;
-const qotir = (...a) => { const p = [], n = []; for (const g of a) { const q = g.index ? g.toNonIndexed() : g; p.push(...q.attributes.position.array); n.push(...q.attributes.normal.array) } const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(p, 3)); b.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); return b };
+
 
 export class JangSahna {
   constructor(S) {
     this.S = S; this.s = S.s; this.vaqt = 0; this.jism = new Map(); this.aura = new Map(); const nur = this.nur = S.nurT;
     const yer = (w, m) => new T.Mesh(new T.PlaneGeometry(w, w).rotateX(-Math.PI / 2), m), nurM = (r, o = 1) => new T.MeshBasicMaterial({ map: nur, color: r, opacity: o, ...QOSH }), spr = (r, o = 1) => new T.SpriteMaterial({ map: nur, color: r, opacity: o, ...QOSH });
-    // Yo‘ldagi belgilar.
-    this.bm = {}; this.ym = {}; for (const t of TURLAR) { const c = document.createElement('canvas'); c.width = c.height = 192; belgiChiz(c.getContext('2d'), 192, t); const x = new T.CanvasTexture(c); x.colorSpace = T.SRGBColorSpace; this.bm[t] = new T.SpriteMaterial({ map: x, transparent: true, depthWrite: false, fog: false, toneMapped: false }); this.ym[t] = nurM(QUROL[t].rang, .7) }
-    this.buyum = BUYUMLAR.map((b, i) => { const g = new T.Group(), s = new T.Sprite(this.bm.nitro), y = yer(4.4, this.ym.nitro); y.position.y = .05; s.position.y = 1.2; g.add(s, y); g.position.set(b.x, 0, b.z); g.visible = false; this.s.add(g); return { g, s, y, tur: null, o: 0, f: i * 1.7 } });
+    // Geometriya yo‘l va sumka uchun umumiy. Tur va joyni server belgilaydi.
+    const mat=material(S.muhit);
+    this.modellar={}; this.rasmlar={};
+    const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,10);
+    const key=new T.DirectionalLight(0xfff3da,2.6);
+    key.position.set(-2,5,4);
+    scene.add(new T.HemisphereLight(0xe1efff,0xaca99e,1.42),key);
+    cam.position.set(1.5,1.3,5); cam.lookAt(0,0,0);
+    for(const tur of TURLAR) {
+      const geo=this.modellar[tur]=model(tur);
+      const obj=new T.Mesh(geo,mat);
+      scene.add(obj);
+      this.rasmlar[tur]=surat(S.r,scene,cam,96,96);
+      scene.remove(obj);
+    }
+    const shadow=new T.MeshBasicMaterial({map:nur,color:0x07090b,transparent:true,depthWrite:false,opacity:.82});
+    const ground=new T.PlaneGeometry(2.45,1.76).rotateX(-Math.PI/2);
+    this.buyum=BUYUMLAR.map((b,i)=>{
+      const g=new T.Group(),s=new T.Mesh(this.modellar.nitro,mat),y=new T.Mesh(ground,shadow);
+      y.layers.set(1); y.position.y=.042;
+      g.add(s,y); g.position.set(b.x,0,b.z); g.rotation.y=b.yaw-Math.PI/2;
+      g.visible=false; this.s.add(g);
+      return {g,s,y,tur:null,o:0,f:i*1.7};
+    });
     // Snaryad shakllari.
-    const tikan = [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [.7, .7, 0], [-.7, .7, 0], [0, .7, .7], [0, .7, -.7]].map(d => new T.ConeGeometry(.13, .42, 6).translate(0, .62, 0).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(...d).normalize())));
-    const minaG = qotir(new T.IcosahedronGeometry(.5, 2), ...tikan), minaM = new T.MeshLambertMaterial({ color: 0x3a0d10, emissive: 0xff2a1c, emissiveIntensity: .55 }), sharG = new T.IcosahedronGeometry(.55, 2), sharM = new T.MeshBasicMaterial({ color: 0xffd9ec, toneMapped: false, fog: false }), oqG = new T.CylinderGeometry(.09, .16, 4.2, 6).rotateZ(-Math.PI / 2), oqM = new T.MeshBasicMaterial({ color: 0xf3dcff, toneMapped: false, fog: false });
+
+    const minaG=model("xavf"),minaM=mat, sharG = new T.IcosahedronGeometry(.55, 2), sharM = new T.MeshBasicMaterial({ color: 0xffd9ec, toneMapped: false, fog: false }), oqG = new T.CylinderGeometry(.09, .16, 4.2, 6).rotateZ(-Math.PI / 2), oqM = new T.MeshBasicMaterial({ color: 0xf3dcff, toneMapped: false, fog: false });
     const chaq = document.createElement('canvas'); chaq.width = 256; chaq.height = 128; { const g = chaq.getContext('2d'); g.lineJoin = 'round'; for (let k = 0; k < 7; k++) { let x = k * 37 + 18; const p = [[x, 0]]; for (let y = 16; y <= 128; y += 16) p.push([x += (Math.random() - .5) * 32, y]); for (const [w, c] of [[9, 'rgba(69,211,255,.35)'], [2.6, '#fff']]) { g.beginPath(); p.forEach(q => g.lineTo(...q)); g.lineWidth = w; g.strokeStyle = c; g.stroke() } } } const chT = new T.CanvasTexture(chaq); chT.wrapS = T.RepeatWrapping; chT.colorSpace = T.SRGBColorSpace;
     const tokG = new T.CylinderGeometry(2.1, 2.1, 3.6, 20, 1, true).translate(0, 1.8, 0), tokM = new T.MeshBasicMaterial({ map: chT, color: 0x9fe9ff, side: T.DoubleSide, ...QOSH });
     const halqa = this.halqaG = new T.RingGeometry(.84, 1, 48).rotateX(-Math.PI / 2), halM = r => new T.MeshBasicMaterial({ color: r, side: T.DoubleSide, ...QOSH });
@@ -24,7 +47,7 @@ export class JangSahna {
     this.yasa = {
       shunt: j => { const g = new T.Group(), k = new T.Mesh(sharG, sharM), n = S1(sM.shunt, 3.6, .95); k.position.y = .95; g.add(k, n, Y1(yM.shunt, 8)); if (!j.yurar) g.add(H1(hM.shunt, 1.6)); g.nur1 = n; return g },
       bolt: () => { const g = new T.Group(), k = new T.Mesh(oqG, oqM); k.position.y = .8; g.add(k, S1(sM.bolt, 2.4, .8), Y1(yM.bolt, 5)); return g },
-      mine: () => { const g = new T.Group(), k = new T.Mesh(minaG, minaM), n = S1(sM.mine, 2.4, .62); k.position.y = .62; g.add(k, n, Y1(yM.mine, 6), H1(hM.mine, 1.35)); g.nur1 = n; g.ayl = k; return g },
+      mine: () => { const g = new T.Group(), k = new T.Mesh(minaG, minaM), n = S1(sM.mine, 2.4, .62); k.position.y = .247; g.add(k, n, Y1(yM.mine, 2.8)); g.nur1 = n; g.ayl = k; return g },
       shock: () => { const g = new T.Group(), k = new T.Mesh(tokG, tokM); g.add(k, Y1(yM.shock, 8), H1(hM.shock, 2.1)); g.ayl = k; g.tok = true; return g },
     };
     // Qalqon: chetlari yorug‘, o‘rtasi shaffof.
@@ -42,10 +65,10 @@ export class JangSahna {
     const g = new T.Group(), q = new T.Mesh(this.qalqonG, this.qalqonM), o = new T.Group(), m = new T.Group(); for (const z of [-.5, .5]) for (const [M, k] of [[this.olovM, 1.5], [this.olovM2, .7]]) { const s = new T.Sprite(M); s.position.z = z; s.scale.setScalar(k); o.add(s) }
     const h = new T.Mesh(this.halqaG, this.magM), y = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), this.magY); h.position.y = y.position.y = .06; m.add(h, y); q.renderOrder = 3; g.add(q, o, m); return { g, q, o, m };
   }
-  tozala() { for (const n of [...this.jism.keys()]) this._ol(n); for (const a of this.aura.values()) this.s.remove(a.g); this.aura.clear(); for (const b of this.buyum) b.tur = null; for (const u of this.u) u.v = 0; for (const t of this.tol) t.v = 0; for (const o of this.S.mash.values()) { o.yoq = o.mil = false; o.hop = null } }
+  tozala() { for (const n of [...this.jism.keys()]) this._ol(n); for (const a of this.aura.values()) this.s.remove(a.g); this.aura.clear(); for (const b of this.buyum) { b.tur = null; b.g.visible=false } for (const u of this.u) u.v = 0; for (const t of this.tol) t.v = 0; for (const o of this.S.mash.values()) { o.yoq = o.mil = false; o.hop = null } }
   _ol(n) { const j = this.jism.get(n); if (j) { this.s.remove(j.g); this.jism.delete(n) } }
 
-  buyumQoy(b, tur) { const q = this.buyum[b]; if (!tur && q.tur) { const c = rang(q.tur), p = q.g.position; for (let i = 0; i < 10; i++) this.uchqun(p.x, 1.2, p.z, (Math.random() - .5) * 7, Math.random() * 4, (Math.random() - .5) * 7, .5, .45, c, 6) } q.tur = tur; if (tur) { q.s.material = this.bm[tur]; q.y.material = this.ym[tur]; q.o = 0 } }
+  buyumQoy(b, tur) { const q = this.buyum[b]; if (!tur && q.tur) { const c = rang(q.tur), p = q.g.position; for (let i = 0; i < 10; i++) this.uchqun(p.x, 1.2, p.z, (Math.random() - .5) * 7, Math.random() * 4, (Math.random() - .5) * 7, .5, .45, c, 6) } q.tur = tur; if (tur) { q.s.geometry = this.modellar[tur]; q.o = 0 } }
   jismQoy(j) { this._ol(j.n); const g = this.yasa[j.tur](j); g.position.set(j.x, 0, j.z); this.s.add(g); this.jism.set(j.n, { ...j, g, xx: 0, xz: 0, tug: this.vaqt }) }
   jismOl(n, sabab, x, z) { const j = this.jism.get(n); if (!j) return; if (sabab !== 'muddat') this.portla(x, z, j.tur, sabab === 'tegdi' && j.tur !== 'bolt' ? 1 : .4); this._ol(n) }
 
@@ -61,7 +84,16 @@ export class JangSahna {
   // t: server vaqti; kor: Map id -> ko‘rinish; H: Map id -> { shield, nitro, orqa, magnit, himoya, olik } (server vaqti).
   yangila(t, dt, kor, H) {
     this.vaqt += dt; const k = this.S.kam.position, w = this.vaqt; this.qalqonM.uniforms.t.value = w;
-    for (const b of this.buyum) { const p = b.g.position, d = (p.x - k.x) ** 2 + (p.z - k.z) ** 2, bor = b.tur && d < 75e3; b.g.visible = !!bor; if (!bor) continue; b.o = Math.min(1, b.o + dt * 3); const o = b.o * (2 - b.o); b.s.position.y = 1.2 + Math.sin(w * 2.4 + b.f) * .13; b.s.scale.setScalar(2.35 * o); b.y.scale.setScalar(o) }
+    for (const b of this.buyum) {
+      const p=b.g.position,d=(p.x-k.x)**2+(p.z-k.z)**2;
+      b.g.visible=!!b.tur && d<180*180 && d>25;
+      if(!b.g.visible) continue;
+      b.o=Math.min(1,b.o+dt*3);
+      const scale=b.o*(2-b.o),phase=w*1.9+b.f;
+      b.s.position.y=1.18+.071*Math.sin(phase);
+      b.s.rotation.set(-.08,.31*Math.sin(phase*.64),.044*Math.sin(phase),'YXZ');
+      b.s.scale.setScalar(1.14*scale); b.y.scale.setScalar(scale);
+    }
     for (const j of this.jism.values()) {
       const g = j.g; if (j.yurar) { const T1 = Math.min(.3, (t - j.t) / 1000 || 0), f = Math.exp(-(t - (j.tx ?? t)) / 80); g.position.set(j.x + j.vx * T1 + j.xx * f, 0, j.z + j.vz * T1 + j.xz * f); g.rotation.y = Math.atan2(-j.vz, j.vx); if (j.tur === 'shunt') { g.nur1.scale.setScalar(3.4 + Math.sin(w * 30) * .5); j.iz = (j.iz || 0) + dt * 90; while (j.iz > 1) { j.iz--; this.uchqun(g.position.x, .95 + (Math.random() - .5) * .5, g.position.z, j.vx * .15 + (Math.random() - .5) * 3, (Math.random() - .3) * 2, j.vz * .15 + (Math.random() - .5) * 3, .9 + Math.random() * .5, .4, this.shC ??= rang('shunt')) } } continue }
       // Oldinga otilgan mina havodan uchib boradi.
@@ -71,7 +103,7 @@ export class JangSahna {
     for (const [id, h] of kor) {
       const o = this.S.mash.get(id), x = H.get(id); if (!o || !x) continue; o.yoq = !!x.olik; o.mil = t < x.himoya && Math.sin(w * 26) < -.1; const q = t < x.shield, n = t < x.nitro, m = t < x.magnit; let a = this.aura.get(id); if (!q && !n && !m) { if (a) a.g.visible = false; continue }
       if (!a) { a = this._aura(); this.aura.set(id, a); this.s.add(a.g) } const p = MASHINALAR[o.tur], c = Math.cos(h.yaw), s = Math.sin(h.yaw); a.g.visible = !o.yoq; a.g.position.set(h.x + c * p.mx, 0, h.z - s * p.mx); a.g.rotation.y = h.yaw;
-      a.q.visible = q && !(x.shield - t < 900 && Math.sin(w * 24) < 0); a.q.position.y = .55; a.q.scale.set(p.uzun * .64, 1.55, p.en * .92); a.m.visible = m && !(x.magnit - t < 900 && Math.sin(w * 24) < 0); a.m.children[0].scale.set(p.uzun * .62 + Math.sin(w * 8) * .1, 1, p.en * .85); a.m.children[1].scale.set(p.uzun * 1.7, 1, p.en * 2.4); a.o.visible = n; a.o.position.set(x.orqa ? p.uzun * .5 : -p.uzun * .52, .5, 0); a.o.children.forEach((e, i) => e.scale.setScalar((i % 2 ? .7 : 1.5) * (.8 + Math.random() * .5)));
+      a.q.visible = q && !(x.shield - t < 900 && Math.sin(w * 24) < 0); a.q.position.y = .55; a.q.scale.set(p.uzun * .64, 1.55, p.en * .92); a.m.visible = m && !(x.magnit - t < 900 && Math.sin(w * 24) < 0); a.m.children[0].scale.set(p.uzun * .62 + Math.sin(w * 8) * .1, 1, p.en * .85); a.m.children[1].scale.set(p.uzun * 1.7, 1, p.en * 2.4); a.o.visible = n && x.orqa; a.o.position.set(x.orqa ? p.uzun * .5 : -p.uzun * .52, .5, 0); a.o.children.forEach((e, i) => e.scale.setScalar((i % 2 ? .7 : 1.5) * (.8 + Math.random() * .5)));
       if (n && !o.yoq) { a.iz = (a.iz || 0) + dt * 70; while (a.iz > 1) { a.iz--; const y = Math.random() < .5 ? -.5 : .5, e = x.orqa ? p.uzun * .5 : -p.uzun * .52; this.uchqun(h.x + c * (p.mx + e) + s * y, .5, h.z - s * (p.mx + e) + c * y, (h.vx || 0) * .45 + Math.random() - .5, Math.random(), (h.vz || 0) * .45 + Math.random() - .5, .9, .28, x.orqa ? this.koC ??= new T.Color(.6, .8, 1) : this.olC ??= rang('nitro')) } }
     }
     const P = this.ug.attributes.position, C = this.ug.attributes.c, Q = this.ug.attributes.q; this.u.forEach((u, i) => { if (u.v > 0) { u.v -= dt; u.x += u.vx * dt; u.y += u.vy * dt; u.z += u.vz * dt; u.vy -= u.og * dt; if (u.y < .05) { u.y = .05; u.vy *= -.4 } const e = Math.max(0, u.v / u.V); P.setXYZ(i, u.x, u.y, u.z); C.setXYZ(i, u.c.r, u.c.g, u.c.b); Q.setXY(i, u.o * (.4 + .6 * e), e) } else Q.setXY(i, 0, 0) }); P.needsUpdate = C.needsUpdate = Q.needsUpdate = true;

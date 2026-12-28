@@ -71,7 +71,7 @@ dialog { margin: auto; width: min(440px, calc(100% - 24px)); max-height: calc(10
 /* Orqa oyna: ichini 3D sahna chizadi, bu yerda faqat o‘rni va hoshiyasi. */
 #hud { --ow: clamp(280px, 32vw, 500px); --ot: 14px; --on: 3.5; --opast: calc(var(--ot) + var(--ow) / var(--on)) } #oyna { position: absolute; left: 50%; top: var(--ot); translate: -50% 0; width: var(--ow); aspect-ratio: var(--on); border-radius: 12px; box-shadow: 0 0 0 3px #14161c, 0 0 0 4px #ffffff59, 0 4px 14px #0a103080; visibility: hidden } #oyna.bor { visibility: visible } #oyna[hidden] { display: none }
 /* Sumka: uchta joy, tanlangani oq hoshiyada. Tagida jon. */
-#aslaha { position: absolute; left: 50%; bottom: 20px; translate: -50% 0; display: grid; justify-items: center; gap: 9px; --k: 62px } #sumka { display: flex; gap: 9px } #sumka button { display: block; width: var(--k); height: var(--k); padding: 6px; border-radius: 15px; background: #0d1a3f8c } #sumka button:disabled { cursor: default } #sumka button[aria-pressed=true] { background: #0d1a3fd9; box-shadow: 0 0 0 3px var(--oq) } #sumka svg { display: block; width: 100%; height: 100% }
+#aslaha { position: absolute; left: 50%; bottom: 20px; translate: -50% 0; display: grid; justify-items: center; gap: 9px; --k: 62px } #sumka { display: flex; gap: 9px } #sumka button { display: block; width: var(--k); height: var(--k); padding: 6px; border-radius: 6px; background: #10151ac2 } #sumka button:disabled { cursor: default } #sumka button[aria-pressed=true] { background: #20272ee8; box-shadow: 0 0 0 2px var(--oq) } #sumka img { display: block; width: 100%; height: 100% }
 .jon { width: calc(var(--k) * 3 + 18px); height: 9px; border-radius: 5px; background: #0d1a3f8c; overflow: hidden } .jon div { height: 100%; transform-origin: left; background: #3ede72; transition: transform .2s } .jon div.orta { background: var(--sariq) } .jon div.kam { background: #ff4b3e }
 #aslahaIzoh { font-size: 17px; font-weight: 600; text-align: center; max-width: min(90vw, 460px); padding: 5px 13px; border-radius: 9px; background: #0d1a3fb8; text-shadow: none } #aslahaIzoh:empty { display: none } .kalit { font-size: 15px; font-weight: 500; white-space: nowrap } kbd { font: 700 14px/1 Barlow, sans-serif; display: inline-block; padding: 3px 7px; margin-left: 6px; border-radius: 5px; background: var(--oq); color: var(--qora); text-shadow: none }
 #xavf { position: absolute; left: 50%; bottom: 190px; translate: -50% 0; display: none; padding: 7px 15px; border-radius: 9px; background: var(--qizil); box-shadow: 0 0 0 3px var(--oq); font-weight: 700; font-size: 19px; text-shadow: none; white-space: nowrap } #xavf.bor { display: block }
@@ -86,3 +86,87 @@ dialog { margin: auto; width: min(440px, calc(100% - 24px)); max-height: calc(10
 /* Yotiq turgan kichik telefon: ikkala qoidaga ham tushadi, poyga ekrani yotiq ko‘rinishda qolsin. */
 @media (max-width: 640px) and (max-height: 560px) { #hud { --ow: 230px; --ot: 10px; --on: 3.5 } #oyna { left: 50%; translate: -50% 0 } .tepa #sozBtn { position: fixed; right: var(--og); top: 114px; padding: 2px 9px } [data-tegish] #aslaha { left: var(--ch); translate: none; justify-items: start; top: 96px; bottom: auto; --k: 44px } [data-tegish] #aslahaIzoh { position: absolute; width: max-content; max-width: 44vw; text-align: left } [data-tegish] .tezlik { top: auto; bottom: 12px; right: 50%; translate: 50% 0 } }
 @media (prefers-reduced-motion: reduce) { #xato, .jon div { transition: none } #zarbaNur.bor { animation-duration: .2s } }
+
+/* Garaj */
+:is([data-ekran=kirish],[data-ekran=lobbi]) #sahna { background:#0b1125 }
+body:is([data-ekran=kirish],[data-ekran=lobbi])::before {
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:linear-gradient(0deg,#060b1ee3,transparent 32%),linear-gradient(90deg,#04081caa,transparent 60%);
+}
+body::before { isolation:isolate }
+#sahna { z-index: -1 }
+body { isolation:isolate; background:transparent }
+.panel { gap:15px; padding:22px }
+h1 { text-transform:uppercase; font-style:italic; letter-spacing:-.035em; font-size:35px; white-space:nowrap }
+h1 em { color:var(--sariq) }
+h1 i { display:inline-block; background:var(--sariq); width:9px; height:.72em; transform:skewX(-23deg); margin:0 22px 0 6px; box-shadow:13px 0 0 #fff }
+#kirish legend, #kirish label { font-weight:600; font-size:15px }
+#kirForm { border-color:#aabbdd35; padding-top:13px }
+#kirForm button { border:1px solid #8eaeee42 }
+#yarat::after,#tayyor:not(:disabled)::after { content:"❯"; font-size:.82em; margin-left:12px }
+#ranglar,#ranglar2 { gap:11px; padding:0 4px 4px }
+.rng { box-shadow:0 0 0 1px #ffffff5c; background:linear-gradient(150deg,#ffffff4f,transparent 53%,#0003),var(--r) }
+.rng[aria-pressed=true] { box-shadow:0 0 0 2px var(--kok),0 0 0 4px white,0 0 14px var(--r) }
+:is(#mashinalar,#mashinalar2) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px }
+:is(#mashinalar,#mashinalar2) .msh { background:linear-gradient(145deg,#ffffff16,#ffffff08); border:1px solid #eefaff1c; padding:6px 2px; align-content:center; grid-template-rows:1fr 2em; font-size:14px }
+:is(#mashinalar,#mashinalar2) .msh span { display:none }
+:is(#mashinalar,#mashinalar2) .msh b { font-size:14px }
+:is(#mashinalar,#mashinalar2) .msh img { width:100%; max-width:110px; height:clamp(38px,6.5vh,55px); filter:drop-shadow(0 4px 3px #0008) }
+:is(#mashinalar,#mashinalar2) .msh:hover { background-color:#374962 }
+:is(#mashinalar,#mashinalar2) .msh[aria-pressed=true] { background:linear-gradient(145deg,#ffc52a28,#ffc52a0e); color:var(--sariq); border-color:var(--sariq); box-shadow:inset 0 0 0 1px var(--sariq) }
+#model { display:none; position:fixed; right:4%; bottom:6%; text-align:right; text-shadow:0 2px 10px #06091c }
+[data-ekran=kirish] #model { display:grid; justify-items:end; gap:4px }
+#model strong { font-size:clamp(28px,3.3vw,60px); letter-spacing:-.03em; font-style:italic; line-height:1.12 }
+#model span { font-size:18px; color:#d2e2ff }
+#motor { background:#0a1732bd; border:1px solid #68eaff99; color:#76f2ff; font-size:16px; font-weight:700; padding:7px 14px; border-radius:8px; display:flex; align-items:center; gap:9px }
+#motor::before { content:""; height:16px; width:18px; background:currentColor; clip-path:polygon(0 34%,13% 34%,13% 66%,0 66%,0 34%,27% 34%,27% 9%,40% 9%,40% 91%,27% 91%,27% 34%,55% 34%,55% 0,68% 0,68% 100%,55% 100%,55% 34%,83% 34%,83% 18%,96% 18%,96% 82%,83% 82%,83% 34%) }
+#motor:hover { background:#203457 }
+
+@media(max-height:700px) {
+  .panel { gap:10px; padding:16px }
+  h1 { font-size:30px }
+  .maydon input:not([type=range]) { padding:8px 12px }
+  #kirForm { padding-top:9px }
+}
+@media(max-width:940px) and (min-width:641px) {
+  .panel { width:340px; left:12px; padding:14px }
+  h1 { font-size:29px }
+  #model { max-width:42% }
+  .raqam { font-size:20px }
+}
+@media(max-width:640px), (max-width:940px) and (orientation:portrait) {
+  #model { right:16px; bottom:66%; gap:1px }
+  #model strong { font-size:21px }
+  #model span,#olchov { display:none }
+  #motor { position:fixed; left:12px; top:14px; font-size:14px }
+  h1 { font-size:clamp(23px,7.3vw,32px) }
+  .panel, #kirish { width:auto; padding:14px; gap:9px }
+  #kirish .maydon input { padding:7px 10px }
+  #kirish #kirForm { padding-top:6px; gap:5px }
+  #kirish .asosiy { padding:10px }
+  #kirish #ranglar { margin-top:6px }
+  .raqam { font-size:20px }
+  :is(#mashinalar,#mashinalar2) .msh b { font-size:12px }
+  :is(#mashinalar,#mashinalar2) .msh img { height:34px }
+}
+#gt { width:100%; display:flex; align-items:center; justify-content:center; background:#ffffff0c; gap:10px; margin-top:7px; border-radius:9px; border:1px solid #ffffff24; font-size:16px; padding:2px 5px }
+#gt img { width:72px }
+#gt span { font-size:13px; color:var(--och) }
+#gt:hover { background:#243b55 }
+#gt[aria-pressed=true] { color:var(--sariq); background:#ffc52a20; border-color:var(--sariq); box-shadow:inset 0 0 0 1px var(--sariq) }
+@media(max-width:640px),(max-height:740px) {
+  #gt { margin-top:4px; font-size:14px; gap:6px }
+  #gt img { width:52px }
+  #gt span { font-size:12px }
+  #kirish { gap:8px }
+  #kirish .maydon input { margin-top:3px }
+  #kirish #mashinalar { margin-top:3px; gap:4px }
+  #kirish #mashinalar .msh { padding:3px 1px }
+}
+
+#hud[data-fx=nitro] { box-shadow:inset 0 0 100px #16caff99 }
+
+.panel { background:#101c32ed; outline:none; border:1px solid #8aa0c24f; box-shadow:0 16px 50px #0005 }
+@media(min-width:960px) {
+  body:not([data-tegish]) #aslaha { left:24px; translate:none; justify-items:start }
+}
