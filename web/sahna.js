@@ -219,7 +219,7 @@ export class Sahna {
     o.oz=!!h.oz;
     const view=((this.kam.position.x-h.x)*Math.cos(h.yaw)-(this.kam.position.z-h.z)*Math.sin(h.yaw))/Math.max(1,Math.sqrt(uz));
     o.lampalar.visible=view>.24 && uz<9600;
-    o.lens.opacity=T.MathUtils.smoothstep(view,.24,.94)*.85;
+    o.lens.opacity=T.MathUtils.smoothstep(view,.24,.94)*(this.zona.quyosh&&!this.zona.nam?.1:.85);// kunduzi fara nuri deyarli bilinmaydi
     o.fara.visible=!this.zona.quyosh||this.zona.nam>0;// quruq kunduzda yerda chiroq dog‘i bilinmaydi
     o.nur.material.opacity=h.nitro ? .58:.065;
     o.nur.material.color.set(h.nitro?0x19ceff:o.rang);

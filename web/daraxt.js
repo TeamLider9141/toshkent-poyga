@@ -23,10 +23,10 @@ const SHAKL = {
   panja(g, l) { g.beginPath(); g.moveTo(0, 0); for (let i = 0; i <= 10; i++) { const a = -2.35 + i * .47, r = l * (i % 2 ? 1 : .55) * (1 - .25 * Math.abs(i - 5) / 5); g.lineTo(Math.sin(a) * r, -l * .3 - Math.cos(a) * r * .8) } g.closePath(); g.fill() },
   yumaloq(g, l) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * .75, -l * .28, 0, -l); g.quadraticCurveTo(-l * .75, -l * .28, 0, 0); g.fill() },
 };
-function bargTopi(g, t, k, { shakl, olcham, rang, soni }) {
+function bargTopi(g, t, k, { shakl, olcham, rang, soni, novda }) {
   const w = (EN - PO) / 2, x0 = PO + k * w; g.save(); g.beginPath(); g.rect(x0 + 3, 0, w - 6, BO); g.clip(); g.translate(x0 + w / 2, BO);
-  const uch = []; const shox = (x, y, a, l, d) => { const u = x + Math.sin(a) * l, v = y - Math.cos(a) * l; g.strokeStyle = d > 1 ? '#54453a' : '#5d5a3c'; g.lineWidth = 1 + d * 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.stroke(); for (let i = 0; i < 5; i++) uch.push([aralash(x, u, i / 5), aralash(y, v, i / 5), a]); if (d) for (let i = 0; i < 4; i++) { const q = .3 + i * .22; shox(aralash(x, u, q), aralash(y, v, q), a + (i % 2 ? 1 : -1) * t(.45, 1.05), l * t(.42, .62), d - 1) } };
-  shox(0, -4, t(-.1, .1), BO * .5, 2);
+  const uch = []; const shox = (x, y, a, l, d) => { const u = x + Math.sin(a) * l, v = y - Math.cos(a) * l; g.strokeStyle = novda ?? (d > 1 ? '#54453a' : '#5d5a3c'); g.lineWidth = novda ? 1.5 + d * 1.5 : 1 + d * 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.stroke(); for (let i = 0; i < 5; i++) uch.push([aralash(x, u, i / 5), aralash(y, v, i / 5), a]); if (d) for (let i = 0; i < 4; i++) { const q = .3 + i * .22; shox(aralash(x, u, q), aralash(y, v, q), a + (i % 2 ? 1 : -1) * t(.45, 1.05), l * t(.42, .62), d - 1) } };
+  shox(0, -4, t(-.1, .1), BO * .5, novda ? 3 : 2);
   // Orqadagi barglar to‘q, oldindagilar och: tekstura ichida ham chuqurlik bor.
   for (let i = 0; i < soni; i++) { const [x, y, a] = t.dan(uch), z = i / soni, px = x + t(-26, 26), py = y + t(-26, 20); if (Math.hypot(px / (w * .47), (py + BO * .5) / (BO * .48)) > 1) continue; g.save(); g.translate(px, py); g.rotate(a + t(-1.5, 1.5)); g.scale(t(.75, 1), 1); const [h, s, l] = rang; g.fillStyle = rng(h + t(-9, 9), s + t(-9, 7), l * (.52 + .62 * z) + t(-3, 4)); const q = olcham * t(.7, 1.2); SHAKL[shakl](g, q); g.strokeStyle = rng(h - 6, s, l * 1.35, .45); g.lineWidth = 1; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -q * .85); g.stroke(); g.restore() }
   g.restore();
@@ -42,7 +42,7 @@ const TUR = {
   chinor: { postloq: 'chinor', barg: { shakl: 'panja', olcham: 40, rang: [82, 32, 28], soni: 620 }, fon: [58, 70, 38] },
   qayrag: { postloq: 'qora', barg: { shakl: 'oddiy', olcham: 38, rang: [94, 30, 24], soni: 860 }, fon: [42, 58, 32] },
   qayin: { postloq: 'qayin', barg: { shakl: 'yumaloq', olcham: 24, rang: [72, 44, 39], soni: 900 }, fon: [104, 110, 48] },
-  qishQayin: { postloq: 'qayin', barg: { shakl: 'yumaloq', olcham: 17, rang: [32, 26, 34], soni: 34 }, fon: [104, 92, 78] },// qishda: yalang‘och shoxlar, qurigan barg qoldiqlari
+  qishQayin: { postloq: 'qayin', barg: { shakl: 'yumaloq', olcham: 22, rang: [28, 48, 40], soni: 7, novda: '#8d7d72' }, fon: [141, 125, 114] },// qishda: yalang‘och shoxlar, qurigan barg qoldiqlari
   terak: { postloq: 'terak', barg: { shakl: 'yumaloq', olcham: 29, rang: [80, 38, 33], soni: 900 }, fon: [74, 88, 40] },
   archa: { postloq: 'qora', igna: [122, 24, 22], fon: [30, 50, 34] },
   saksovul: { postloq: 'kul', barg: { shakl: 'oddiy', olcham: 30, rang: [66, 22, 42], soni: 420 }, fon: [112, 114, 78] },
@@ -143,13 +143,13 @@ export function daraxtTuri(tur, sozlama) {
 
 // ---------- To‘da ----------
 // Ko‘p nusxa: yaqindagilari to‘liq, uzoqdagilari sodda shaklda, undan narisi chizilmaydi. Taqsimot faqat kamera siljiganda yangilanadi.
-// narsa: { tur, v, x, y, z, k (o‘lcham), a (burilish), r (rang), ky (bo‘yi, ixtiyoriy) }
+// narsa: { tur, v, x, y, z, k (o‘lcham), a (burilish), q (to‘liq burilish, a o‘rniga), r (rang), ky (bo‘yi, ixtiyoriy) }
 export class Toda {
   constructor(guruh, turlar, narsalar, { d1 = 62, d2 = 260, soya = true, qatlam = 0 } = {}) {
     this.d1 = d1 * d1; this.d2 = d2 * d2; this.bor = new Map(); const o = new T.Object3D(); this.ox = null;
     for (const n of narsalar) {
       const kalit = n.tur + n.v; let b = this.bor.get(kalit); if (!b) this.bor.set(kalit, b = { n: [], tur: turlar[n.tur], sh: turlar[n.tur].shakl[n.v] });
-      o.position.set(n.x, n.y ?? 0, n.z); o.rotation.set(n.og ?? 0, n.a ?? 0, 0); o.scale.set(n.k, n.ky ?? n.k, n.k); o.updateMatrix(); b.n.push({ x: n.x, z: n.z, m: o.matrix.toArray(), c: n.r ?? [1, 1, 1] });
+      o.position.set(n.x, n.y ?? 0, n.z); o.rotation.set(n.og ?? 0, n.a ?? 0, 0); if (n.q) o.quaternion.copy(n.q); o.scale.set(n.k, n.ky ?? n.k, n.k); o.updateMatrix(); b.n.push({ x: n.x, z: n.z, m: o.matrix.toArray(), c: n.r ?? [1, 1, 1] });
     }
     for (const b of this.bor.values()) for (const k of ['yaqin', 'uzoq']) {
       if (!b.sh[k]) continue; const m = b[k] = new T.InstancedMesh(b.sh[k], b.tur.mat, b.n.length); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(b.n.length * 3), 3); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.instanceColor.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.castShadow = soya && k === 'uzoq'; m.layers.set(qatlam); guruh.add(m);
