@@ -209,7 +209,7 @@ export class Sahna {
       flare.scale.set(2.55,.48,1); lampalar.add(flare);
     }
     g.add(lampalar);
-    const o = { id, tur, rang, ism, p, g, lampalar, lens, maxsus, yaqinM, uzoqM, nur, yor, ayl: new Float64Array(4), izE: null, og: 0, eg: 0 }; o.fx = new MashinaEffekti(o); this.s.add(g); this.mash.set(id, o); return o;
+    const o = { id, tur, rang, ism, p, g, lampalar, lens, maxsus, yaqinM, uzoqM, nur, fara, yor, ayl: new Float64Array(4), izE: null, og: 0, eg: 0 }; o.fx = new MashinaEffekti(o); this.s.add(g); this.mash.set(id, o); return o;
   }
   ol(id) { const e = this.mash.get(id); if (!e) return; this.s.remove(e.g); e.fx.yop(); e.lens.dispose(); for (const m of e.g.children) if (m.isMesh) { m.geometry.dispose(); m.material.dispose() } e.yor?.material.map.dispose(); e.yor?.material.dispose(); e.yaqinM.boyoq?.dispose(); e.uzoqM.boyoq?.dispose(); this.mash.delete(id) }
   // h: { x, z, yaw, og, eg, rul, tez (m/s), tormoz, iz 0..1 }
@@ -220,6 +220,7 @@ export class Sahna {
     const view=((this.kam.position.x-h.x)*Math.cos(h.yaw)-(this.kam.position.z-h.z)*Math.sin(h.yaw))/Math.max(1,Math.sqrt(uz));
     o.lampalar.visible=view>.24 && uz<9600;
     o.lens.opacity=T.MathUtils.smoothstep(view,.24,.94)*.85;
+    o.fara.visible=!this.zona.quyosh||this.zona.nam>0;// quruq kunduzda yerda chiroq dog‘i bilinmaydi
     o.nur.material.opacity=h.nitro ? .58:.065;
     o.nur.material.color.set(h.nitro?0x19ceff:o.rang);
     for (let i=0; i<4; i++) {
