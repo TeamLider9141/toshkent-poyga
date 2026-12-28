@@ -24,7 +24,7 @@ export const MASHINALAR = {
     cda: 0.68, cla: 1,
   },
   chiron: {
-    nom: 'Bugatti Chiron', qisqa: 'Chiron', klass: 'S', izoh: 'Eng yuqori tezlik', model: 'chiron', rang: '#11161e',
+    nom: 'Bugatti Chiron', qisqa: 'Chiron', klass: 'S', izoh: 'Eng yuqori tezlik', model: 'chiron', rang: '#1c3f9e',
     massa: 1900, inersiya: 3150, a: 1.39, b: 1.33, iz: 1.68, cg: 0.44, gildirak: 0.35, uzun: 4.60, en: 2.04, mx: 0.03,
     mu: 1.29, kuch: 906, uzatma: [3.2, 2.1, 1.52, 1.17, 0.93, 0.76, 0.62], bosh: 3.9, aylMax: 7200, aylKuch: 6000,
     cda: 0.72, cla: 1,
@@ -118,4 +118,4 @@ export const SHINA = {
 // Tez o‘yin: hamma mashinaning ushlashi haqiqiy shinanikidan shuncha barobar katta. Yuqoridagi mu lar mashinalarning bir-biriga nisbatini beradi, umumiy tezlik shu bitta sonda.
 export const USHLASH = 1.6;
 for (const p of Object.values(MASHINALAR)) { p.mu *= USHLASH; p.cg /= USHLASH }// og‘irlik markazi ham shuncha past: yuk ko‘chishi o‘zgarmaydi, aks holda zarbadan keyin mashina o‘zi sirpanib qolardi
-export const RANGLAR = ['#ff3d6e', '#ff9d2e', '#ffe14a', '#5dff8a', '#2ee6ff', '#5b8cff', '#b26bff', '#ffffff', ...Object.values(MASHINALAR).map(p => p.rang).filter(Boolean)].filter((r, i, a) => a.indexOf(r) === i);
+export const RANGLAR = ['#ff3d6e', '#ff9d2e', '#ffe14a', '#5dff8a', '#2ee6ff', '#5b8cff', '#b26bff', '#ffffff', '#11161e', ...Object.values(MASHINALAR).map(p => p.rang).filter(Boolean)].filter((r, i, a) => a.indexOf(r) === i);
