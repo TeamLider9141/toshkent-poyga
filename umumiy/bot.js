@@ -8,7 +8,9 @@ const aralash = (q, tas) => { q = [...q]; for (let i = q.length - 1; i > 0; i--)
 const rgb = r => [1, 3, 5].map(i => parseInt(r.slice(i, i + 2), 16));
 export const rangFarq = (a, b) => { const p = rgb(a), q = rgb(b); return Math.hypot(...p.map((v, i) => v - q[i])) };
 // Ro‘yxatda bir-biriga o‘xshash ranglar ham bor. Bot band ranglardan eng uzog‘ini oladi: xaritada adashtirilmaydi.
-export const botRangi = band => RANGLAR.filter(r => !band.includes(r)).map(r => [r, Math.min(...band.map(b => rangFarq(r, b)), 999)]).sort((a, b) => b[1] - a[1])[0][0];
+// To‘q ko‘k oyna rangi ham band hisoblanadi: qora rang ro‘yxat va xaritada ko‘rinmay qolardi.
+const OYNA = '#101c32';
+export const botRangi = band => RANGLAR.filter(r => !band.includes(r)).map(r => [r, Math.min(...[OYNA, ...band].map(b => rangFarq(r, b)))]).sort((a, b) => b[1] - a[1])[0][0];
 
 // Xonadagi botlarni hozirgi holatga moslaydi: ismi va rangi odamnikidan farqli (odam tanlasa, bot bo‘shatadi), mashinasi xona klassidan (u yo‘q bo‘lsa, xona egasining klassidan).
 export function botMosla(X, tas = Math.random) {
