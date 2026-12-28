@@ -2,6 +2,20 @@
 
 Brauzerda o‘ynaladigan mashina poygasi, Blur (2010) uslubidagi aslahalar bilan. Bir kishi xona ochadi va 3 xonali kod oladi, qolganlar shu kod va ismi bilan kiradi. Bitta xonada 8 tagacha o‘yinchi.
 
+![Poyganing boshlanishi: garaj, svetofor va birinchi burilish](rasm/boshlanish.webp)
+
+| Garaj | Poyga | Tog‘ yo‘li |
+|---|---|---|
+| ![Garajda Bo‘ron GT](rasm/garaj.jpg) | ![Besh kishilik poyga, yo‘lda qalqon va magnit](rasm/poyga.jpg) | ![Tog‘ orasidagi burilish](rasm/tog.jpg) |
+
+## Yangi
+
+- Yomg‘ir: nam asfaltda akslar, tuman va g‘ildirakdan sachragan suv. Sozlamadagi **Nam asfalt, tuman va yorug‘lik** bilan o‘chiriladi.
+- Bo‘ron GT: Aventador shassisidagi maxsus kuzov. Yurishi Aventador bilan bir xil, ko‘rinishi xonadagi hammaga chiqadi.
+- To‘qqizta aslahaning har biri yo‘lda va sumkada 3D model bilan ko‘rinadi.
+- Trassaning bir qismi tog‘ orasidan o‘tadi, yon ko‘chada mashinalar qatnaydi.
+- Garajda mashina nomi yonidagi tugma dvigatel ovozini eshittiradi.
+
 ## Ishga tushirish
 
 [Node.js](https://nodejs.org) kerak (18 yoki yangiroq). Birinchi safar kutubxonalarni yuklash uchun internet kerak bo‘ladi, keyin kerak emas.
@@ -37,6 +51,8 @@ Telefonda ekran tugmalari chiqadi. Geympad ham ulanadi: RT gaz, LT tormoz, A qo�
 
 Tepadagi orqa oynada ortingizdagilar ko‘rinib turadi, sozlamada o‘chirsa bo‘ladi. Teskari yo‘nalishda 1,2 soniyadan ko‘p yursangiz, mashina o‘zi oldinga qaratib qo‘yiladi, xuddi R bosilgandek.
 
+O‘yin sekinlashsa, avval sozlamada **Nam asfalt, tuman va yorug‘lik** ni o‘chiring, keyin tasvir sifatini pasaytiring.
+
 FPS va ping poygada o‘ng yuqori burchakda turadi. Sozlamada kadr tezligi 30 dan 240 gacha tanlanadi. Brauzer monitor tezligidan oshira olmaydi: 60 Hz ekranda 144 tanlansa ham 60 chiqadi. Fizika har doim sekundiga 120 marta hisoblanadi, shuning uchun FPS mashinaning yurishiga ta’sir qilmaydi.
 
 ## Aslahalar
@@ -71,6 +87,7 @@ Jon 100. Devorga qattiq urilish ham jonni oladi (bir urilishda ko‘pi bilan 5),
 | `server.js` | xonalar, aylana va marra hakamligi |
 | `jang.js` | aslahalar hakami: kim oldi, kimga tegdi, jon |
 | `web/` | sahifa, 3D sahna, ovoz |
+| `rasm/` | shu sahifadagi rasmlar |
 | `ovozlar/` | har mashinaning dvigatel ovozi va ularni yozadigan dastur |
 | `sinov/` | sinovlar va o‘lchovlar |
 | `godot/` | alohida Godot prototipi, bu o‘yinga bog‘liq emas |
