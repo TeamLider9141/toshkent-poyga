@@ -37,7 +37,7 @@ export function qur(D, S) {
   for (let i = 0; i < 260; i++) { const x = t(-420, 480), z = t(-90, 340), n = yaqin(x, z, -1, y), d = Math.abs(n.d); if (d < DEVOR + 12 || d > 75 || J.band(x, z, 4.5) || tog(n.s) > .05) continue; qosh(t() < .5 ? 'chinor' : 'qayrag', x, z, t(.7, 1.1)) }
   for (const [x, z, h, k] of A.joy) qosh('archa', x, z, k, h);
   for (let i = 0; i < 2600; i++) { const n = nuqta(t(0, UZUNLIK), (t() < .5 ? 1 : -1) * (DEVOR + t(5.2, 13))), e = yaqin(n.x, n.z, -1, y); if (Math.abs(e.d) < DEVOR + 5 || tog(e.s) > .1 || J.band(n.x, n.z)) continue; const k = t(.7, 1.15); ot.push({ tur: 'ot', v: 0, x: n.x, y: -.12, z: n.z, k: t(.7, 1.5), a: t(0, 6.3), r: [k, k, k * .9] }) }
-  D.todalar.push(new Toda(s, turlar, dar, { d1: 58, d2: 230 }), new Toda(s, { ot: otTuri([92, 104, 52], [58, 74, 34]) }, ot, { d2: 48, soya: false, qatlam: 1 })); soyaDoglar(s, dogl, .5);
+  D.todalar.push(new Toda(s, turlar, dar, { d1: 40, d2: 210 }), new Toda(s, { ot: otTuri([92, 104, 52], [58, 74, 34]) }, ot, { d2: 48, soya: false, qatlam: 1 })); soyaDoglar(s, dogl, .5);
   belgi(s, S);
 }
 // Teleminora va Chorsu.
