@@ -114,6 +114,20 @@ export function odamTuri() {
   });
   return { mat: new T.MeshLambertMaterial({ vertexColors: true }), shakl };
 }
+// ---------- Tuya ----------
+// Ikki o‘rkachli tuya, ustida gilam va yuk. Boshi +z tomonda. v: 0 yukli, 1 yuksiz.
+export function tuyaTuri() {
+  const shakl = [1, 0].map(yuk => {
+    const P = [], N = [], C = [], q = (g, c) => { const e = g.index ? g.toNonIndexed() : g, r = new T.Color(c); P.push(...e.attributes.position.array); N.push(...e.attributes.normal.array); for (let i = 0; i < e.attributes.position.count; i++) { const k = .55 + .45 * Math.min(1, e.attributes.position.getY(i) / 1.5); C.push(r.r * k, r.g * k, r.b * k) } };
+    const jun = 0xa8845c, toq = 0x6e5136, shar = (x, y, z, a, b, c, r, n = 10) => q(new T.SphereGeometry(1, n, 7).scale(a, b, c).translate(x, y, z), r), tayoq = (A, B, r0, r1, r) => { const v = new T.Vector3(...B).sub(new T.Vector3(...A)), g = new T.CylinderGeometry(r1, r0, v.length(), 7).translate(0, v.length() / 2, 0); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize())); q(g.translate(...A), r) };
+    shar(0, 1.52, 0, .42, .46, 1.02, jun, 12); for (const z of [-.42, .4]) q(new T.ConeGeometry(.27, .62, 8).translate(0, 2.12, z), toq);
+    for (const [x, z, e] of [[-.22, .68, .14], [.22, .74, -.12], [-.22, -.7, -.14], [.22, -.66, .16]]) { tayoq([x, .72, z + e], [x, 1.42, z], .085, .15, jun); tayoq([x, .02, z + e * .4], [x, .74, z + e], .075, .08, jun); shar(x, .05, z + e * .4 + .04, .11, .06, .15, toq, 6) }
+    tayoq([0, 1.45, .85], [0, 1.42, 1.38], .25, .17, jun); tayoq([0, 1.38, 1.32], [0, 2.18, 1.72], .18, .12, toq); shar(0, 2.27, 1.9, .125, .14, .3, jun, 8); shar(0, 2.2, 2.12, .09, .09, .12, toq, 6); for (const k of [-1, 1]) shar(k * .1, 2.42, 1.7, .03, .08, .04, toq, 5); tayoq([0, 1.7, -1], [0, 1.05, -1.12], .05, .03, toq);
+    if (yuk) { q(new T.CylinderGeometry(.475, .475, .62, 12, 1, true, -1.9, 3.8).rotateX(Math.PI / 2).rotateZ(Math.PI).scale(1, 1.06, 1).translate(0, 1.56, 0), 0xa8322a); for (const k of [-1, 1]) { q(new T.BoxGeometry(.3, .5, .72).translate(k * .56, 1.42, 0), k > 0 ? 0x2f6d86 : 0xc98a2e); q(new T.BoxGeometry(.31, .09, .73).translate(k * .56, 1.42, 0), 0xefe0bd) } }
+    const g = new T.BufferGeometry(); for (const [n, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(n, new T.Float32BufferAttribute(a, 3)); return { yaqin: g };
+  });
+  return { mat: new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), shakl };
+}
 // Bir to‘p odam: markaz atrofida, yuzi berilgan tomonga. Odam +z ga qaragan.
 export function odamlar(t, x, z, n, a, yoy = 3, chuq = 1.4) { const L = [], c = Math.cos(a), s = Math.sin(a); for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 * yoy - yoy + t(-.25, .25), v = t(-chuq, 0), k = t(.9, 1.06), e = t(.75, 1.25); L.push({ tur: 'odam', v: t(0, 6) | 0, x: x + u * c + v * s, y: .02, z: z - u * s + v * c, k, a: a + t(-.5, .5), r: [e, e, e] }) } return L }
 // Toshlangan maydon: markazi x, z, radiusi r.
