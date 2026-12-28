@@ -2,7 +2,7 @@
 // Har mashinani egasining qurilmasi hisoblaydi (boshqaruvda kechikish yo‘q), aylana va marra hisobini esa server yuritadi.
 import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import zlib from 'node:zlib';
 import { randomInt, randomBytes } from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { WebSocketServer } from 'ws';
-import { MASHINALAR, RANGLAR } from './umumiy/mashinalar.js'; import { UZUNLIK, yaqin, startJoy } from './umumiy/yol.js'; import { HOLAT, VAQT, BIR, HAMMA, HZ, KOD, oqi } from './umumiy/tarmoq.js'; import { Jang } from './jang.js';
+import { MASHINALAR, RANGLAR } from './umumiy/mashinalar.js'; import { UZUNLIK, yaqin, startJoy, yolTanla } from './umumiy/yol.js'; import { ZONALAR, ASOSIY_ZONA } from './umumiy/zonalar.js'; import { HOLAT, VAQT, BIR, HAMMA, HZ, KOD, oqi } from './umumiy/tarmoq.js'; import { Jang } from './jang.js';
 
 const PORT = +(process.env.PORT ?? 3200), ILDIZ = path.dirname(fileURLToPath(import.meta.url)), ENG_KOP = 8, XONALAR = 300, AYLANALAR = [1, 2, 3, 5];
 const KUTISH = 4500, MARRADAN_KEYIN = 45e3, JOY_SAQLASH = 25e3, BOSH_XONA = 20 * 60e3, ENG_TEZ = 95;
@@ -47,7 +47,7 @@ const hammaga = (X, m) => { const s = JSON.stringify(m); for (const o of X.oy) y
 const xato = (ws, m) => yubor(ws, { t: 'xato', m });
 const ismTozala = s => String(s ?? '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 function royxat(X) {
-  X.vaqt = hozir(); hammaga(X, { t: 'xona', kod: X.kod, bosh: X.bosh, holat: X.holat, aylana: X.aylana, oy: X.oy.map(o => ({ id: o.id, ism: o.ism, mashina: o.mashina, gt: o.gt, rang: o.rang, tayyor: o.tayyor, aloqa: !!o.ws, ping: o.ping, poygada: o.poygada })) });
+  X.vaqt = hozir(); hammaga(X, { t: 'xona', kod: X.kod, bosh: X.bosh, holat: X.holat, aylana: X.aylana, zona: X.zona, oy: X.oy.map(o => ({ id: o.id, ism: o.ism, mashina: o.mashina, gt: o.gt, rang: o.rang, tayyor: o.tayyor, aloqa: !!o.ws, ping: o.ping, poygada: o.poygada })) });
 }
 const boshRang = (X, xoh, oz) => { const band = new Set(X.oy.filter(o => o !== oz).map(o => o.rang)); return RANGLAR.includes(xoh) && !band.has(xoh) ? xoh : RANGLAR.find(r => !band.has(r)) };
 function joyla(ws, X, m) {
@@ -58,6 +58,7 @@ function joyla(ws, X, m) {
   yubor(ws, { t: 'kirdi', kod: X.kod, id, kalit: o.kalit, manzil: ws.mahalliy ? manzillar() : [] }); royxat(X);
 }
 function chiqar(X, o) {
+  yolTanla(X.zona);
   X.oy = X.oy.filter(q => q !== o); X.jang?.ol(o.id); if (o.ws) { o.ws.x = o.ws.o = null }
   if (!X.oy.length) return xonalar.delete(X.kod);
   if (X.bosh === o.id) X.bosh = (X.oy.find(q => q.ws) ?? X.oy[0]).id;
@@ -75,7 +76,7 @@ const AMAL = {
   yarat(ws, m) {
     if (ws.x) return; if (xonalar.size >= XONALAR) return xato(ws, 'Server to‘la. Birozdan keyin urinib ko‘ring.');
     let kod; do kod = String(randomInt(10 ** KOD)).padStart(KOD, '0'); while (xonalar.has(kod));
-    const X = { kod, bosh: null, holat: 'lobbi', aylana: 3, oy: [], natija: new Map(), vaqt: hozir(), start: 0, muddat: 0 }; xonalar.set(kod, X); joyla(ws, X, m); log(`xona ${kod}: ochildi`);
+    const X = { kod, bosh: null, holat: 'lobbi', aylana: 3, zona: ASOSIY_ZONA, oy: [], natija: new Map(), vaqt: hozir(), start: 0, muddat: 0 }; xonalar.set(kod, X); joyla(ws, X, m); log(`xona ${kod}: ochildi`);
   },
   kir(ws, m) {
     if (ws.x) return; if (ws.xatoKod >= 12) return xato(ws, 'Juda ko‘p noto‘g‘ri kod. Bir daqiqa kuting.');
@@ -84,20 +85,24 @@ const AMAL = {
   },
   // Aloqasi uzilgan o‘yinchi kaliti bilan o‘z joyiga qaytadi.
   qayt(ws, m) {
-    const X = xonalar.get(String(m.kod)), o = typeof m.kalit === 'string' && X?.oy.find(q => q.kalit === m.kalit); if (!o || ws.x) return yubor(ws, { t: 'yopiq' });
+    const X = xonalar.get(String(m.kod)), o = typeof m.kalit === 'string' && X?.oy.find(q => q.kalit === m.kalit); if (!o || ws.x) return yubor(ws, { t: 'yopiq' }); yolTanla(X.zona);
     if (o.ws && o.ws !== ws) { o.ws.x = o.ws.o = null; o.ws.terminate() } o.ws = ws; o.uzildi = 0; ws.x = X; ws.o = o;
     yubor(ws, { t: 'kirdi', kod: X.kod, id: o.id, kalit: o.kalit, manzil: ws.mahalliy ? manzillar() : [], qaytdi: true }); royxat(X);
-    if (o.poygada) yubor(ws, { t: 'start', vaqt: X.start, aylana: X.aylana, joy: [...X.natija.keys()], davom: { bosib: o.bosib, n: o.n, marra: o.marra } }), yubor(ws, X.jang.manzara(o.id));// sahifa yangilangan bo‘lsa ham poyga davom etadi
+    if (o.poygada) yubor(ws, { t: 'start', vaqt: X.start, aylana: X.aylana, zona: X.zona, joy: [...X.natija.keys()], davom: { bosib: o.bosib, n: o.n, marra: o.marra } }), yubor(ws, X.jang.manzara(o.id));// sahifa yangilangan bo‘lsa ham poyga davom etadi
   },
   tanla(ws, m) { const { x: X, o } = ws; if (!X || o.poygada || o.tayyor) return; if (Object.hasOwn(MASHINALAR, m.mashina)) { o.mashina = m.mashina; o.gt = m.mashina === 'aventador' && m.gt === true } if (m.rang) o.rang = boshRang(X, m.rang === o.rang || !X.oy.some(q => q !== o && q.rang === m.rang) ? m.rang : o.rang, o); royxat(X) },
   tayyor(ws, m) { const { x: X, o } = ws; if (!X || X.holat === 'poyga') return; o.tayyor = !!m.v; royxat(X) },
-  sozla(ws, m) { const { x: X, o } = ws; if (!X || X.bosh !== o.id || X.holat === 'poyga' || !AYLANALAR.includes(m.aylana)) return; X.aylana = m.aylana; royxat(X) },
+  // Xona egasi aylana sonini va zonani alohida ham, birga ham o‘zgartira oladi. Poyga paytida trassa almashmaydi.
+  sozla(ws, m) {
+    const { x: X, o } = ws; if (!X || X.bosh !== o.id || X.holat === 'poyga') return; const a = AYLANALAR.includes(m.aylana), z = typeof m.zona === 'string' && Object.hasOwn(ZONALAR, m.zona); if (!a && !z) return;
+    if (a) X.aylana = m.aylana; if (z) X.zona = m.zona; royxat(X);
+  },
   boshla(ws) {
-    const { x: X, o } = ws; if (!X || X.bosh !== o.id || X.holat === 'poyga') return;
+    const { x: X, o } = ws; if (!X || X.bosh !== o.id || X.holat === 'poyga') return; yolTanla(X.zona);
     const q = X.oy.filter(p => p.ws), kut = q.filter(p => p !== o && !p.tayyor); if (kut.length) return xato(ws, `Hali tayyor emas: ${kut.map(p => p.ism).join(', ')}`);
     X.holat = 'poyga'; X.start = hozir() + KUTISH; X.muddat = 0; X.natija = new Map(); X.marralar = 0;
     q.forEach((p, i) => { const j = startJoy(i); Object.assign(p, { poygada: true, marra: false, bosib: j.s, s: (j.s + UZUNLIK) % UZUNLIK, i: -1, oxir: null, yangi: null, aylanaB: X.start, n: 0 }); X.natija.set(p.id, { id: p.id, ism: p.ism, mashina: p.mashina, rang: p.rang, vaqt: null, eng: null, bosib: j.s }) });
-    royxat(X); hammaga(X, { t: 'start', vaqt: X.start, aylana: X.aylana, joy: q.map(p => p.id) });
+    royxat(X); hammaga(X, { t: 'start', vaqt: X.start, aylana: X.aylana, zona: X.zona, joy: q.map(p => p.id) });
     X.jang = new Jang(q.map(p => ({ id: p.id, mashina: p.mashina })), { hozir: hozir(), yubor: (m, id) => id == null ? hammaga(X, m) : yubor(X.oy.find(p => p.id === id)?.ws, m) }); for (const p of q) yubor(p.ws, X.jang.manzara(p.id)); log(`xona ${X.kod}: poyga, ${q.length} kishi, ${X.aylana} aylana`);
   },
   // Aslaha: i sumkadagi o‘rni, orqa bo‘lsa orqaga otadi. urildi: devorga qanday tezlikda tegdi, m/s.
@@ -126,7 +131,7 @@ function holat(ws, b) {
 // Sekundiga 30 marta: yangi kelgan holatlar bitta paketda hammaga ketadi.
 function tarqat() {
   for (const X of xonalar.values()) {
-    if (X.holat !== 'poyga') continue; if (X.muddat && hozir() > X.muddat) { tugadimi(X); continue }
+    if (X.holat !== 'poyga') continue; yolTanla(X.zona); if (X.muddat && hozir() > X.muddat) { tugadimi(X); continue }
     X.jang.qadam(hozir()); const J = X.jang.paket(hozir()); if (J) for (const o of X.oy) if (o.ws?.readyState === 1 && o.ws.bufferedAmount < 32768) o.ws.send(J, { binary: true });
     const q = X.oy.filter(o => o.yangi); if (!q.length) continue;
     const b = Buffer.allocUnsafe(2 + q.length * HAMMA); b[0] = HOLAT; b[1] = q.length; q.forEach((o, i) => { const j = 2 + i * HAMMA; b[j] = o.id; b.set(o.yangi, j + 1); b.writeFloatLE(o.bosib, j + 1 + BIR); o.yangi = null });
@@ -138,9 +143,10 @@ const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1024, perMess
 wss.on('connection', (ws, q) => {
   ws.mahalliy = /^(::1|127\.|::ffff:127\.)/.test(q.socket.remoteAddress); ws.soni = ws.xatoKod = ws.jim = 0; ws.x = ws.o = null;
   ws.on('error', () => {}); ws.on('pong', () => { ws.jim = 0; if (ws.o && ws.pingT) { ws.o.ping = Math.round(hozir() - ws.pingT) } });
-  ws.on('close', () => { const { x: X, o } = ws; if (!X) return; o.ws = null; o.uzildi = hozir(); o.tayyor = false; ws.x = ws.o = null; royxat(X); tugadimi(X) });
+  ws.on('close', () => { const { x: X, o } = ws; if (!X) return; yolTanla(X.zona); o.ws = null; o.uzildi = hozir(); o.tayyor = false; ws.x = ws.o = null; royxat(X); tugadimi(X) });
   ws.on('message', (d, bin) => {
     if (++ws.soni > 120) return ws.terminate();
+    if (ws.x) yolTanla(ws.x.zona);// xonalar turli zonada: shu xabar davomida yo‘l hisobi shu xonaning trassasida yuradi
     try {
       if (bin) { if (d[0] === HOLAT) return holat(ws, d); if (d[0] === VAQT && d.length === 9) { const b = Buffer.allocUnsafe(17); d.copy(b); b.writeDoubleLE(hozir(), 9); ws.send(b) } return }
       const m = JSON.parse(d); if (m && Object.hasOwn(AMAL, m.t)) AMAL[m.t](ws, m);

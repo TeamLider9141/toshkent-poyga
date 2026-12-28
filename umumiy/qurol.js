@@ -1,6 +1,6 @@
 // Aslahalar: sonlari, yo‘ldagi joylari va mashinaga ta’siri. Server, brauzer va sinovlar shu bitta faylni ishlatadi.
 // Kim nimani oldi, nima kimga tegdi, qancha jon qoldi: buni server hal qiladi (jang.js). Bu yerda faqat qoidalar.
-import { N, H, K, UZUNLIK, nuqta, yaqin } from './yol.js';
+import { N, H, K, UZUNLIK, nuqta, yaqin, yolKuzat } from './yol.js';
 
 export const SUMKA = 3, JON = 100;// bir vaqtda nechta aslaha saqlanadi, to‘la jon
 // zarar: tegganda ketadigan jon. vazn: yo‘lda qanchalik tez-tez chiqadi.
@@ -20,10 +20,18 @@ export const TURLAR = Object.keys(QUROL);
 export const MUDDAT = { shield: 5000, nitro: 2400, tormoz: 1100, magnit: 7000, olik: 2600, himoya: 2200, dam: 1100, buyum: 6000 };
 
 // Yo‘ldagi qatorlar: hammasi to‘g‘ri joyda, har qatorda uchta. Haydovchi qaysi biriga yurishni tanlaydi.
-const QATOR = [130, 270, 420, 540, 655, 790, 940, 1070, 1225, 1370, 1525, 1790], YON = [4.3, 0, -4.3];
+// Har zonada 12 qator: brauzer belgilarni bir marta yaratib, zona almashganda faqat ko‘chiradi.
+const QATOR = {
+  shahar: [130, 270, 420, 540, 655, 790, 940, 1070, 1225, 1370, 1525, 1790],
+  chimyon: [105, 215, 330, 565, 790, 1035, 1110, 1225, 1445, 1590, 1730, 1858],
+  samarqand: [110, 220, 320, 425, 550, 660, 802, 940, 1082, 1205, 1373, 1520],
+  qizilqum: [90, 185, 310, 473, 625, 795, 955, 1125, 1375, 1505, 1780, 1860],
+  tungi: [120, 235, 387, 485, 602, 740, 940, 1064, 1163, 1265, 1483, 1609],
+}, YON = [4.3, 0, -4.3];
 // Oldida o‘tkir burilish bor qatorlarda Magnit ko‘proq chiqadi.
 const otkir = s => { let k = 0; for (let q = 20; q < 150; q += H) k = Math.max(k, Math.abs(K[Math.floor(((s + q) % UZUNLIK) / H) % N])); return k > 0.025 };
-export const BUYUMLAR = QATOR.flatMap((s, q) => YON.map(d => ({ ...nuqta(s, d), s, d, q, burilish: otkir(s) })));
+export let BUYUMLAR; const buyumlar = {};
+yolKuzat(id => { BUYUMLAR = buyumlar[id] ??= QATOR[id].flatMap((s, q) => YON.map(d => ({ ...nuqta(s, d), s, d, q, burilish: otkir(s) }))) });
 export function turTanla(b, tas, band = []) {
   const v = TURLAR.map(t => band.includes(t) ? 0 : QUROL[t].vazn * (t === 'magnit' && b.burilish ? 2.5 : 1)); let r = tas() * v.reduce((a, c) => a + c, 0);
   for (let i = 0; i < v.length; i++) if (v[i] && (r -= v[i]) <= 0) return TURLAR[i]; return 'nitro';

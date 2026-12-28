@@ -1,10 +1,23 @@
 // Trassa. Bitta fayl uch joyda ishlaydi: brauzerda chizish va fizika, serverda aylana hisobi, sinovlarda avtopilot.
-// Burchaklar ro‘yxati: x, z va burilish radiusi. Poyga yo‘nalishi ro‘yxat tartibida.
-const BURCHAK = [[-250, 0, 46], [300, 0, 58], [318, 150, 24], [196, 128, 30], [170, 262, 34], [24, 262, 15], [52, 104, 26], [-96, 84, 40], [-128, 246, 30], [-300, 226, 44], [-322, 70, 60]];
+// Har zonaning o‘z trassasi bor. burchak: x, z va burilish radiusi, poyga yo‘nalishi ro‘yxat tartibida. start: start chizig‘iga yaqin nuqta.
+// N, X, K kabi qiymatlar tanlangan trassaniki: zona almashganda yolTanla(id) chaqiriladi. Hisob bir marta qilinib saqlanadi, almashish tekin.
+// Serverda xonalar turli zonada bo‘lishi mumkin, shuning uchun u har xona bilan ishlashdan oldin yolTanla ni chaqiradi (hammasi sinxron).
+import { ASOSIY_ZONA } from './zonalar.js';
+const TRASSA = {
+  shahar: { start: [-60, 0], burchak: [[-250, 0, 46], [300, 0, 58], [318, 150, 24], [196, 128, 30], [170, 262, 34], [24, 262, 15], [52, 104, 26], [-96, 84, 40], [-128, 246, 30], [-300, 226, 44], [-322, 70, 60]] },
+  // Tog‘ dovoni: ilon izi burilishlar.
+  chimyon: { start: [-90, -10], burchak: [[-250, -20, 48], [70, 0, 70], [165, -62, 46], [300, -20, 44], [290, 72, 27], [118, 66, 24], [112, 142, 26], [285, 165, 32], [262, 268, 40], [52, 236, 34], [28, 112, 30], [-74, 88, 28], [-104, 232, 34], [-262, 214, 46], [-316, 86, 60]] },
+  // Keng shohko‘chalar Registonni aylanib o‘tadi.
+  samarqand: { start: [-120, 0], burchak: [[-290, 0, 44], [250, 0, 52], [322, 96, 40], [236, 196, 34], [106, 168, 52], [52, 300, 44], [-116, 316, 38], [-138, 196, 26], [-308, 176, 48]] },
+  // Sahro: katta tezlik, uzun yoylar.
+  qizilqum: { start: [-60, -10], burchak: [[-330, -30, 90], [190, 6, 120], [330, -70, 80], [440, 60, 78], [330, 206, 84], [176, 130, 64], [40, 268, 72], [-120, 236, 60], [-150, 120, 58], [-300, 190, 62], [-410, 80, 66]] },
+  // Shahar kvartallari: to‘g‘ri burchakli keskin burilishlar.
+  tungi: { start: [-110, 0], burchak: [[-250, 0, 24], [230, 0, 26], [236, 104, 20], [352, 112, 24], [344, 252, 30], [130, 244, 20], [136, 92, 22], [24, 96, 18], [30, 206, 20], [-84, 214, 34], [-120, 110, 24], [-262, 120, 30]] },
+};
 export const EN = 7.5, DEVOR = 10.2;// yo‘lning yarim eni va devorgacha masofa, m
 const ORALIQ = 2;
 
-function chiz() {
+function chiz({ start: [sx, sz], burchak: BURCHAK }) {
   const n = BURCHAK.length, q = [];
   for (let i = 0; i < n; i++) {
     const [ax, az] = BURCHAK[(i + n - 1) % n], [bx, bz, R] = BURCHAK[i], [cx, cz] = BURCHAK[(i + 1) % n];
@@ -22,15 +35,27 @@ function chiz() {
   };
   let [p] = teng(q); for (let k = 0; k < 14; k++) p = p.map((b, i) => { const a = p[(i + p.length - 1) % p.length], c = p[(i + 1) % p.length]; return [(a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4] });
   // Start chizig‘i uzun to‘g‘ri yo‘lning boshida bo‘lsin.
-  const [r, jami] = teng(p); let st = 0; r.forEach((a, i) => { if (Math.hypot(a[0] + 60, a[1]) < Math.hypot(r[st][0] + 60, r[st][1])) st = i });
+  const [r, jami] = teng(p); let st = 0; r.forEach((a, i) => { if (Math.hypot(a[0] - sx, a[1] - sz) < Math.hypot(r[st][0] - sx, r[st][1] - sz)) st = i });
   return [r.slice(st).concat(r.slice(0, st)), jami];
 }
 
-const [P, UZUN] = chiz();
-export const N = P.length, UZUNLIK = UZUN, H = UZUN / N;
-export const X = Float64Array.from(P, a => a[0]), Z = Float64Array.from(P, a => a[1]), TX = new Float64Array(N), TZ = new Float64Array(N), K = new Float64Array(N);
-for (let i = 0; i < N; i++) { const a = (i + N - 1) % N, c = (i + 1) % N, l = Math.hypot(X[c] - X[a], Z[c] - Z[a]); TX[i] = (X[c] - X[a]) / l; TZ[i] = (Z[c] - Z[a]) / l }
-for (let i = 0; i < N; i++) { const a = (i + N - 2) % N, c = (i + 2) % N; K[i] = (TX[a] * TZ[c] - TZ[a] * TX[c]) / (4 * H) }// musbat: o‘ngga burilish
+function yasa(id) {
+  const [P, UZUNLIK] = chiz(TRASSA[id]), N = P.length, H = UZUNLIK / N, X = Float64Array.from(P, a => a[0]), Z = Float64Array.from(P, a => a[1]), TX = new Float64Array(N), TZ = new Float64Array(N), K = new Float64Array(N);
+  for (let i = 0; i < N; i++) { const a = (i + N - 1) % N, c = (i + 1) % N, l = Math.hypot(X[c] - X[a], Z[c] - Z[a]); TX[i] = (X[c] - X[a]) / l; TZ[i] = (Z[c] - Z[a]) / l }
+  for (let i = 0; i < N; i++) { const a = (i + N - 2) % N, c = (i + 2) % N; K[i] = (TX[a] * TZ[c] - TZ[a] * TX[c]) / (4 * H) }// musbat: o‘ngga burilish
+  return { N, UZUNLIK, H, X, Z, TX, TZ, K };
+}
+export let N, UZUNLIK, H, X, Z, TX, TZ, K, yolId = null;
+const tayyor = new Map(), kuzat = [];
+// Trassani tanlaydi. Noma’lum id asosiy zonaga tushadi.
+export function yolTanla(id) {
+  if (id === yolId) return; if (!Object.hasOwn(TRASSA, id)) return yolTanla(ASOSIY_ZONA);
+  let q = tayyor.get(id); if (!q) tayyor.set(id, q = yasa(id));
+  ({ N, UZUNLIK, H, X, Z, TX, TZ, K } = q); yolId = id; for (const f of kuzat) f(id);
+}
+// Trassaga bog‘liq boshqa ro‘yxatlar (qurol.js) ham shu zahoti almashadi.
+export const yolKuzat = f => { kuzat.push(f); f(yolId) };
+yolTanla(ASOSIY_ZONA);
 
 // Eng yaqin nuqta. taxmin berilsa, faqat atrofi qaraladi.
 export function yaqin(x, z, taxmin = -1, out = {}) {
