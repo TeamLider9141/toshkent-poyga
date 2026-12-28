@@ -1,7 +1,7 @@
 import { surat } from './rasm.js';
 import { yomgir, lak, boyash, disklar, orqa, xira } from './lak.js';
 import { gt } from './gt.js';
-import { kuzov, batmobil, SALONLAR, GILDIRAKLAR, gildirakQoy, jiguliFara, uzoqOyna } from './kuzov.js'; import { SHAKLLAR } from './shakllar.js';
+import { kuzov, batmobil, SALONLAR, GILDIRAKLAR, gildirakQoy, jiguliFara, uzoqOyna, uzoqRang } from './kuzov.js'; import { SHAKLLAR } from './shakllar.js';
 import { ObHavo } from './ob-havo.js';
 import { dunyoQur, tozala } from './dunyo.js';
 import { shamol } from './daraxt.js';
@@ -135,6 +135,7 @@ export class Sahna {
         }
       });
       const uz=f.endsWith('-uzoq'),gil=GILDIRAKLAR[uz?f.slice(0,-5):f]; if(gil) gildirakQoy(g.scene,gil,this.muhit,uz);
+      if(uz) uzoqRang(g.scene,f.slice(0,-5));
       if(!uz) {
         for (const o of g.scene.children) if(o.name.startsWith('gild')) if(!gil) disklar(o,this.muhit,f);
         g.scene.traverse(o=>{
