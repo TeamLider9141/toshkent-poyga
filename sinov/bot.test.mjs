@@ -56,7 +56,7 @@ describe('xonada', { concurrency: true }, () => {
     const s = await muhit({ JIM: '1000' }, t), a = await botli(s, 2), x = await boshla(a); await a.kutish('natija', 7000); const T = a.soat.hozir(hozir()) - x.vaqt; assert.ok(T > 950 && T < 1400, `${T} ms`);
   });
   test('bir xonada poygani ketma-ket tez boshlab bo‘lmaydi', async t => {
-    const s = await muhit({}, t), a = await botli(s, 1); await boshla(a); a.ws.terminate(); await kut(80); const b = new Mijoz(s.port); await b.ochiq; let q = b.kutish('kirdi'); b.yubor({ t: 'qayt', kod: a.kod, kalit: a.kalit }); await q;
+    const s = await muhit({}, t), a = await botli(s, 1), b = await kir(s, { t: 'kir', kod: a.kod, ism: 'Bek' }); let q = a.kutish('start'); a.yubor({ t: 'boshla', majbur: true }); await q; a.yubor({ t: 'chiq' }); await kut(80);// poyga tugadi, egalik qolgan odamga o‘tdi
     q = b.kutish('xato'); b.yubor({ t: 'boshla' }); assert.match((await q).m, /hozirgina/); await kut(5000); await boshla(b); b.ws.terminate();
   });
 });
