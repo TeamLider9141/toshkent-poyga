@@ -22,11 +22,11 @@ export const klassdagi = (klass, hozir) => malumot(oxirgi[klass])?.klass === kla
 // Chiziq uzunligi hamma mashina ichidagi eng past va eng yuqori o‘lchovga nisbatan.
 let cheg = null; const ulush = (k, q) => { cheg ??= Object.fromEntries(['tezlik', 'yuz', 'ushlash'].map(n => { const v = Object.keys(MASHINALAR).map(t => korsatkich(t)[n]); return [n, [Math.min(...v), Math.max(...v)]] })); const [a, b] = cheg[k], u = (q[k] - a) / (b - a || 1); return .16 + .84 * (k === 'yuz' ? 1 - u : u) };
 const QATOR = [['Tezlik', 'tezlik', q => `${Math.round(q.tezlik)} km/soat`], ['Tezlanish', 'yuz', q => `${q.yuz.toFixed(1)} s`], ['Burilish', 'ushlash', q => `${q.ushlash.toFixed(2)} g`]];
-// joy: { klass, mash, korsat } elementlar. o: { klass, tanlangan, qulf, klassBos, tanla }
+// joy: { klass, mash, korsat } elementlar. o: { klass, tanlangan, qulf, klassBos, tanla, xonaniki, faqatKor }. faqatKor: boshqa klassni ko‘rib turibdi, mashinasini olib bo‘lmaydi.
 export function klassChiz(joy, o) {
   if (joy.klass.childElementCount !== KLASSLAR.length) joy.klass.replaceChildren(...KLASSLAR.map(k => { const b = el('button', 'kl', k); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', `${k} klass`); return b }));
-  for (const b of joy.klass.children) { bosildi(b, b.dataset.k === o.klass); b.disabled = !!o.qulf; b.onclick = () => o.klassBos(b.dataset.k) }
+  for (const b of joy.klass.children) { bosildi(b, b.dataset.k === o.klass); b.disabled = !!o.qulf; b.classList.toggle('xonaniki', b.dataset.k === o.xonaniki); b.onclick = () => o.klassBos(b.dataset.k) }
   if (joy.mash.dataset.klass !== o.klass) { joy.mash.dataset.klass = o.klass; const R = royxat(o.klass); joy.mash.dataset.n = R.length; joy.mash.replaceChildren(...R.map(k => { const p = malumot(k), b = el('button', 'msh'); b.type = 'button'; b.dataset.k = k; b.title = p.izoh; const d = el('div'); d.append(el('b', '', p.qisqa ?? p.nom), el('span', '', p.izoh)); b.append(rasmEl(k), d); return b })) }
-  for (const b of joy.mash.children) { bosildi(b, b.dataset.k === o.tanlangan); b.onclick = () => o.tanla(b.dataset.k) }
+  joy.mash.classList.toggle('faqatKor', !!o.faqatKor); for (const b of joy.mash.children) { bosildi(b, b.dataset.k === o.tanlangan); b.onclick = () => o.tanla(b.dataset.k) }
   if (joy.korsat.dataset.k !== o.tanlangan) { joy.korsat.dataset.k = o.tanlangan; const q = korsatkich(asl(o.tanlangan)); joy.korsat.replaceChildren(...QATOR.map(([nom, k, f]) => { const d = el('div'), i = el('i'); i.style.setProperty('--u', ulush(k, q)); d.append(el('span', '', nom), el('b', '', f(q)), i); return d })) }
 }

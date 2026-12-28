@@ -209,3 +209,6 @@ body:not([data-tegish]) #aslahaIzoh { font-size:14px; padding:3px 10px }
 em.bot { font-style:normal; font-weight:600; font-size:12px; line-height:1; margin-left:6px; padding:2px 5px 3px; border-radius:4px; background:#ffffff2e; color:var(--och) } #jadval em.bot { margin-left:0 }
 @media(max-width:640px),(max-height:740px) { #botBilan { padding:8px 12px; font-size:16px } }
 @media(max-width:640px) and (min-height:561px) { #kirish { max-height:71% } [data-ekran=kirish] #model { bottom:72.5% } }
+/* Xona klassi haqida mehmonga xabar. Boshqa klassni ko‘rayotganda sariq bo‘ladi, mashinalari esa xira turadi. */
+.xonaKlass { margin:0; padding:8px 12px; border-radius:9px; background:#ffffff12; font-size:15px; font-weight:600; line-height:1.3 } .xonaKlass[hidden] { display:none } .xonaKlass.diqqat { background:#ffc52a22; color:var(--sariq) }
+.faqatKor .msh { opacity:.55 } .faqatKor .msh[aria-pressed=true] { opacity:.85 } .kl.xonaniki { box-shadow:inset 0 -3px 0 var(--sariq) }

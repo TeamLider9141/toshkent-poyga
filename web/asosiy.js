@@ -59,11 +59,15 @@ function ozim() {
   if (ekran === 'kirish') sahna.qoy('ozim', men.mashina, men.rang, null, men.gt);
 }
 function mashinam(k) { if (k !== kalitM(men)) men.rang = k === 'gt' ? '#2ee6ff' : MASHINALAR[k].rang ?? men.rang; men.gt = k === 'gt'; men.mashina = men.gt ? 'aventador' : k; ozim() }
+let korKlass = null, korMash = null, korXona = '';
 function lobbiChiz() {
   if (!xona) return; const o = oz(), boshM = xona.bosh === id; $('xonaKod').value = xona.kod; $('manzil').textContent = manzil[0] ? `Do‘stlaringiz ochadigan manzil: ${manzil.map(m => m.replace('http://', '')).join(' yoki ')}` : '';
   $('royxat').replaceChildren(...xona.oy.map(p => { const li = el('li', p.aloqa ? '' : 'uzuq'); li.dataset.id = p.id; li.style.setProperty('--r', p.rang); const i = el('img'); i.alt = ''; i.src = rasm(kalitM(p)); const d = el('div'); d.append(el('b', '', p.ism + (p.id === id ? ' (siz)' : '')), el('span', '', malumot(kalitM(p)).nom)); const h = el('div', 'hol', p.bot ? 'bot' : !p.aloqa ? 'uzildi' : p.poygada && xona.holat === 'poyga' ? 'poygada' : p.id === xona.bosh ? 'xona egasi' : p.tayyor ? 'tayyor' : 'tanlayapti'); h.append(el('small', '', p.ping == null ? '' : `${p.ping} ms`)); li.append(el('i', 'chiziq'), i, d, h); return li }));
-  klassChiz(garaj(2), { klass: xona.klass, tanlangan: kalitM(o), qulf: !boshM || xona.holat === 'poyga', klassBos: q => q !== xona.klass && yubor({ t: 'sozla', klass: q }), tanla: k => yubor({ t: 'tanla', mashina: k === 'gt' ? 'aventador' : k, gt: k === 'gt' }) });
-  $('klassNom').textContent = xona.klass + ' klass'; $('klassKim').textContent = boshM ? 'Xonadagilar hammasi shu klassda haydaydi.' : 'Klassni xona egasi tanlaydi.';
+  // Mehmon boshqa klasslarni ham ochib ko‘ra oladi, lekin faqat xona klassidan mashina oladi.
+  if (boshM || korXona !== xona.kod + xona.klass) { korXona = xona.kod + xona.klass; korKlass = korMash = null } const kor = korKlass && korKlass !== xona.klass ? korKlass : null;
+  $('xonaKlass').hidden = boshM; $('xonaKlass').classList.toggle('diqqat', !!kor); $('xonaKlass').textContent = kor ? `${kor} klassni ko‘ryapsiz. Bu xonada faqat ${xona.klass} klass mashinalarini tanlay olasiz.` : `Bu xona ${xona.klass} klass: faqat shu klass mashinalarini tanlay olasiz.`;
+  klassChiz(garaj(2), { klass: kor ?? xona.klass, xonaniki: xona.klass, faqatKor: !!kor, tanlangan: kor ? korMash ?? klassdagi(kor, kalitM(o)) : kalitM(o), qulf: xona.holat === 'poyga', klassBos: q => { if (!boshM) { korKlass = q; korMash = null; lobbiChiz() } else if (q !== xona.klass) yubor({ t: 'sozla', klass: q }) }, tanla: k => kor ? (korMash = k, lobbiChiz()) : yubor({ t: 'tanla', mashina: k === 'gt' ? 'aventador' : k, gt: k === 'gt' }) });
+  $('klassNom').textContent = xona.klass + ' klass'; $('klassKim').textContent = boshM ? 'Xonadagilar hammasi shu klassda haydaydi.' : '';
   belgila($('ranglar2'), o.rang); const band = new Set(xona.oy.filter(p => p.id !== id && !(p.bot && xona.holat !== 'poyga')).map(p => p.rang)); for (const b of $('ranglar2').children) b.disabled = band.has(b.dataset.k); $('almash').hidden = o.tayyor || xona.holat === 'poyga';
   belgila($('zonalar'), xona.zona); for (const b of $('zonalar').children) b.disabled = !boshM || xona.holat === 'poyga'; $('zonaKim').textContent = boshM ? '' : 'Xona egasi tanlaydi';
   botChiz(boshM); belgila($('aylanalar'), xona.aylana); for (const b of $('aylanalar').children) b.disabled = !boshM; const kut = xona.oy.filter(p => p.id !== id && p.aloqa && !p.tayyor), t = $('tayyor'); t.disabled = xona.holat === 'poyga' || (boshM && kut.length > 0);
