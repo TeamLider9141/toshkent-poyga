@@ -79,7 +79,7 @@ void main(){
       if(t>farD) break;
       vec3 p=eye+t*dir;
       float mask=1.-smoothstep(.25,1.,length((p-center)/vec3(58.,18.,50.)));
-      float alpha=mask*smoothstep(.31,.75,zichlik(p))*.23;
+      float alpha=mask*smoothstep(.31,.75,zichlik(p))*.07;
       sum+=transmit*alpha*mix(vec3(.21,.29,.34),vec3(.64,.56,.48),clamp(p.y/12.,0.,1.));
       transmit*=1.-alpha;
     }

@@ -19,7 +19,7 @@ function vaqtSora() { const v = new DataView(new ArrayBuffer(9)); v.setUint8(0, 
 function aloqa(m) { if (m) $('aloqa').textContent = m; $('aloqa').classList.toggle('bor', !!m) }
 function ulan(birinchi) {
   const w = ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`); w.binaryType = 'arraybuffer'; const farq = soat.farq; soat = new Soat(); soat.farq = soat.nish = farq; jimlik = 0;// qayta ulanganda birinchi javobgacha eski soat yuradi
-  w.onopen = () => { if (ws !== w) return; qaytish = 0; yubor(birinchi); for (let i = 0; i < 8; i++) setTimeout(vaqtSora, i * 60) };
+  w.onopen = () => { if (ws !== w) return; qaytish = 0; vaqtSora(); yubor(birinchi);/* soat javobi “start” dan oldin keladi: aks holda sahifa yangilangach raqiblar bir zum sakraydi */ for (let i = 0; i < 8; i++) setTimeout(vaqtSora, i * 60) };
   w.onmessage = e => { jimlik = 0; if (ws === w) typeof e.data === 'string' ? xabar(JSON.parse(e.data)) : ikkilik(e.data) };
   w.onclose = () => uzildi(w);
 }
@@ -32,6 +32,8 @@ const qaytaUlan = () => { if (!ws && kalit) ulan({ t: 'qayt', kod: xona?.kod, ka
 setInterval(() => { if (ws && ++jimlik > 4) uzildi(ws) }, 1000);
 const uygondi = () => { if (document.hidden) return; if (!ws) return qaytaUlan(); jimlik = Math.max(jimlik, 2); vaqtSora() }; addEventListener('online', uygondi); document.addEventListener('visibilitychange', uygondi);
 setInterval(vaqtSora, 1500);
+// Xona egasi lobbida ekranga tegib tursa, server uni ketib qolgan deb o‘ylamasin.
+let faolT = 0; for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(e, () => { const n = performance.now(); if (ekran === 'lobbi' && xona?.bosh === id && n - faolT > 5000) { faolT = n; yubor({ t: 'faol' }) } }, { passive: true });
 function bosh() { aloqa(); xona = kalit = id = poyga = null; uzoq.clear(); sessionStorage.removeItem('tp_joy'); jang.tugat(); for (const k of [...sahna.mash.keys()]) sahna.ol(k); ekranga('kirish'); ozim() }
 const ketdi = () => { uz(); history.replaceState(null, '', '/'); delete B.dataset.kod; $('kod').value = ''; bosh() };
 function uz() { const w = ws; ws = null; w?.close() }
@@ -47,6 +49,7 @@ const XABAR = {
   start: m => { if (!(poyga && poyga.start === m.vaqt)) { zonaga(m.zona, true); boshla(m) } if (m.davom) { poyga.muddat = m.davom.muddat; for (const q of m.davom.marralar) poyga.marra.set(q.id, q); if (poyga.marra.has(id)) XABAR.marra(poyga.marra.get(id)) } },
   aylana: m => { if (!poyga || m.id !== id) return; xabarYoz(`Aylana ${vaqtM(m.vaqt)}`, 2200) },
   marra: m => { if (!poyga) return; poyga.marra.set(m.id, m); poyga.muddat = m.muddat || poyga.muddat; const s = Math.round((m.muddat - soat.hozir(performance.now())) / 1000); if (m.id === id) { poyga.tugadi = true; xabarYoz(`${m.orin}-o‘rin, ${vaqtM(m.vaqt)}`, 1e9); ovoz.signal(880, .5) } else if (!poyga.tugadi) xabarYoz(`${ismi(m.id)} marraga yetdi` + (s > 0 ? `. Yana ${s} s bor` : ''), 2500) },
+  eslat: m => xato(m.m, true),
   muddat: m => { if (poyga) poyga.muddat = m.muddat },
   natija: m => { natija = m; natijaChiz(); poyga = null; jang.tugat(); ekranga('natija') },
 };
@@ -154,7 +157,7 @@ function hud(t, n) {
 function xarita(kor) { const g = $('xarita').getContext('2d'); g.clearRect(0, 0, 300, 140); g.drawImage(xarFon, 0, 0); for (const [k, h] of kor) { const [x, y] = XAR(h.x, h.z), o = xona.oy.find(o => o.id === k); g.beginPath(); if (o?.bot) g.rect(x - 5, y - 5, 10, 10); else g.arc(x, y, k === id ? 8 : 6, 0, 7); g.fillStyle = o?.rang ?? '#fff'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#15171c'; g.stroke() } }
 const zarbaBer = v => { ovoz.zarba(v); sahna.silk = Math.min(2, sahna.silk + v * .12); poyga.gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 160, strongMagnitude: Math.min(1, v / 10), weakMagnitude: .4 }).catch(() => { }) };
 function poygaKadr(n, dt) {
-  const p = poyga, t = soat.hozir(n), q = (p.start - t) / 1000, m = p.m, kor = []; sanoq(q); const men2 = xona && oz(); for (const [k, u] of uzoq) if (u.s) { const h = u.korinish(t); const o = xona.oy.find(o => o.id === k); h.tur = o?.mashina; h.uzuq = !o?.aloqa; if (h.tur) { h.qalqon = jang.qalqon(k, t); h.s = u.s; h.k = k; kor.push([k, h]) } }
+  const p = poyga, t = soat.hozir(n), q = (p.start - t) / 1000, m = p.m, kor = []; sanoq(q); const men2 = xona && oz(); for (const [k, u] of uzoq) if (u.s) { const h = u.korinish(t); const o = xona.oy.find(o => o.id === k); h.tur = o?.mashina; h.uzuq = !o?.aloqa || (!o.bot && !p.marra.has(k) && t - u.s.t > 1500);/* jim qolgan odamning mashinasiga urilib bo‘lmaydi */ if (h.tur) { h.qalqon = jang.qalqon(k, t); h.s = u.s; h.k = k; kor.push([k, h]) } }
   for (let i = 0; i < p.joy.length; i++) { const k = p.joy[i]; if (k !== id && !p.ketgan.has(k) && !uzoq.get(k)?.s) { const o = xona.oy.find(o => o.id === k); if (o) { const j = startJoy(i), a = nuqta(j.s, j.d); kor.push([k, { ...a, vx: 0, vz: 0, r: 0, tur: o.mashina, k, s: { rul: 0, bay: 0, iz: 0, ayl: 900 } }]) } } }
   for (const [k, h] of kor) sahna.joyla(k, { ...h, nitro: t < jang.H.get(k)?.nitro && !jang.H.get(k).orqa ? 1 : 0, rul: h.s.rul, tez: Math.hypot(h.vx, h.vz) * (h.s.bay & 8 ? -1 : 1), gaz: (h.s.bay & 4) ? 1 : 0, ayl: h.s.ayl, uz: h.s.uz, tormoz: h.s.bay & 1, qulf: h.s.bay & 2, iz: h.s.iz, og: (h.r * Math.hypot(h.vx, h.vz)) * .0052 }, dt);
   if (m) {

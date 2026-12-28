@@ -50,10 +50,14 @@ export class JangSahna {
       shock: () => { const g = new T.Group(), k = new T.Mesh(N.g.quyun, N.yasa.quyun()); k.material.uniforms.c.value.copy(R.shock); k.renderOrder = 6; g.add(k); g.ayl = k; return g },
     };
     this.bosh = Object.fromEntries(Object.keys(this.yasa).map(t => [t, Array.from({ length: 2 }, this.yasa[t])])); this.auraB = Array.from({ length: 4 }, () => this._aura()); this.kor = new Map(); this.zarbaJoy = { t: -9, x: 0, z: 0 }; this.buz = []; S.buzilish = [];
-    // Shaderlar oldindan tayyorlanadi, aks holda birinchi otishda ekran qotib olardi. Ob-havo yoqilganda sahna boshqa nishonga
-    // chiziladi va rang chiqishi o‘zgaradi, shuning uchun ikkala xili ham tayyorlanadi.
-    const hid = new T.Group(); for (const t in this.bosh) hid.add(...this.bosh[t]); for (const a of this.auraB) hid.add(a.g); const bel = this.buyum[0].g, M = N.meshlar(), nish = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType });
-    bel.visible = true; hid.traverse(q => { q.visible = true }); for (const m of M) m.visible = true; this.s.add(hid); S.r.compile(this.s, S.kam); S.r.setRenderTarget(nish); S.r.compile(this.s, S.kam); S.r.setRenderTarget(null); nish.dispose(); this.s.remove(hid); hid.clear(); bel.visible = false; for (const m of M) m.visible = false;
+    this.isit();
+  }
+  // Shaderlar oldindan tayyorlanadi, aks holda birinchi otishda ekran qotib olardi. Ob-havo yoqilganda sahna boshqa nishonga chiziladi, orqa oyna esa
+  // doim ekranga: rang chiqishi har xil, shuning uchun ikkala xili ham tayyorlanadi. Tuman, soya va mashinalar ham shaderga ta’sir qiladi, shu sababli har poyga sanog‘ida qayta chaqiriladi.
+  isit() {
+    const { S, N } = this, hid = new T.Group(), bel = this.buyum[0].g, kor = new Map(), och = q => { if (!kor.has(q)) kor.set(q, q.visible); q.visible = true }, r = S.r, eski = r.getRenderTarget(), nish = this.isN ??= new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType });
+    for (const t in this.bosh) hid.add(...this.bosh[t]); for (const a of this.auraB) hid.add(a.g); hid.traverse(och); och(bel); for (const m of N.meshlar()) och(m);
+    this.s.add(hid); for (const n of [null, nish]) { r.setRenderTarget(n); r.compile(this.s, S.kam) } r.setRenderTarget(eski); this.s.remove(hid); hid.clear(); for (const [q, v] of kor) q.visible = v;
   }
   // Zona almashganda belgilar yangi trassaning qatorlariga ko‘chadi: hamma zonada soni bir xil.
   buyumJoyla() { this.buyum.forEach(({ g }, i) => { const b = BUYUMLAR[i]; g.position.set(b.x, 0, b.z); g.rotation.y = b.yaw - Math.PI / 2 }) }
