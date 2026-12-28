@@ -1,5 +1,5 @@
 // Mashinalar sozlamasi. Hamma mashina bitta fizikada yuradi, farqi faqat shu sonlarda.
-// Kuch ko‘rsatkichlari haqiqiy mashinaniki emas. Klasslar bir-biridan aylanasiga 2-2,5 s farq qiladi: S 65, A 67,3, B 69,5, C 71,6 s.
+// Kuch ko‘rsatkichlari haqiqiy mashinaniki emas. Klasslar bir-biridan aylanasiga 2-2,8 s farq qiladi: S 54,5, A 57,3, B 59,3, C 61 s.
 // Klass ichida farq 1,5% dan kam, faqat fe’li har xil (sinov/klass.test.mjs tekshiradi, node sinov/aylana.mjs ko‘rsatadi). a, b: og‘irlik markazidan o‘qlargacha, mx: kuzov markazining og‘irlik markaziga nisbatan siljishi.
 // Jiguli yengil va burilishda chaqqon, Batmobil to‘g‘rida tez, BMW o‘rtada.
 // klass: S eng tez, C eng sekin. modeli yo‘qlarining kuzovi web/shakllar.js da. Damasning o‘qlari fizikada uzunroq: haqiqiysi bilan joyida aylanib ketadi.

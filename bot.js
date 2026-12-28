@@ -8,8 +8,8 @@ import { BUYUMLAR, SUMKA, NITRO, TORMOZ, tasir, devorZarari, qaytishTezligi, mag
 // xato: burilishga ortiqcha tez kirish ehtimoli. silk: chiziqdan og‘ish, m. fikr: aslaha haqida necha soniyada bir o‘ylaydi. ong: aslahani o‘rinli ishlatish ehtimoli.
 // tanla: yo‘ldagi aslahalardan Nitro va Magnitni ajratib olishi, 0..1. nitro, magnit: kamida necha metr yutuq bersa ishlatadi. Darajani tezlashtirish yoki sekinlatish uchun jas va tor yetadi.
 export const MIYA = {
-  oson: { jas: .5, tor: .55, chiz: .4, reak: .70, xato: .14, silk: 1, fikr: 2.2, ong: .35, uzoq: 60, buyum: .5, tanla: 0, nitro: 22, magnit: 26 },
-  orta: { jas: .65, tor: .68, chiz: .65, reak: .45, xato: .08, silk: .6, fikr: 1.3, ong: .6, uzoq: 90, buyum: .8, tanla: .3, nitro: 18, magnit: 20 },
+  oson: { jas: .54, tor: .59, chiz: .4, reak: .70, xato: .14, silk: 1, fikr: 2.2, ong: .35, uzoq: 60, buyum: .5, tanla: 0, nitro: 22, magnit: 26 },
+  orta: { jas: .67, tor: .7, chiz: .65, reak: .45, xato: .08, silk: .6, fikr: 1.3, ong: .6, uzoq: 90, buyum: .8, tanla: .3, nitro: 18, magnit: 20 },
   qiyin: { jas: .8, tor: .81, chiz: .88, reak: .28, xato: .04, silk: .25, fikr: .8, ong: .82, uzoq: 130, buyum: 1, tanla: .7, nitro: 14, magnit: 15 },
   usta: { jas: .95, tor: .95, chiz: 1, reak: .16, xato: .015, silk: .1, fikr: .4, ong: .97, uzoq: 170, buyum: 1, tanla: 1, nitro: 10, magnit: 10 },
 };
@@ -126,10 +126,10 @@ class Bot {
       if (tur === 'shunt') { if ((n = nish(false)) != null) return [i, false, n]; if (birinchi && orqada && orqada.g > -25) return [i, true, null] }
       if (tur === 'bolt') { if ((n = nish(false)) != null && masofa.find(z => z.r.id === n).l < D.uzoq * .7) return [i, false, n]; if (orqada && orqada.g > -30 && (n = nish(true)) != null) return [i, true, n] }
       if (tur === 'mine') { if (orqada && Math.abs(orqada.r.d - m._y.d) < 3) return [i, true, null]; if ((n = nish(false)) != null) return [i, false, n] }
-      if (tur === 'shock' && (!birinchi || orqada)) return [i, false, null];
+      if (tur === 'shock' && !birinchi) return [i, false, null];// birinchi bo‘lsa otmaydi: chaqmoq o‘zining oldiga tushadi
     }
     // Sumka to‘lib qolib, hech biri kerak bo‘lmasa: odam kabi bittasini bo‘shatadi.
-    if (o.sumka.length === SUMKA && t - (this.tolaT ??= t) > 9000) { this.tolaT = undefined; const i = o.sumka.findIndex(q => q !== 'repair' && q !== 'shield'); return [Math.max(0, i), o.sumka[Math.max(0, i)] === 'mine', null] } if (o.sumka.length < SUMKA) this.tolaT = undefined; return null;
+    if (o.sumka.length === SUMKA && t - (this.tolaT ??= t) > 9000) { this.tolaT = undefined; const i = o.sumka.findIndex(q => q !== 'repair' && q !== 'shield'); return [Math.max(0, i), ['mine', 'shock'].includes(o.sumka[Math.max(0, i)]), null] } if (o.sumka.length < SUMKA) this.tolaT = undefined; return null;
   }
 }
 
