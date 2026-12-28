@@ -29,7 +29,7 @@ Boshqa qurilmada ochilmasa, odatda kompyuterning xavfsizlik devori 3200-portni t
 
 ## O‘yin
 
-1. Ismingizni yozing, mashina va rang tanlang, **Xona ochish** ni bosing.
+1. Ismingizni yozing, klass (S, A, B, C), mashina va rang tanlang, **Xona ochish** ni bosing. Xonadagilar hammasi xona egasi tanlagan klassda haydaydi.
 2. Kodni ayting yoki **Havolani nusxalash** orqali yuboring. Havolada kod tayyor turadi.
 3. Hamma **Tayyorman** ni bosgach, xona egasi poygani boshlaydi.
 
@@ -80,7 +80,9 @@ Jon 100. Devorga qattiq urilish ham jonni oladi (bir urilishda ko‘pi bilan 5),
 | Joy | Ichida |
 |---|---|
 | `umumiy/fizika.js` | mashina fizikasi (shina, tormoz, burilish, to‘qnashuv) |
-| `umumiy/mashinalar.js` | mashinalar va shina sozlamalari |
+| `umumiy/mashinalar.js` | mashinalar, klasslar va shina sozlamalari |
+| `umumiy/klass.js` | klass qoidalari va o‘lchangan ko‘rsatkichlar |
+| `web/kuzov.js`, `web/shakllar.js` | kodda yasaladigan mashina kuzovlari |
 | `umumiy/yol.js` | trassa |
 | `umumiy/tarmoq.js` | paket formati, raqibni silliq ko‘rsatish, vaqtni moslash |
 | `umumiy/qurol.js` | aslahalar soni, joyi va mashinaga ta’siri |
@@ -98,7 +100,7 @@ Jon 100. Devorga qattiq urilish ham jonni oladi (bir urilishda ko‘pi bilan 5),
 npm test                       # fizika, effekt, xona, aslaha va ovoz sinovlari, 40 soniyacha
 npm run olchov                 # eski va yangi fizika yonma-yon
 node sinov/klaviatura.mjs      # faqat klaviatura bilan haydab bo‘ladimi
-node sinov/aylana.mjs          # olti mashinaning aylana vaqti
+node sinov/aylana.mjs          # hamma mashinaning aylana vaqti
 node sinov/tarmoq-olchov.mjs   # raqib joyi qancha xato ko‘rinadi
 ```
 
@@ -109,3 +111,5 @@ Fizika o‘lchovlari `sinov/natija.md` da.
 Jiguli, BMW va Batmobil modellari Sketchfab’dan, CC BY 4.0: Abram, Mpgs Studios, kulonee. Chiron, Aventador va 458 Italia modellarining manbasi hali yozilmagan. Batafsil: `modellar/MUALLIFLAR.md`.
 
 Dvigatel ovozlari [Firing Order](https://github.com/Meenic/firing-order) dasturida hisoblangan (Meenic, MIT). Batafsil: `ovozlar/MUALLIFLAR.md`. Barlow shrifti OFL litsenziyasida.
+
+Kod Apache License 2.0 bo‘yicha (`LICENSE`, `NOTICE`). 3D modellarning litsenziyasi alohida: `modellar/MUALLIFLAR.md`. Chiron, Aventador va 458 Italia modellarining manbasi noma’lum. Mashina va brend nomlari egalariga tegishli.

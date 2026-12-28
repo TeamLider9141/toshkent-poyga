@@ -187,7 +187,7 @@ export class Sahna {
   }
   // Ro‘yxat uchun kichik rasm.
   rasmi(tur, maxsus=false) {
-    const p0 = { jiguli: 9.4, bmw: 10.6, batmobil: 12, chiron: 10.2, aventador: 10.4, italia: 10 }[tur] ?? 12, w = 276, h = 138, s = new T.Scene(), k = new T.PerspectiveCamera(p0, 2, .1, 60), n = this._nusxa(tur, tur, maxsus?'#2ee6ff':MASHINALAR[tur].rang ?? '#dfe5ee',maxsus), p = MASHINALAR[tur]; s.add(n.G, new T.HemisphereLight(0xffffff, 0x8a8f99, 2.2)); const q = new T.DirectionalLight(0xffffff, 2.4); q.position.set(3, 6, 5); s.add(q); k.position.set(p.mx + 8.2, 3.1, 13); k.lookAt(p.mx, .52, 0);
+    const p0 = { jiguli: 9.4, bmw: 10.6, batmobil: 12, chiron: 10.2, aventador: 10.4, italia: 10 }[tur] ?? 1.6 + MASHINALAR[tur].uzun * 1.9, w = 276, h = 138, s = new T.Scene(), k = new T.PerspectiveCamera(p0, 2, .1, 60), n = this._nusxa(tur, tur, maxsus?'#2ee6ff':MASHINALAR[tur].rang ?? '#dfe5ee',maxsus), p = MASHINALAR[tur]; s.add(n.G, new T.HemisphereLight(0xffffff, 0x8a8f99, 2.2)); const q = new T.DirectionalLight(0xffffff, 2.4); q.position.set(3, 6, 5); s.add(q); k.position.set(p.mx + 8.2, 3.1, 13); k.lookAt(p.mx, .52, 0);
     const image=surat(this.r,s,k,w,h);
     n.boyoq?.dispose();
     return image;

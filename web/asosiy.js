@@ -1,6 +1,6 @@
 import { Tugmalar } from '/web/tugma.js';
 // O‘yin mantig‘i: ekranlar, tarmoq, boshqaruv, poyga sikli.
-import { MASHINALAR, RANGLAR } from '/umumiy/mashinalar.js'; import { Mashina, toqnash } from '/umumiy/fizika.js'; import { YOL, UZUNLIK, N, X, Z, yolId, nuqta, yaqin, startJoy, teskariVaqt, TESKARI } from '/umumiy/yol.js'; import { HOLAT, VAQT, SNARYAD, BIR, HAMMA, HZ, KOD, yoz, oqi, Uzoq, Soat } from '/umumiy/tarmoq.js'; import { Sahna } from '/web/sahna.js'; import { Ovoz } from '/web/ovoz.js'; import { JangMijoz } from '/web/jang.js'; import { magnitYordam } from '/umumiy/qurol.js'; import { zonaKartalari } from '/web/zonatanlov.js';
+import { MASHINALAR, RANGLAR } from '/umumiy/mashinalar.js'; import { Mashina, toqnash } from '/umumiy/fizika.js'; import { YOL, UZUNLIK, N, X, Z, yolId, nuqta, yaqin, startJoy, teskariVaqt, TESKARI } from '/umumiy/yol.js'; import { HOLAT, VAQT, SNARYAD, BIR, HAMMA, HZ, KOD, yoz, oqi, Uzoq, Soat } from '/umumiy/tarmoq.js'; import { Sahna } from '/web/sahna.js'; import { Ovoz } from '/web/ovoz.js'; import { JangMijoz } from '/web/jang.js'; import { magnitYordam } from '/umumiy/qurol.js'; import { zonaKartalari } from '/web/zonatanlov.js'; import { klassChiz, klassdagi, kalit as kalitM, malumot, rasm, esla, rasmBoshla } from '/web/klass.js';
 const $ = id => document.getElementById(id), B = document.body, el = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e };
 const xotira = { ol(k, a) { try { return JSON.parse(localStorage.getItem('tp_' + k)) ?? a } catch { return a } }, qoy(k, v) { try { localStorage.setItem('tp_' + k, JSON.stringify(v)) } catch { } } };
 const vaqtM = ms => ms == null ? 'yetib kelmadi' : `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${String(Math.floor(ms % 1000)).padStart(3, '0')}`;
@@ -8,7 +8,7 @@ const vaqtM = ms => ms == null ? 'yetib kelmadi' : `${Math.floor(ms / 60000)}:${
 const men = { gt:xotira.ol('gt',false), ism: xotira.ol('ism', ''), mashina: xotira.ol('mashina', 'aventador'), rang: xotira.ol('rang', MASHINALAR.aventador.rang) }; if (!MASHINALAR[men.mashina]) men.mashina = 'jiguli'; if (!RANGLAR.includes(men.rang)) men.rang = RANGLAR[0];
 const soz = { fps: 60, obHavo:true, sifat: 'avto', ovoz: .6, silk: !matchMedia('(prefers-reduced-motion: reduce)').matches, oyna: true, ...xotira.ol('soz', {}) };
 let ekran = 'yuklash', sahna, jang, ws, xona = null, id = null, kalit = null, soat = new Soat(), poyga = null, natija = null, manzil = [], xatoT, qaytish = 0, ekranHz = 60;
-const ovoz = new Ovoz(), uzoq = new Map(), rasmlar = {};
+const ovoz = new Ovoz(), uzoq = new Map();
 function ekranga(e) { if (ekran !== e) { tugmalar.tozala(); orqaga = false } if (ekran === 'poyga' && e !== ekran) sahna.izTozala(); ekran = B.dataset.ekran = e; joylashuv() }
 function xato(m) { $('xato').textContent = m; $('xato').classList.add('bor'); clearTimeout(xatoT); xatoT = setTimeout(() => $('xato').classList.remove('bor'), 4200) }
 
@@ -32,7 +32,7 @@ function ikkilik(d) {
 const XABAR = {
   xato: m => { xato(m.m); if (!xona) uz() }, yopiq: () => { uz(); xato('Xona yopilgan.'); bosh() },
   kirdi: m => { id = m.id; kalit = m.kalit; manzil = m.manzil; xona ??= { kod: m.kod, oy: [], holat: 'lobbi' }; xona.kod = m.kod; try { sessionStorage.setItem('tp_joy', JSON.stringify({ kod: m.kod, kalit })) } catch { } history.replaceState(null, '', '/?kod=' + m.kod); sahna.ol('ozim'); if (ekran === 'kirish') ekranga('lobbi') },
-  xona: m => { xona = m; zonaga(m.zona); ovoz.tayyorla(m.oy.map(o => o.mashina)); const o = oz(); if (!o) return; if (m.holat === 'lobbi' && (ekran === 'natija' || ekran === 'poyga')) { poyga = null; ekranga('lobbi') } if (!poyga && ekran !== 'natija') ekranga('lobbi'); lobbiChiz() },
+  xona: m => { xona = m; zonaga(m.zona); ovoz.tayyorla(m.oy.map(o => o.mashina)); const o = oz(); if (!o) return; if (m.bosh !== id && malumot(kalitM(o)).klass !== malumot(kalitM(men)).klass) xato(`Xona klassi ${m.klass}: mashinangiz ${malumot(kalitM(o)).nom}`); men.mashina = o.mashina; men.gt = o.gt; esla(kalitM(o)); xotira.qoy('mashina', men.mashina); xotira.qoy('gt', men.gt); if (m.holat === 'lobbi' && (ekran === 'natija' || ekran === 'poyga')) { poyga = null; ekranga('lobbi') } if (!poyga && ekran !== 'natija') ekranga('lobbi'); lobbiChiz() },
   ping: m => { for (const [k, p] of m.p) { const o = xona?.oy.find(o => o.id === k); if (o) o.ping = p; const e = document.querySelector(`#royxat [data-id="${k}"] small`); if (e) e.textContent = p == null ? '' : `${p} ms` } },
   start: m => { if (poyga && poyga.start === m.vaqt) return; zonaga(m.zona, true); boshla(m) },
   aylana: m => { if (!poyga || m.id !== id) return; xabarYoz(`Aylana ${vaqtM(m.vaqt)}`, 2200) },
@@ -49,21 +49,22 @@ const xabar = m => { if (!(poyga && jang.xabar(m))) XABAR[m.t]?.(m) }, oz = () =
 
 // ---------- Ekranlar ----------
 const tugma = (c, m, bos) => { const b = el('button', c, m); b.type = 'button'; b.onclick = bos; return b };
-function mashinaTanlov(joy, tanla) { joy.replaceChildren(...Object.entries(MASHINALAR).map(([k, p]) => { const b = tugma('msh', null, () => tanla(k)); b.dataset.k = k; b.title = p.izoh; const i = el('img'); i.alt = ''; i.src = rasmlar[k]; const d = el('div'); d.append(el('b', '', p.nom), el('span', '', p.izoh)); b.append(i, d); return b })) }
+const garaj = n => ({ klass: $('klasslar' + n), mash: $('mashinalar' + n), korsat: $('korsat' + n) });
 function rangTanlov(joy, tanla) { joy.replaceChildren(...RANGLAR.map((r, i) => { const b = tugma('rng', null, () => tanla(r)); b.style.setProperty('--r', r); b.dataset.k = r; b.setAttribute('aria-label', `${i + 1}-rang`); return b })) }
 const belgila = (joy, k) => { for (const b of joy.children) b.setAttribute('aria-pressed', b.dataset.k === String(k)) };
 function ozim() {
-  const gt=men.gt && men.mashina==='aventador';
-  xotira.qoy('gt',gt);
-  $('gt').setAttribute('aria-pressed',gt);
-  belgila($('mashinalar'), gt?'':men.mashina); belgila($('ranglar'), men.rang); xotira.qoy('mashina', men.mashina); xotira.qoy('rang', men.rang); $('modelNom').textContent=gt?'Bo‘ron GT':MASHINALAR[men.mashina].nom;
-  $('modelIzoh').textContent=gt?'Aventador shassisi · maxsus kuzov':MASHINALAR[men.mashina].izoh;
-  $('motor').textContent=ovoz.nomi(men.mashina);
-  if (ekran === 'kirish') { sahna.qoy('ozim', men.mashina, men.rang, null, gt) } }
+  const k = kalitM(men), p = malumot(k); men.gt = k === 'gt'; esla(k); xotira.qoy('gt', men.gt); xotira.qoy('mashina', men.mashina); xotira.qoy('rang', men.rang); belgila($('ranglar'), men.rang);
+  klassChiz(garaj(''), { klass: p.klass, tanlangan: k, klassBos: q => q !== p.klass && mashinam(klassdagi(q, k)), tanla: mashinam });
+  $('modelNom').textContent = p.nom; $('modelIzoh').textContent = `${p.klass} klass · ${p.izoh}`; $('motor').textContent = ovoz.nomi(men.mashina);
+  if (ekran === 'kirish') sahna.qoy('ozim', men.mashina, men.rang, null, men.gt);
+}
+function mashinam(k) { if (k !== kalitM(men)) men.rang = k === 'gt' ? '#2ee6ff' : MASHINALAR[k].rang ?? men.rang; men.gt = k === 'gt'; men.mashina = men.gt ? 'aventador' : k; ozim() }
 function lobbiChiz() {
   if (!xona) return; const o = oz(), boshM = xona.bosh === id; $('xonaKod').value = xona.kod; $('manzil').textContent = manzil[0] ? `Do‘stlaringiz ochadigan manzil: ${manzil.map(m => m.replace('http://', '')).join(' yoki ')}` : '';
-  $('royxat').replaceChildren(...xona.oy.map(p => { const li = el('li', p.aloqa ? '' : 'uzuq'); li.dataset.id = p.id; li.style.setProperty('--r', p.rang); const i = el('img'); i.alt = ''; i.src = rasmlar[p.gt ? 'gt' : p.mashina]; const d = el('div'); d.append(el('b', '', p.ism + (p.id === id ? ' (siz)' : '')), el('span', '', p.gt ? 'Bo‘ron GT':MASHINALAR[p.mashina].nom)); const h = el('div', 'hol', !p.aloqa ? 'uzildi' : p.poygada && xona.holat === 'poyga' ? 'poygada' : p.id === xona.bosh ? 'xona egasi' : p.tayyor ? 'tayyor' : 'tanlayapti'); h.append(el('small', '', p.ping == null ? '' : `${p.ping} ms`)); li.append(el('i', 'chiziq'), i, d, h); return li }));
-  belgila($('mashinalar2'), o.mashina); belgila($('ranglar2'), o.rang); const band = new Set(xona.oy.filter(p => p.id !== id).map(p => p.rang)); for (const b of $('ranglar2').children) b.disabled = band.has(b.dataset.k); $('almash').hidden = o.tayyor || xona.holat === 'poyga';
+  $('royxat').replaceChildren(...xona.oy.map(p => { const li = el('li', p.aloqa ? '' : 'uzuq'); li.dataset.id = p.id; li.style.setProperty('--r', p.rang); const i = el('img'); i.alt = ''; i.src = rasm(kalitM(p)); const d = el('div'); d.append(el('b', '', p.ism + (p.id === id ? ' (siz)' : '')), el('span', '', malumot(kalitM(p)).nom)); const h = el('div', 'hol', !p.aloqa ? 'uzildi' : p.poygada && xona.holat === 'poyga' ? 'poygada' : p.id === xona.bosh ? 'xona egasi' : p.tayyor ? 'tayyor' : 'tanlayapti'); h.append(el('small', '', p.ping == null ? '' : `${p.ping} ms`)); li.append(el('i', 'chiziq'), i, d, h); return li }));
+  klassChiz(garaj(2), { klass: xona.klass, tanlangan: kalitM(o), qulf: !boshM || xona.holat === 'poyga', klassBos: q => q !== xona.klass && yubor({ t: 'sozla', klass: q }), tanla: k => yubor({ t: 'tanla', mashina: k === 'gt' ? 'aventador' : k, gt: k === 'gt' }) });
+  $('klassNom').textContent = xona.klass + ' klass'; $('klassKim').textContent = boshM ? 'Xonadagilar hammasi shu klassda haydaydi.' : 'Klassni xona egasi tanlaydi.';
+  belgila($('ranglar2'), o.rang); const band = new Set(xona.oy.filter(p => p.id !== id).map(p => p.rang)); for (const b of $('ranglar2').children) b.disabled = band.has(b.dataset.k); $('almash').hidden = o.tayyor || xona.holat === 'poyga';
   belgila($('zonalar'), xona.zona); for (const b of $('zonalar').children) b.disabled = !boshM || xona.holat === 'poyga'; $('zonaKim').textContent = boshM ? '' : 'Xona egasi tanlaydi';
   belgila($('aylanalar'), xona.aylana); for (const b of $('aylanalar').children) b.disabled = !boshM; const kut = xona.oy.filter(p => p.id !== id && p.aloqa && !p.tayyor), t = $('tayyor'); t.disabled = xona.holat === 'poyga' || (boshM && kut.length > 0);
   t.textContent = xona.holat === 'poyga' ? 'Poyga tugashini kuting' : boshM ? kut.length ? `Kutilmoqda: ${kut.map(p => p.ism).join(', ')}` : xona.oy.length > 1 ? 'Poygani boshlash' : 'Yolg‘iz boshlash' : o.tayyor ? 'Tayyor emasman' : 'Tayyorman'; if (!poyga) saf();
@@ -196,9 +197,7 @@ addEventListener('resize', joylashuv); addEventListener('pointerdown', () => ovo
   jang = new JangMijoz({ sahna, ovoz, yubor, ismi, xabarYoz, mashina: () => poyga?.m, joyla: markazga, titra: k => poyga?.gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 260, strongMagnitude: k, weakMagnitude: k * .6 }).catch(() => { }) });
   // Ro‘yxat uchun mashina rasmlari shu sahnaning o‘zidan olinadi.
 $('motor').onclick=()=>ovoz.sinov(men.mashina);
-  $('gtRasm').src=rasmlar.gt=sahna.rasmi('aventador',true);
-  $('gt').onclick=()=>{ if (!men.gt) men.rang='#2ee6ff'; men.gt=true; men.mashina='aventador'; ozim() };
-  for (const k in MASHINALAR) rasmlar[k] = sahna.rasmi(k); mashinaTanlov($('mashinalar'), k => { if (men.gt || k !== men.mashina) men.rang = MASHINALAR[k].rang ?? men.rang; men.gt=false; men.mashina = k; ozim() }); rangTanlov($('ranglar'), r => { men.rang = r; ozim() }); mashinaTanlov($('mashinalar2'), k => { men.gt=false; men.mashina = k; xotira.qoy('gt',false); xotira.qoy('mashina', k); yubor({ t: 'tanla', mashina: k }) }); rangTanlov($('ranglar2'), r => { men.rang = r; xotira.qoy('rang', r); yubor({ t: 'tanla', rang: r }) });
+  rasmBoshla(sahna); rangTanlov($('ranglar'), r => { men.rang = r; ozim() }); rangTanlov($('ranglar2'), r => { men.rang = r; xotira.qoy('rang', r); yubor({ t: 'tanla', rang: r }) });
   $('ism').value = men.ism; const k = new URLSearchParams(location.search).get('kod')?.replace(/\D/g, ''); if (k?.length === KOD) { $('kod').value = k; B.dataset.kod = '' } sozQoy(); ekranga('kirish'); ozim(); requestAnimationFrame(kadr);
   let j = null; try { j = JSON.parse(sessionStorage.getItem('tp_joy')) } catch { } if (j?.kalit) { xona = { kod: j.kod, oy: [], holat: 'lobbi' }; kalit = j.kalit; ulan({ t: 'qayt', kod: j.kod, kalit }) }
 })();
