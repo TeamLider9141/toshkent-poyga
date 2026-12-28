@@ -2,7 +2,8 @@ import { surat } from './rasm.js';
 import { akslar, yomgir, lak, boyash, disklar, orqa } from './lak.js';
 import { gt } from './gt.js';
 import { ObHavo } from './ob-havo.js';
-import { vodiy, tog, qatnov, xonalar, masofada } from './vodiy.js';
+import { qatnov } from './qatnov.js';
+import { vodiy, tog, xonalar, masofada } from './vodiy.js';
 // 3D dunyo: kechki Toshkent, trassa, mashinalar, tutun va kamera. Qurilmaga yengil bo‘lishi uchun soyalar hisoblanmaydi,
 // binolar, daraxtlar va chiroqlar bir nechta umumiy bo‘lakka birlashtirilgan.
 import * as T from 'three';
@@ -60,7 +61,7 @@ export class Sahna {
     this.lamps=[V(),V(),V(),V()];
     this.lampTrack={};
     const pm=new T.PMREMGenerator(this.r);
-    this.muhit=pm.fromCubemap(this.aks).texture;
+    this.muhit=pm.fromCubemap(this.aks).texture; this.transport.muhit(this.muhit);
     pm.dispose();
     this.oynaYasa(); this.oy.kam.layers.enable(1);
   }
@@ -315,7 +316,7 @@ export class Sahna {
   ol(id) { const e = this.mash.get(id); if (!e) return; this.s.remove(e.g); e.fx.yop(); e.lens.dispose(); for (const m of e.g.children) if (m.isMesh) { m.geometry.dispose(); m.material.dispose() } e.yor?.material.map.dispose(); e.yor?.material.dispose(); e.yaqinM.boyoq?.dispose(); e.uzoqM.boyoq?.dispose(); this.mash.delete(id) }
   // h: { x, z, yaw, og, eg, rul, tez (m/s), tormoz, iz 0..1 }
   joyla(id, h, dt) {
-    const o = this.mash.get(id); if (!o) return; o.g.position.set(h.x, 0, h.z); o.g.rotation.y = h.yaw;  const uz = o.g.position.distanceToSquared(this.kam.position), past = !h.oz && uz > (this.past ? 500 : 2500); o.yaqinM.G.visible = !past; o.uzoqM.G.visible = past; const M = past ? o.uzoqM : o.yaqinM;
+    const o = this.mash.get(id); if (!o) return; o.g.position.set(h.x, 0, h.z); o.g.rotation.y = h.yaw;  const uz = o.g.position.distanceToSquared(this.kam.position), past = !h.oz && uz > (this.past ? 1600 : 7200); o.yaqinM.G.visible = !past; o.uzoqM.G.visible = past; const M = past ? o.uzoqM : o.yaqinM;
     M.og.rotation.set(T.MathUtils.clamp(h.og||0,-.06,.06),0,(h.eg||0)*.72);
     o.oz=!!h.oz;
     const view=((this.kam.position.x-h.x)*Math.cos(h.yaw)-(this.kam.position.z-h.z)*Math.sin(h.yaw))/Math.max(1,Math.sqrt(uz));
