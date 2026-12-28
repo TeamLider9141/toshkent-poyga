@@ -49,4 +49,13 @@ test('aldash: sakrab o‘tish, orqaga yurib marra, startdan oldin yurish', { tim
   // Bosh o‘yinchi poyga o‘rtasida chiqib ketsa, ikkinchisi yolg‘iz davom etadi.
   a.yubor({ t: 'chiq' }); await kut(80); assert.equal(b.xona.bosh, b.id); assert.equal(b.xona.holat, 'poyga'); b.ws.terminate();
 });
+
+test('Bo‘ron GT kuzovi hammaga ko‘rinadi, faqat Aventador bilan', async t => {
+  const s = await yoq(); t.after(() => s.p.kill()); const [a, b] = await xonaOch(s.port, 2), holat = () => { const o = b.xona.oy[0]; return [o.mashina, o.gt] };
+  const tanla = async m => { a.yubor({ t: 'tanla', ...m }); await kut(80); return holat() };
+  assert.deepEqual(holat(), ['jiguli', false]); assert.deepEqual(await tanla({ mashina: 'aventador', gt: true }), ['aventador', true]);
+  const eski = b.xona.oy[0].rang; assert.deepEqual(await tanla({ rang: eski === '#2ee6ff' ? '#ffffff' : '#2ee6ff' }), ['aventador', true], 'rang almashsa kuzov qoladi'); assert.notEqual(b.xona.oy[0].rang, eski);
+  assert.deepEqual(await tanla({ mashina: 'bmw', gt: true }), ['bmw', false]); assert.deepEqual(await tanla({ mashina: 'aventador' }), ['aventador', false]);
+  const c = new Mijoz(s.port); await c.ochiq; const q = c.kutish('kirdi'); c.yubor({ t: 'kir', kod: a.kod, ism: 'GT', mashina: 'aventador', gt: true }); await q; await kut(80); assert.equal(b.xona.oy.at(-1).gt, true); for (const m of [a, b, c]) m.ws.terminate();
+});
 });

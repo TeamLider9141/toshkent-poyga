@@ -47,13 +47,13 @@ const hammaga = (X, m) => { const s = JSON.stringify(m); for (const o of X.oy) y
 const xato = (ws, m) => yubor(ws, { t: 'xato', m });
 const ismTozala = s => String(s ?? '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 function royxat(X) {
-  X.vaqt = hozir(); hammaga(X, { t: 'xona', kod: X.kod, bosh: X.bosh, holat: X.holat, aylana: X.aylana, oy: X.oy.map(o => ({ id: o.id, ism: o.ism, mashina: o.mashina, rang: o.rang, tayyor: o.tayyor, aloqa: !!o.ws, ping: o.ping, poygada: o.poygada })) });
+  X.vaqt = hozir(); hammaga(X, { t: 'xona', kod: X.kod, bosh: X.bosh, holat: X.holat, aylana: X.aylana, oy: X.oy.map(o => ({ id: o.id, ism: o.ism, mashina: o.mashina, gt: o.gt, rang: o.rang, tayyor: o.tayyor, aloqa: !!o.ws, ping: o.ping, poygada: o.poygada })) });
 }
 const boshRang = (X, xoh, oz) => { const band = new Set(X.oy.filter(o => o !== oz).map(o => o.rang)); return RANGLAR.includes(xoh) && !band.has(xoh) ? xoh : RANGLAR.find(r => !band.has(r)) };
 function joyla(ws, X, m) {
   let ism = ismTozala(m.ism) || 'Haydovchi'; const band = new Set(X.oy.map(o => o.ism)); if (band.has(ism)) { let n = 2; while (band.has(`${ism.slice(0, 13)} ${n}`)) n++; ism = `${ism.slice(0, 13)} ${n}` }
   let id = 0; while (X.oy.some(o => o.id === id) || (X.holat !== 'lobbi' && X.natija.has(id))) id++;// ketayotgan poygadagi raqam qayta berilmaydi
-  const o = { id, ism, mashina: Object.hasOwn(MASHINALAR, m.mashina) ? m.mashina : 'jiguli', rang: null, tayyor: false, ping: null, kalit: randomBytes(12).toString('hex'), ws, uzildi: 0, poygada: false }; o.rang = boshRang(X, m.rang, o);
+  const o = { id, ism, mashina: Object.hasOwn(MASHINALAR, m.mashina) ? m.mashina : 'jiguli', gt: m.mashina === 'aventador' && m.gt === true, rang: null, tayyor: false, ping: null, kalit: randomBytes(12).toString('hex'), ws, uzildi: 0, poygada: false }; o.rang = boshRang(X, m.rang, o);
   X.oy.push(o); ws.x = X; ws.o = o; if (X.bosh == null) X.bosh = id;
   yubor(ws, { t: 'kirdi', kod: X.kod, id, kalit: o.kalit, manzil: ws.mahalliy ? manzillar() : [] }); royxat(X);
 }
@@ -89,7 +89,7 @@ const AMAL = {
     yubor(ws, { t: 'kirdi', kod: X.kod, id: o.id, kalit: o.kalit, manzil: ws.mahalliy ? manzillar() : [], qaytdi: true }); royxat(X);
     if (o.poygada) yubor(ws, { t: 'start', vaqt: X.start, aylana: X.aylana, joy: [...X.natija.keys()], davom: { bosib: o.bosib, n: o.n, marra: o.marra } }), yubor(ws, X.jang.manzara(o.id));// sahifa yangilangan bo‘lsa ham poyga davom etadi
   },
-  tanla(ws, m) { const { x: X, o } = ws; if (!X || o.poygada || o.tayyor) return; if (Object.hasOwn(MASHINALAR, m.mashina)) o.mashina = m.mashina; if (m.rang) o.rang = boshRang(X, m.rang === o.rang || !X.oy.some(q => q !== o && q.rang === m.rang) ? m.rang : o.rang, o); royxat(X) },
+  tanla(ws, m) { const { x: X, o } = ws; if (!X || o.poygada || o.tayyor) return; if (Object.hasOwn(MASHINALAR, m.mashina)) { o.mashina = m.mashina; o.gt = m.mashina === 'aventador' && m.gt === true } if (m.rang) o.rang = boshRang(X, m.rang === o.rang || !X.oy.some(q => q !== o && q.rang === m.rang) ? m.rang : o.rang, o); royxat(X) },
   tayyor(ws, m) { const { x: X, o } = ws; if (!X || X.holat === 'poyga') return; o.tayyor = !!m.v; royxat(X) },
   sozla(ws, m) { const { x: X, o } = ws; if (!X || X.bosh !== o.id || X.holat === 'poyga' || !AYLANALAR.includes(m.aylana)) return; X.aylana = m.aylana; royxat(X) },
   boshla(ws) {
