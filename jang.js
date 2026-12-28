@@ -2,7 +2,7 @@
 // Vaqt va tasodif tashqaridan beriladi, shuning uchun sinovlar uni serversiz va kutmasdan yurita oladi.
 // yubor(xabar, id): id berilsa faqat o‘sha o‘yinchiga, berilmasa hammaga.
 import { QUROL, BUYUMLAR, SUMKA, JON, MUDDAT, turTanla, devorZarari } from './umumiy/qurol.js';
-import { MASHINALAR } from './umumiy/mashinalar.js'; import { DEVOR, UZUNLIK, nuqta, yaqin } from './umumiy/yol.js'; import { yozJism } from './umumiy/tarmoq.js';
+import { baho, MINA_UCHISH } from './umumiy/nishon.js'; import { MASHINALAR } from './umumiy/mashinalar.js'; import { DEVOR, UZUNLIK, nuqta, yaqin } from './umumiy/yol.js'; import { yozJism } from './umumiy/tarmoq.js';
 
 const cheg = (x, a, b) => x < a ? a : x > b ? b : x, UZOQ = Math.hypot;
 const oldinda = (a, b) => ((a - b + UZUNLIK * 1.5) % UZUNLIK) - UZUNLIK / 2;// a nuqta b dan necha metr oldinda
@@ -52,10 +52,12 @@ export class Jang {
   }
 
   // ---------- Otish ----------
-  ot(id, i, orqa, hozir) {
+  // nish: o‘yinchi ekranida belgilangan raqib. Shart serverda qayta tekshiriladi, to‘g‘ri kelmasa oddiy otiladi.
+  ot(id, i, orqa, hozir, nish = null) {
     const o = this.oy.get(id); if (!this._tirik(o) || hozir - o.oxOt < 150) return; const tur = o.sumka[i]; if (!tur) return;
-    o.oxOt = hozir; o.sumka.splice(i, 1); o.j = this._joy(o, hozir); o.j0 ??= o.j; this.yubor({ t: 'sumka', q: o.sumka }, id); this['_' + tur](o, !!orqa, hozir);
+    o.oxOt = hozir; o.sumka.splice(i, 1); o.j = this._joy(o, hozir); o.j0 ??= o.j; this.yubor({ t: 'sumka', q: o.sumka }, id); this['_' + tur](o, !!orqa, hozir, this._nishon(o, nish, tur, !!orqa, hozir, 1.25)?.id ?? null);
   }
+  _nishon(o, nish, tur, orqa, hozir, keng) { const q = nish === o.id ? null : this.oy.get(nish); if (!this._tirik(q)) return null; const j = this._joy(q, hozir); return baho(o.j, j, tur, orqa, keng) < Infinity ? { id: q.id, j } : null }
   _qoy(j) { j.n = this.n = (this.n + 1) & 65535; this.jism.set(j.n, j); this.yubor({ t: 'jism', ...this._korinish(j) }); return j }
   _yoq(j, sabab) { if (this.jism.delete(j.n)) this.yubor({ t: 'ketdi', n: j.n, sabab, x: j.x, z: j.z }) }
   _kuch(o, tur, ms, hozir, orqa = false) { o[tur] = hozir + ms; o.orqa = tur === 'nitro' ? orqa : o.orqa; this.yubor({ t: 'kuch', id: o.id, tur, gacha: o[tur], orqa }) }
@@ -63,15 +65,18 @@ export class Jang {
   _nitro(o, orqa, hozir) { this._kuch(o, 'nitro', orqa ? MUDDAT.tormoz : MUDDAT.nitro, hozir, orqa) }
   _magnit(o, _, hozir) { this._kuch(o, 'magnit', MUDDAT.magnit, hozir) }
   _repair(o) { o.jon = JON; this.yubor({ t: 'tuzaldi', id: o.id }) }
-  _bolt(o, orqa, hozir) { for (let k = 0; k < 3; k++) this.navbat.push({ id: o.id, orqa, vaqt: hozir + k * 170 }) }
+  _bolt(o, orqa, hozir, nish) { for (let k = 0; k < 3; k++) this.navbat.push({ id: o.id, orqa, nish, vaqt: hozir + k * 170 }) }
   _shunt(o, orqa, hozir) {
     const d = cheg(o.j.d, -DEVOR + 1.2, DEVOR - 1.2);
     if (orqa) { const n = nuqta(o.j.s - 6, d); this._qoy({ tur: 'shunt', ega: o.id, x: n.x, z: n.z, yurar: false, tayyor: hozir + 200, ozi: hozir + 1500, tugash: hozir + 15e3 }) }
     else { const s = o.j.s + 4.5, n = nuqta(s, d), v = Math.max(o.j.v + 32, 62); this._qoy({ tur: 'shunt', ega: o.id, x: n.x, z: n.z, s, d, v, vx: Math.cos(n.yaw) * v, vz: -Math.sin(n.yaw) * v, yurar: true, nish: this._oldingi(o.id, s, 260)?.id ?? null, tugash: hozir + 8000 }) }
   }
-  _mine(o, orqa, hozir) {// oddiy holatda orqaga tushadi, oldinga otilsa havodan 0,5 s da yetib boradi
-    const n = nuqta(o.j.s + (orqa ? -5.5 : 24 + o.j.v * 0.9), cheg(o.j.d, -DEVOR + 1.2, DEVOR - 1.2)), men = [...this.jism.values()].filter(j => j.tur === 'mine' && j.ega === o.id); if (men.length >= 6) this._yoq(men[0], 'muddat');
-    this._qoy({ tur: 'mine', ega: o.id, x: n.x, z: n.z, yurar: false, dan: orqa ? undefined : { x: o.j.x, z: o.j.z }, tayyor: hozir + (orqa ? 200 : 500), ozi: hozir + 1500, tugash: hozir + 60e3 });
+  _mine(o, orqa, hozir, nish) {// oddiy holatda orqaga tushadi, oldinga otilsa havodan 0,5 s da yetib boradi
+    // Nishon bo‘lsa mina uning yetib boradigan joyiga tushadi: tezligini yoki qatorini o‘zgartirsa qochib qoladi.
+    let s = o.j.s + (orqa ? -5.5 : 24 + o.j.v * 0.9), d = o.j.d; const N = this._nishon(o, nish, 'mine', orqa, hozir, 1.25);
+    if (N) { const j = N.j, y = this.oy.get(nish).y, T = MINA_UCHISH / 1000; s = j.s + (j.vx * y.tx + j.vz * y.tz) * T; d = j.d + (j.vx * y.nx + j.vz * y.nz) * T }
+    const n = nuqta(s, cheg(d, -DEVOR + 1.2, DEVOR - 1.2)), men = [...this.jism.values()].filter(j => j.tur === 'mine' && j.ega === o.id); if (men.length >= 6) this._yoq(men[0], 'muddat');
+    this._qoy({ tur: 'mine', ega: o.id, x: n.x, z: n.z, yurar: false, dan: orqa ? undefined : { x: o.j.x, z: o.j.z }, tayyor: hozir + (orqa ? 200 : MINA_UCHISH), ozi: hozir + 1500, tugash: hozir + 60e3 });
   }
   _shock(o, _, hozir) {
     // Birinchi ketayotganning oldiga uchta maydon. Otgan odamning o‘zi birinchi bo‘lsa ham oldiga tushadi: unga tegmaydi (ozi berilmagan), ortidan kelayotganlarga to‘siq bo‘ladi.
@@ -84,11 +89,12 @@ export class Jang {
   }
   // Trassa bo‘ylab s nuqtadan oldindagi eng yaqin raqib.
   _oldingi(ega, s, m) { let y = null, yd = m; for (const q of this.oy.values()) { if (q.id === ega || !this._tirik(q)) continue; const d = oldinda(q.y.s, s); if (d > 2 && d < yd) { yd = d; y = q } } return y }
-  _otBolt({ id, orqa }, hozir) {
+  _otBolt({ id, orqa, nish }, hozir) {
     const o = this.oy.get(id); if (!this._tirik(o)) return; o.j = this._joy(o, hozir); const { x, z, yaw, v } = o.j, yo = yaw + (orqa ? Math.PI : 0), tez = orqa ? 65 : v + 95; let a = yo, eng = 0.13;
     // Ozgina mo‘ljallash: o‘q yo‘nalishiga yaqin raqib yoki snaryad bo‘lsa, uchrashadigan joyiga qarab otiladi.
-    const nish = [...[...this.oy.values()].filter(q => q !== o && this._tirik(q)).map(q => this._joy(q, hozir)), ...[...this.jism.values()].filter(j => j.tur !== 'bolt' && j.tur !== 'shock' && (j.ega !== id || !j.yurar))];
-    for (const q of nish) { const l = UZOQ(q.x - x, q.z - z); if (l > 120 || l < 3) continue; const T = l / Math.max(20, tez - ((q.vx || 0) * (q.x - x) + (q.vz || 0) * (q.z - z)) / l), b = Math.atan2(-(q.z + (q.vz || 0) * T - z), q.x + (q.vx || 0) * T - x), f = Math.abs(Math.atan2(Math.sin(b - yo), Math.cos(b - yo))); if (f < eng) { eng = f; a = b } }
+    const N = this._nishon(o, nish, 'bolt', orqa, hozir, 1.6); if (N) eng = 0.5;// belgilangan raqib bo‘lsa, faqat unga
+    const nishon = N ? [N.j] : [...[...this.oy.values()].filter(q => q !== o && this._tirik(q)).map(q => this._joy(q, hozir)), ...[...this.jism.values()].filter(j => j.tur !== 'bolt' && j.tur !== 'shock' && (j.ega !== id || !j.yurar))];
+    for (const q of nishon) { const l = UZOQ(q.x - x, q.z - z); if (l > 120 || l < 3) continue; const T = l / Math.max(20, tez - ((q.vx || 0) * (q.x - x) + (q.vz || 0) * (q.z - z)) / l), b = Math.atan2(-(q.z + (q.vz || 0) * T - z), q.x + (q.vx || 0) * T - x), f = Math.abs(Math.atan2(Math.sin(b - yo), Math.cos(b - yo))); if (f < eng) { eng = f; a = b } }
     const c = Math.cos(a), s = -Math.sin(a); this._qoy({ tur: 'bolt', ega: id, x: x + c * 3, z: z + s * 3, vx: c * tez, vz: s * tez, yurar: true, tugash: hozir + 1600 });
   }
 

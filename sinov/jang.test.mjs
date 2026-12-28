@@ -2,7 +2,7 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { Jang } from '../jang.js'; import { QUROL, TURLAR, BUYUMLAR, JON, MUDDAT, SUMKA, tasir, magnitYordam, NITRO, TORMOZ, devorZarari, qaytishTezligi } from '../umumiy/qurol.js';
 import { Mashina, toqnash, QADAM } from '../umumiy/fizika.js'; import { MASHINALAR } from '../umumiy/mashinalar.js'; import { YOL, K, N, H, UZUNLIK, nuqta, yaqin } from '../umumiy/yol.js'; import { yozJism, oqiJism, yoz } from '../umumiy/tarmoq.js';
-import { yoq, xonaOch, kut, hozir } from './mijoz.mjs'; import { haydovchi } from './avtopilot.mjs';
+import { baho, nishonTop, NISHON } from '../umumiy/nishon.js'; import { yoq, xonaOch, kut, hozir } from './mijoz.mjs'; import { haydovchi } from './avtopilot.mjs';
 
 const DT = 1000 / 30;
 // O‘yinchilar: [s, d, tezlik]. Har biri o‘z qatorida bir tekis yuradi.
@@ -11,7 +11,7 @@ function maydon(joylar, sumka = {}) {
   M.j = new Jang(joylar.map((_, id) => ({ id, mashina: 'bmw' })), { hozir: M.t, yubor: (m, id) => M.xabar.push({ ...m, faqat: id }) }); for (const id in sumka) M.j.oy.get(+id).sumka = [...sumka[id]];
   M.holat = () => M.o.forEach((o, id) => { const n = nuqta(o.s, o.d); M.j.harakat(id, { t: M.t, x: n.x, z: n.z, yaw: n.yaw, vx: Math.cos(n.yaw) * o.v, vz: -Math.sin(n.yaw) * o.v, r: 0, sakrash: o.sak }, o.s, M.t) });
   M.yur = (ms, har) => { for (let q = 0; q < ms; q += DT) { M.t += DT; for (const o of M.o) o.s += o.v * DT / 1000; har?.(M); M.holat(); M.j.qadam(M.t) } }; M.holat(); M.j.qadam(M.t);
-  M.bor = (t, f = () => true) => M.xabar.filter(m => m.t === t && f(m)); M.jon = id => M.j.oy.get(id).jon; M.ot = (id, i = 0, orqa = false) => M.j.ot(id, i, orqa, M.t); return M;
+  M.bor = (t, f = () => true) => M.xabar.filter(m => m.t === t && f(m)); M.jon = id => M.j.oy.get(id).jon; M.ot = (id, i = 0, orqa = false, nish = null) => M.j.ot(id, i, orqa, M.t, nish); return M;
 }
 // Buyumlar yo‘q joy: 20..110 oralig‘i va 180..260.
 test('yo‘ldagi aslahalar: to‘g‘ri joyda, qatorda uch xil, hammasi chiqadi', () => {
@@ -89,4 +89,21 @@ test('serverda: olish, otish, tegish, uzilib qaytganda manzara', { timeout: 3000
   const s = await c[0].kutish('sumka', 12000); assert.equal(s.q.length, 1); await kut(500); c[0].yubor({ t: 'ot', i: 0 }); const b = await c[0].kutish('sumka'); assert.equal(b.q.length, 0); assert.equal(c[1].kel.filter(m => m.t === 'sumka').every(m => m.q.length < 2), true);
   c[1].yubor({ t: 'urildi', v: 20 }); const z = await c[0].kutish('jon'); assert.equal(z.id, c[1].id); for (const v of [null, 'x', {}, -5, 1e9]) c[1].yubor({ t: 'ot', i: v, orqa: v }); c[1].yubor({ t: 'urildi', v: 'x' });
   const k = c[1].kutish('jang'); c[1].yubor({ t: 'chiq' }); k.catch(() => {}); await kut(100); assert.equal(c[0].xona.oy.length, 1); assert.equal(c[0].xona.holat, 'poyga', 'server tirik'); assert.doesNotMatch(S.jurnal(), /Error/); for (const m of c) m.ws.terminate();
+});
+
+test('nishon: yaqin va ro‘paradagi raqib tanlanadi, qo‘shni ko‘cha, orqa va uzoqdagi emas', () => {
+  const j = (id, s, d = 0) => ({ id, ...nuqta(s, d) }), men = j(0, 20);
+  assert.equal(nishonTop(men, [j(1, 90), j(2, 60)], 'bolt'), 2); assert.equal(nishonTop(men, [j(1, 20 + NISHON.bolt.uzoq + 5)], 'bolt'), null); assert.equal(nishonTop(men, [j(1, 5)], 'bolt'), null, 'orqadagi emas');
+  assert.equal(nishonTop(j(0, 60), [j(1, 25)], 'bolt', true), 1, 'orqaga otsa orqadagisi'); assert.equal(nishonTop(men, [j(1, 60)], 'nitro'), null);
+  assert.equal(nishonTop(men, [j(1, 62), j(2, 60)], 'bolt', false, 1), 1, 'belgi arzimas farqdan sakramaydi');
+  // Trassaning boshqa qismi: masofa yaqin, burun qarab turibdi, lekin yo‘l bo‘ylab uzoq yoki orada devor.
+  for (let s = 0; s < UZUNLIK; s += 10) for (let q = 250; q < UZUNLIK - 250; q += 10) { const a = nuqta(s), b = nuqta(s + q), l = Math.hypot(a.x - b.x, a.z - b.z); if (l < 110) assert.equal(baho({ ...a, yaw: Math.atan2(-(b.z - a.z), b.x - a.x) }, b, 'bolt'), Infinity) }
+});
+test('nishonli Mina: raqib qatori va tezligiga mos tushadi, qochsa tegmaydi, noto‘g‘ri nishon hisobga olinmaydi', () => {
+  for (const [d, v] of [[-5, 40], [5, 15], [0, 60]]) { const M = maydon([[20, 0, 40], [75, d, v]], { 0: ['mine'] }); M.ot(0, 0, false, 1); M.yur(900); assert.equal(M.bor('zarba', m => m.id === 1 && m.tur === 'mine').length, 1, `d=${d} v=${v}`) }
+  const Q = maydon([[20, 0, 40], [75, -5, 40]], { 0: ['mine'] }); Q.ot(0, 0, false, 1); Q.yur(900, m => { m.o[1].d += .35 }); assert.equal(Q.bor('zarba').length, 0);
+  for (const nish of [0, 7, 1]) { const M = maydon([[60, 0, 0], [20, 0, 0]], { 0: ['mine'] }); M.ot(0, 0, false, nish); const j = M.bor('jism')[0], n = nuqta(84, 0); assert.ok(Math.hypot(j.x - n.x, j.z - n.z) < .1, `nish=${nish}`) }
+});
+test('nishonli Bolt: yon qatordagi raqibga uchala o‘q tegadi, belgisiz esa keng burchakda tegmaydi', () => {
+  const ur = nish => { const M = maydon([[20, 6, 0], [54, -1, 0]], { 0: ['bolt'] }); M.ot(0, 0, false, nish); M.yur(1500); return M.bor('zarba', m => m.id === 1).length }; assert.equal(ur(1), 3); assert.equal(ur(null), 0);
 });

@@ -1,15 +1,15 @@
 // Aslahalarning brauzer tomoni: server xabarlari -> mashinaga ta’sir, ekrandagi sumka va jon, ovoz va 3D ko‘rinish.
-import { QUROL, SUMKA, JON, NITRO, TORMOZ, tasir, devorZarari, qaytishTezligi } from '/umumiy/qurol.js'; import { oqiJism } from '/umumiy/tarmoq.js'; import { yangiTegish, yaqin } from '/umumiy/yol.js'; import { JangSahna } from '/web/jangsahna.js';
+import { QUROL, SUMKA, JON, NITRO, TORMOZ, tasir, devorZarari, qaytishTezligi } from '/umumiy/qurol.js'; import { oqiJism } from '/umumiy/tarmoq.js'; import { yangiTegish, yaqin } from '/umumiy/yol.js'; import { JangSahna } from '/web/jangsahna.js'; import { Nishon } from '/web/nishon.js'; import { nishonTop } from '/umumiy/nishon.js';
 const $ = id => document.getElementById(id);
 
 export class JangMijoz {
   // o: { sahna, ovoz, yubor, ismi, xabarYoz, mashina: () => o‘z mashinam, joyla: tez => trassaga shu tezlikda qaytarish, titra: kuch => geympad }
   constructor(o) {
-    Object.assign(this, o); this.js = new JangSahna(o.sahna); this.id = null; this.H = new Map(); this.kor = new Map(); this.sumka = []; this.tan = 0; this.bipT = 0; this.izT = 0; this.t = 0; this.korgan = new Set(); try { this.korgan = new Set(JSON.parse(localStorage.getItem('tp_aslaha')) ?? []) } catch { }
+    Object.assign(this, o); this.js = new JangSahna(o.sahna); this.nishon = new Nishon(o.sahna); this.id = null; this.H = new Map(); this.kor = new Map(); this.sumka = []; this.tan = 0; this.bipT = 0; this.izT = 0; this.t = 0; this.korgan = new Set(); try { this.korgan = new Set(JSON.parse(localStorage.getItem('tp_aslaha')) ?? []) } catch { }
     $('sumka').replaceChildren(...Array.from({ length: SUMKA }, (_, i) => { const b = document.createElement('button'), li = document.createElement('li'); b.type = 'button'; b.onclick = () => { this.tanla(i); b.blur() }; li.append(b); return li }));
   }
   boshla(id) { this.tugat(); this.id = id; this.sumkaChiz(); this.jonChiz() }
-  tugat() { this.js.tozala(); this.H.clear(); this.kor.clear(); this.sumka = []; this.tan = 0; this.id = null; $('xavf').classList.remove('bor'); $('zarbaNur').className = ''; $('aslahaIzoh').textContent = '' }
+  tugat() { this.js.tozala(); this.nishon.yop(); this.H.clear(); this.kor.clear(); this.sumka = []; this.tan = 0; this.id = null; $('xavf').classList.remove('bor'); $('zarbaNur').className = ''; $('aslahaIzoh').textContent = '' }
   men() { return this.H.get(this.id) }
   olik(t) { const m = this.men(); return !!m?.olik && t < m.olik + 1500 }// serverdan xabar yo‘qolsa ham abadiy qotib qolmaydi
   qalqon(k, t) { return t < (this.H.get(k)?.shield ?? 0) }
@@ -19,13 +19,18 @@ export class JangMijoz {
   keyingi(q = 1) { const n = this.sumka.length; if (n) this.tanla((this.tan + q + n) % n) }
   ot(orqa) {
     const tur = this.sumka[this.tan]; if (!tur || this.olik(this.t)) return;
-    this.yubor({ t: 'ot', i: this.tan, orqa: !!orqa }); this.izT = 1;
+    // Ko‘rinib turgan belgi ustun. Orqaga otishda belgi yo‘q, nishon shu zahoti tanlanadi.
+    const men = this.kor.get(this.id), raqib = [...this.kor].filter(([k]) => k !== this.id && !this.H.get(k)?.olik).map(([k, h]) => ({ id: k, x: h.x, z: h.z })), nish = men ? nishonTop(men, raqib, tur, !!orqa, this.nishon.id) : null;
+    this.yubor({ t: 'ot', i: this.tan, orqa: !!orqa, nish }); this.izT = 1;
   }
   // Har kadrda, fizikadan oldin: kuchlarni mashinaga beradi. Magnit tugashigacha qolgan soniyani qaytaradi.
   kuchlar(m, t, dt, tiq) {
     const o = this.men(); if (!o) return 0; const q = (o.magnit - t) / 1000; m.nitro = t < o.nitro ? (o.orqa ? TORMOZ : NITRO) : 0; m.qalqon = t < o.shield; m.magnit = q > 0 ? Math.min(1, m.magnit + dt * 4, q / .5) : 0;
     const d = m.devorga || 0; m.devorga = 0; const yangi = yangiTegish(m, d, t); if (yangi) tiq(yangi); if (devorZarari(d)) this.yubor({ t: 'urildi', v: +d.toFixed(1) }); return q;
   }
+
+  // Kamera qo‘yilgandan keyin chaqiriladi, aks holda belgi mashinadan bir kadr orqada qoladi.
+  belgila(orqaga) { const t = this.t, men = this.kor.get(this.id); if (!men || this.olik(t)) return this.nishon.yop(); this.nishon.yangila(this.sumka[this.tan], men, this.id, [...this.kor], orqaga, k => !!this.H.get(k)?.olik) }
 
   // ---------- Serverdan ----------
   paket(d, t) { for (const j of oqiJism(d)) this.js.jismJoy(j, t) }

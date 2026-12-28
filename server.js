@@ -101,7 +101,7 @@ const AMAL = {
     X.jang = new Jang(q.map(p => ({ id: p.id, mashina: p.mashina })), { hozir: hozir(), yubor: (m, id) => id == null ? hammaga(X, m) : yubor(X.oy.find(p => p.id === id)?.ws, m) }); for (const p of q) yubor(p.ws, X.jang.manzara(p.id)); log(`xona ${X.kod}: poyga, ${q.length} kishi, ${X.aylana} aylana`);
   },
   // Aslaha: i sumkadagi o‘rni, orqa bo‘lsa orqaga otadi. urildi: devorga qanday tezlikda tegdi, m/s.
-  ot(ws, m) { const { x: X, o } = ws; if (X?.jang && o.poygada && hozir() >= X.start) X.jang.ot(o.id, m.i | 0, m.orqa === true, hozir()) },
+  ot(ws, m) { const { x: X, o } = ws; if (X?.jang && o.poygada && hozir() >= X.start) X.jang.ot(o.id, m.i | 0, m.orqa === true, hozir(), Number.isInteger(m.nish) ? m.nish : null) },
   urildi(ws, m) { const { x: X, o } = ws; if (X?.jang && o.poygada && Number.isFinite(m.v)) X.jang.devor(o.id, m.v, hozir()) },
   lobbi(ws) { const { x: X, o } = ws; if (!X || X.bosh !== o.id || X.holat !== 'natija') return; X.holat = 'lobbi'; royxat(X) },
   chiq(ws) { if (ws.x) chiqar(ws.x, ws.o) },
