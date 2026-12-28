@@ -4,21 +4,23 @@ import { YOL, N, H, K, X, Z, TX, TZ, UZUNLIK, yolTanla, nuqta, yaqin } from '../
 const D = Object.keys(DARAJALAR), T0 = performance.now(), orta = q => q.reduce((a, b) => a + b, 0) / (q.length || 1), jami = q => Object.values(q).reduce((a, b) => a + b, 0), med = q => [...q].sort((a, b) => a - b)[q.length >> 1];
 const M = KLASSLAR.map(k => Object.keys(MASHINALAR).find(m => MASHINALAR[m].klass === k)).filter(Boolean);// har klassdan bittadan
 
-// Odam o‘rniga solishtiruv: sinov/klaviatura.mjs dagi haydovchi (rulni faqat to‘liq bosadi yoki qo‘yib yuboradi, qarori kechikadi), lekin yo‘l o‘rtasidan emas, chiziq bo‘ylab yuradi.
-function odam(tur, kuch, ch, kechik = .15) {
+// Bu haqiqiy odam emas, sodda model. Yozuvlarda haqiqiy o‘yinchi undan ancha tez yurgan, shuning uchun daraja sozlashda bunga tayanib bo‘lmaydi.
+// Asosi sinov/klaviatura.mjs dagi haydovchi (rulni faqat to‘liq bosadi yoki qo‘yib yuboradi, qarori kechikadi), lekin yo‘l o‘rtasidan emas, chiziq bo‘ylab yuradi.
+function odam(tur, ulush, ch, kechik = .15) {
+  const kuch = ulush * 9.81 * MASHINALAR[tur].mu;
   const L = chiziq().map(d => d * ch), mod = i => ((i % N) + N) % N, LX = L.map((d, i) => X[i] + TZ[i] * d), LZ = L.map((d, i) => Z[i] - TX[i] * d);
   const E = L.map((_, i) => { const a = mod(i - 3), c = mod(i + 3), ux = LX[i] - LX[a], uz = LZ[i] - LZ[a], wx = LX[c] - LX[i], wz = LZ[c] - LZ[i]; return Math.abs(Math.atan2(ux * wz - uz * wx, ux * wx + uz * wz)) * 2 / (Math.hypot(ux, uz) + Math.hypot(wx, wz)) });
   const b = nuqta(-20), m = new Mashina(tur, YOL), nav = [], l = []; m.qoy(b.x, b.z, b.yaw); let t = 0, yol = -20, s = UZUNLIK - 20;
   while (l.length < 3 && t < 330) {
     const v = m.tezlik, y = yaqin(m.x, m.z, m._y?.i ?? -1), k = mod(Math.round((y.s + 6 + v * .42) / H)); let f = Math.atan2(-(LZ[k] - m.z), LX[k] - m.x) - m.yaw, c = 90; f = Math.atan2(Math.sin(f), Math.cos(f));
-    for (let q = 0; q < 150; q += 4) c = Math.min(c, Math.sqrt(kuch / Math.max(E[mod(Math.floor((y.s + q) / H))], 1e-4) + 18 * Math.max(0, q - 6)));
+    for (let q = 0; q < 150; q += 4) c = Math.min(c, Math.sqrt(kuch / Math.max(E[mod(Math.floor((y.s + q) / H))], 1e-4) + 1.7 * kuch * Math.max(0, q - 6)));
     nav.push({ rul: f > .05 ? 1 : f < -.05 ? -1 : 0, gaz: v < c - .5 ? 1 : 0, tormoz: v > c + 1.5 ? 1 : 0 }); m.kadr(nav.length > kechik * 60 ? nav.shift() : {}, 1 / 60); t += 1 / 60; const ds = ((y.s - s + UZUNLIK * 1.5) % UZUNLIK) - UZUNLIK / 2; s = y.s; yol += ds; if (yol >= UZUNLIK * l.length) l.push(t);
   }
   return l[2] - l[1];
 }
 const HUJUM = ['shunt', 'bolt', 'mine', 'shock', 'barge'], sat = [], qur = {}, yon = [], aral = [], cpu = [];
 for (const zona in ZONALAR) {
-  yolTanla(zona); yon.push(`| ${ZONALAR[zona].nom ?? zona} | ${[[8, .3], [10, .6], [11.5, .9]].map(([k, c]) => orta(M.map(m => odam(m, k, c))).toFixed(1)).join(' | ')} | ${D.map(d => { const o = M.map(m => poyga({ zona, oy: [{ mashina: m, daraja: d }], aylana: 3, aslaha: false, tas: urug(9) }).O[0]); return orta(o.flatMap(q => q.aylanalar.slice(1))).toFixed(1) }).join(' | ')} |`);
+  yolTanla(zona); yon.push(`| ${ZONALAR[zona].nom ?? zona} | ${[[.6, .3], [.75, .6], [.87, .9]].map(([k, c]) => orta(M.map(m => odam(m, k, c))).toFixed(1)).join(' | ')} | ${D.map(d => { const o = M.map(m => poyga({ zona, oy: [{ mashina: m, daraja: d }], aylana: 3, aslaha: false, tas: urug(9) }).O[0]); return orta(o.flatMap(q => q.aylanalar.slice(1))).toFixed(1) }).join(' | ')} |`);
   for (const d of D) {
     const O = []; for (const [u, m] of M.entries()) { const p = poyga({ zona, aylana: 2, tas: urug(u * 17 + 3), oy: Array.from({ length: 8 }, () => ({ mashina: m, daraja: d })) }); O.push(...p.O); cpu.push(...p.cpu) }
     const a = O.flatMap(o => o.aylanalar.slice(1)), n = O.length * 2, h = k => O.reduce((s, o) => s + o.hisob[k], 0), Q = qur[d] ??= {}; for (const o of O) { for (const t in o.hisob.otdi) (Q[t] ??= [0, 0])[0] += o.hisob.otdi[t]; for (const t in o.tegdi) (Q[t] ??= [0, 0])[1] += o.tegdi[t] }
@@ -42,13 +44,26 @@ Botlar odam bilan bir xil fizikada yuradi: kuchi, ushlashi va tezligi oshirilmag
 | burilishga ortiqcha tez kirish ehtimoli | ${D.map(d => +(MIYA[d].xato * 100).toFixed(1) + '%').join(' | ')} |
 | aslaha haqida necha soniyada o‘ylaydi | ${D.map(d => MIYA[d].fikr).join(' | ')} |
 
-## Yakka aylana va odam bilan solishtirish, s
+## Yakka aylana va sodda klaviatura modeli, s
 
-Haqiqiy odam vaqti o‘lchanmagan. Solishtiruv uchun klaviatura modeli olingan (\`sinov/klaviatura.mjs\` dagi haydovchi asosida): rul yo to‘liq bosiladi, yo qo‘yiladi, qaror 0,15 s kechikadi. Yangi: 8 m/s² yon tezlanish, deyarli yo‘l o‘rtasidan. Oddiy: 10 m/s². Mohir: 11,5 m/s², eng tez chiziqqa yaqin. Bu jadvalda hamma yakka va aslahasiz yuradi (Nitro ham yo‘q).
+**Diqqat: “model” ustunlari haqiqiy odam emas.** Bu oddiy dastur: rul yo to‘liq bosiladi, yo qo‘yiladi, qaror 0,15 s kechikadi, Nitro va Magnit yo‘q. Haqiqiy yaxshi o‘yinchi undan tez. Yangi: ushlashning 60% i, deyarli yo‘l o‘rtasidan. O‘rtacha: 75%. Tez: 87%, eng tez chiziqqa yaqin. Bu jadvalda hamma yakka va aslahasiz yuradi.
 
-| Zona | odam: yangi | odam: oddiy | odam: mohir | ${D.map(d => 'bot: ' + DARAJALAR[d]).join(' | ')} |
+| Zona | model: yangi | model: o‘rtacha | model: tez | ${D.map(d => 'bot: ' + DARAJALAR[d]).join(' | ')} |
 |---|---|---|---${chz}|
 ${yon.join('\n')}
+
+## Haqiqiy o‘yinchi yozuvlari (eski fizika, 28-dekabr)
+
+Bu yozuvlar ushlash oshirilishidan va devor ishqalanishi tuzatilishidan oldin olingan, shuning uchun yuqoridagi va pastdagi sonlar bilan to‘g‘ridan-to‘g‘ri solishtirilmaydi. Tahlil: \`node sinov/yozuv-tahlil.mjs fayl.json.gz\`.
+
+| Trassa | O‘yinchi aylanalari, s | Eng tez botning eng yaxshi aylanasi, s | O‘yinchi devorda, s |
+|---|---|---|---|
+| Qizilqum, A | 66.6, 54.4, 51.8 | 55.8 | 11 |
+| Toshkent City, A | 68.7, 57.8, 52.8 | 65.5 | 12 |
+| Chimyon, S | 49.5, 54.6, 53.9 | 65.6 | 24 |
+| Toshkent, S | 66.9, 50.0, 56.6, 52.6, 50.5 | 58.2 | 26 |
+
+O‘sha paytda devorga suyanib burilish toza haydashdan tez edi. Endi unday emas (sinov/fizika.test.mjs).
 
 ## Sakkizta bot birga
 

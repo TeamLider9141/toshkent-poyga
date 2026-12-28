@@ -30,7 +30,7 @@ legend, .maydon, .kirForm > label, .kodBlok > p { font-size: 16px; font-weight: 
   :is(#mashinalar, #mashinalar2) { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   :is(#mashinalar, #mashinalar2) .msh img { width: min(100%, 88px); height: 40px }
   :is(#mashinalar, #mashinalar2) .msh span { display: none }
-  :is(#mashinalar, #mashinalar2) .msh b { font-size: clamp(12px, 3.5vw, 14px); overflow-wrap: anywhere }
+  :is(#mashinalar, #mashinalar2) .msh b { font-size: clamp(12px, 3.5vw, 14px) }
   #kirish { gap: 12px; padding: 18px }
 }
 .msh { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; padding: 6px 10px 6px 6px; border-radius: 9px; background: none; text-align: left } .msh:hover { background: #ffffff14 } .msh[aria-pressed=true] { background: var(--oq); color: var(--qora) }
@@ -44,24 +44,31 @@ legend, .maydon, .kirForm > label, .kodBlok > p { font-size: 16px; font-weight: 
 .raqam { display: inline-flex; align-items: stretch; background: var(--oq); color: var(--qora); border: 3px solid var(--qora); border-radius: 9px; box-shadow: 0 0 0 2px var(--oq); font-weight: 700; font-size: 25px; line-height: 1; overflow: hidden } .raqam b { display: grid; place-items: center; padding: 0 9px; border-right: 3px solid var(--qora) }
 .raqam input, .raqam output { width: 3em; border: 0; background: none; padding: 9px 0 9px 12px; letter-spacing: .05em; font-weight: 700; outline: none; font-variant-numeric: tabular-nums } .raqam:focus-within { box-shadow: 0 0 0 4px var(--sariq) }
 .bayroq { font: 700 12px/1 Barlow, sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 0 8px } .bayroq::before { content: ''; width: 21px; height: 13px; border-radius: 1px; background: linear-gradient(#0099b5 0 31%, #ce1126 31% 35%, #fff 35% 65%, #ce1126 65% 69%, #1eb53a 69%) }
-.raqam.katta { font-size: 44px; width: 100% } .raqam.katta b { padding: 0 12px } .raqam.katta output { flex: 1; width: auto; text-align: center; padding: 11px 0 } .raqam.katta .bayroq::before { width: 28px; height: 17px }
+.raqam.katta { font-size: 34px; margin: 2px } .raqam.katta b { padding: 0 9px } .raqam.katta output { width: 2.5em; text-align: center; padding: 9px 0 }
 .kirForm { display: grid; gap: 8px; padding-top: 16px; border-top: 2px solid #ffffff4d } .qator { display: flex; gap: 12px; align-items: center } .kirForm button { flex: 1; align-self: stretch; background: var(--tun); border-radius: 9px; font-weight: 700; font-size: 18px } .kirForm button:hover { background: #0a3470 }
-.kodBlok { display: grid; gap: 7px } .manzil { font-weight: 500 !important; overflow-wrap: anywhere } .manzil:empty { display: none }
+.kodBlok { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 14px; align-items: stretch } .kodBlok > p { grid-column: 1/3 } .manzil { font-weight: 500 !important; font-size: 15px !important; line-height: 1.3 } .manzil b { color: var(--oq); font-weight: 700; white-space: nowrap; user-select: all; -webkit-user-select: all } .manzil:empty { display: none }
+#nusxa { background: var(--tun); border: 1px solid #8eaeee70; border-radius: 9px; padding: 6px 10px; font-weight: 600; font-size: 16px; line-height: 1.15; overflow-wrap: anywhere } #nusxa:hover { background: #0a3470 }
 
-.royxat { display: grid; gap: 1px } .royxat li { display: grid; grid-template-columns: 7px 66px 1fr auto; gap: 11px; align-items: center; padding: 7px 0; border-top: 1px solid #ffffff40 } .royxat li:last-child { border-bottom: 1px solid #ffffff40 }
-.royxat .chiziq { align-self: stretch; border-radius: 4px; background: var(--r) } .royxat img { width: 66px; height: 34px; object-fit: contain } .royxat b { display: block; font-weight: 700; font-size: 18px; line-height: 1.15; overflow-wrap: anywhere } .royxat span { font-size: 15px; color: var(--och) } .royxat .hol { text-align: right; font-weight: 600; font-size: 15px; color: var(--oq) } .royxat .hol small { display: block; font-size: 14px; font-weight: 500; color: var(--och); font-variant-numeric: tabular-nums } .royxat .uzuq { opacity: .5 }
+.sar { font-size: 15px; font-weight: 600; color: var(--och); margin-bottom: 5px } .sar small { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; margin-left: 4px }
+.royxat { display: grid } .royxat li { display: grid; grid-template-columns: 5px 50px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 4px 0; border-top: 1px solid #ffffff2b }
+.royxat .chiziq { align-self: stretch; border-radius: 3px; background: var(--r) } .royxat img { width: 50px; height: 28px; object-fit: contain } .royxat b, .royxat span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .royxat b { font-weight: 700; font-size: 17px; line-height: 1.15 } .royxat .men b { color: var(--sariq) } .royxat span { font-size: 13px; line-height: 1.2; color: var(--och) }
+.royxat .hol { text-align: right; font-weight: 600; font-size: 14px; line-height: 1.15; color: var(--och) } .royxat .hol.bor { color: #3ede72 } .royxat .hol.yoq { color: #ff8a80 } .royxat .hol small { display: block; font-size: 13px; font-weight: 500; color: var(--och); font-variant-numeric: tabular-nums } .royxat .uzuq > :not(.hol) { opacity: .5 }
+.shart { display: grid; grid-template-columns: 1.2fr .7fr 1.1fr; gap: 6px } .shart:empty { display: none } .shart div { padding: 7px 10px; border-radius: 8px; background: #ffffff12 } .shart dt { font-size: 13px; color: var(--och) } .shart dd { margin: 0; font-weight: 700; font-size: 16px; line-height: 1.2 }
+#lobbi.mehmon :is(.zona, .botlar, .aylanalar) { display: none }
 details summary { cursor: pointer; font-weight: 600 } .tanlov, #aylanalar { display: flex; gap: 6px; margin-top: 7px } .tn { flex: 1; padding: 8px 4px; border-radius: 8px; background: var(--tun); font-weight: 600 } .tn[aria-pressed=true] { background: var(--oq); color: var(--qora) } .tn:disabled { cursor: default } .tn:disabled:not([aria-pressed=true]) { opacity: .45 }
 .sozOch, #sozBtn { position: fixed; right: max(16px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); padding: 8px 13px; border-radius: 8px; background: #0d1a3fa8; font-weight: 600; font-size: 15px }
-#natija { width: 560px; left: 50%; translate: -50% -50% } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums } th { text-align: left; font-weight: 600; color: var(--och); font-size: 15px; padding: 4px 8px 6px 0 } td { padding: 9px 8px 9px 0; border-top: 1px solid #ffffff40; font-weight: 600; font-size: 18px } #natijaJ tr.men td { color: var(--sariq) } #natijaJ i { display: inline-block; width: 7px; height: 20px; border-radius: 3px; vertical-align: -4px; margin-right: 9px; background: var(--r) }
-dialog { margin: auto; width: min(440px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 26px; border: 3px solid var(--oq); color: var(--oq); background: var(--kok); border-radius: 13px; box-shadow: 0 0 0 5px var(--kok) } dialog::backdrop { background: #0d1a3f8c } dialog form { display: grid; gap: 15px } input[type=range] { display: block; width: 100%; margin-top: 8px; accent-color: var(--sariq) } input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--sariq); vertical-align: -4px; margin-right: 6px } .izoh { font-size: 15px; color: var(--och) } .tugmalar td { font-size: 15px; font-weight: 500; padding: 5px 8px 5px 0 } dialog .qator { gap: 20px }
-#xato { position: fixed; left: 50%; top: 18px; translate: -50% -300%; transition: translate .2s; max-width: calc(100% - 24px); background: var(--qizil); font-weight: 600; padding: 11px 18px; border-radius: 9px; box-shadow: 0 0 0 3px var(--oq); z-index: 9 } #xato.bor { translate: -50% 0 }
+#natija { width: 560px; left: 50%; translate: -50% -50% } #natija thead th { position: sticky; top: 0; background: #101c32 } #natija td:nth-child(n+3) { white-space: nowrap } #natija td[colspan] { color: var(--och); font-weight: 500 } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums } th { text-align: left; font-weight: 600; color: var(--och); font-size: 15px; padding: 4px 8px 6px 0 } td { padding: 9px 8px 9px 0; border-top: 1px solid #ffffff40; font-weight: 600; font-size: 18px } #natijaJ tr.men td { color: var(--sariq) } #natijaJ i { display: inline-block; width: 7px; height: 20px; border-radius: 3px; vertical-align: -4px; margin-right: 9px; background: var(--r) }
+dialog { margin: auto; width: min(440px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 26px; border: 1px solid #8aa0c24f; color: var(--oq); background: #101c32; border-radius: 13px; box-shadow: 0 16px 50px #0008 } dialog::backdrop { background: #0d1a3f8c } dialog form { display: grid; gap: 15px } input[type=range] { display: block; width: 100%; margin-top: 8px; accent-color: var(--sariq) } input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--sariq); vertical-align: -4px; margin-right: 6px } .izoh { font-size: 15px; color: var(--och) } .tugmalar td { font-size: 15px; font-weight: 500; padding: 5px 8px 5px 0 } dialog .qator { gap: 20px }
+/* Xabarchalar: xato (qizil), oddiy xabar va aloqa uzilgani. Panelni to‘smaydigan joyda chiqadi. */
+.xabarcha { position: fixed; left: 50%; top: max(18px, env(safe-area-inset-top)); translate: -50% -300%; visibility: hidden; transition: translate .2s, visibility .2s; width: max-content; max-width: calc(100% - 24px); background: var(--qizil); font-weight: 600; text-align: center; padding: 10px 18px; border-radius: 9px; box-shadow: 0 0 0 2px var(--oq); z-index: 9 } .xabarcha.bor { translate: -50% 0; visibility: visible } .xabarcha.oddiy { background: #101c32; box-shadow: 0 0 0 2px var(--sariq) }
+#aloqa { background: #101c32; box-shadow: 0 0 0 2px var(--sariq); color: var(--sariq); z-index: 8 }
 
 #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 6px #0a1030b0; font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none; --ch: max(24px, env(safe-area-inset-left)); --og: max(24px, env(safe-area-inset-right)) } #hud button { pointer-events: auto; text-shadow: none }
 .orin { position: absolute; left: var(--ch); top: 14px; font-weight: 700; line-height: 1 } .orin b { font-size: 84px; letter-spacing: -.03em } .orin span { font-size: 28px; margin-left: 6px } .aylana { position: absolute; left: var(--ch); top: 104px; display: flex; gap: 16px; font-weight: 600; font-size: 21px }
 #jadval { position: absolute; left: calc(var(--ch) - 10px); top: 142px; display: grid; gap: 3px; font-weight: 600; font-size: 16px; padding: 7px 14px 7px 10px; border-radius: 9px; background: #0d1a3f8c } #jadval:empty { display: none } #jadval li { display: flex; gap: 8px; align-items: center } #jadval i { width: 26px; height: 9px; border-radius: 3px; background: linear-gradient(90deg, var(--r) calc(var(--j, 1) * 100%), #ffffff30 0) } #jadval li.men { color: var(--sariq) } #jadval span { margin-left: auto; padding-left: 10px; font-weight: 500 } #jadval small { min-width: 48px; text-align: right; font-size: 14px; font-weight: 500; color: var(--och) } #jadval li.men small { margin-left: auto }
 #xarita { position: absolute; right: var(--og); top: 72px; width: 210px; height: 98px }
 .tezlik { position: absolute; right: var(--og); bottom: 22px; display: grid; grid-template-columns: auto auto; column-gap: 12px; justify-items: end; align-items: baseline; font-weight: 700 } .tezlik b { font-size: 76px; line-height: .9; letter-spacing: -.03em; min-width: 2.1ch; text-align: right } .tezlik span { font-size: 18px; font-weight: 600; justify-self: start } .tezlik i { position: absolute; right: 0; top: 4px; font-style: normal; font-size: 30px; width: 60px; text-align: left } .ayl { grid-column: 1/3; width: 100%; height: 7px; margin-top: 9px; border-radius: 4px; background: #0d1a3f8c; overflow: hidden } .ayl div { height: 100%; width: 100%; transform-origin: left; background: var(--oq) } .ayl div.qizil { background: #ff4b3e }
-#xabar { position: absolute; left: 50%; top: max(21%, calc(var(--opast) + 14px)); translate: -50% 0; font-size: 34px; font-weight: 700; text-align: center; width: min(90%, 700px); line-height: 1.15 }
+#xabar { position: absolute; left: 50%; top: max(21%, calc(var(--opast) + 14px)); translate: -50% 0; font-size: 34px; font-weight: 700; text-align: center; width: max-content; max-width: min(700px, 100% - 2 * var(--yon, 372px)); line-height: 1.15; text-wrap: balance }
 #sanoq { position: absolute; left: 50%; top: max(12%, calc(var(--opast) + 14px)); translate: -50% 0; display: none; gap: 14px; padding: 14px 18px; border-radius: 18px; background: #14161c } #sanoq.bor { display: flex } #sanoq i { width: 46px; height: 46px; border-radius: 50%; background: #3a1a1e } #sanoq i.q { background: #ff3030; box-shadow: 0 0 26px #ff3030a0 } #sanoq i.y { background: #2dff6a; box-shadow: 0 0 26px #2dff6aa0 }
 /* FPS va ping: eng o‘ng yuqori burchakda, yonida sozlama tugmasi. */
 .tepa { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); display: flex; flex-direction: row-reverse; gap: 10px; align-items: center } .tepa #sozBtn { position: static }
@@ -82,10 +89,10 @@ dialog { margin: auto; width: min(440px, calc(100% - 24px)); max-height: calc(10
 .tegish [data-k=otOld] { right: var(--og); bottom: 146px; width: 92px; height: 62px; border-color: var(--sariq); color: var(--sariq) } .tegish [data-k=otOrqa] { right: calc(var(--og) + 104px); bottom: 178px; width: 92px; height: 46px; font-size: 15px } [data-tegish] .tugmalar { display: none }
 @media (min-width: 641px) and (max-width: 900px) { .tepa #sozBtn { position: fixed; right: var(--og); top: 164px } }
 @media (max-height: 560px) { .panel { padding: 20px; gap: 12px; width: 372px } h1 { font-size: 26px } legend, .maydon, .kirForm > label { font-size: 15px } #mashinalar { grid-template-columns: repeat(3, 1fr) } #mashinalar .msh { grid-template-columns: 1fr; gap: 0; padding: 4px 6px 6px; text-align: center } #mashinalar .msh img { width: 100%; height: 40px } #mashinalar .msh b { font-size: 15px } #mashinalar .msh span { display: none } .maydon input:not([type=range]) { padding: 7px 11px; font-size: 17px } .rng { max-width: 30px } .orin b { font-size: 54px } .orin { top: 8px } .aylana { top: 64px; font-size: 17px } #jadval { top: 92px } #xarita { width: 150px; height: 70px; top: 52px } #xabar { font-size: 25px; top: 24% } #aslaha { --k: 48px; bottom: 12px; gap: 6px } #aslahaIzoh { font-size: 16px } #xavf { bottom: 140px; font-size: 16px } #hud { --ow: clamp(240px, 32vw, 320px); --ot: 10px } #olchov { padding: 6px 10px; gap: 12px; font-size: 14px } #olchov b { font-size: 22px } .tepa { top: 8px } .tepa #sozBtn { position: fixed; right: var(--og); top: 124px; padding: 4px 11px; font-size: 14px } [data-tegish] #aslaha { top: 96px; --k: 44px } }
-@media (max-width: 640px) { .panel, #natija { left: 8px; right: 8px; bottom: 8px; top: auto; translate: none; width: auto; max-height: 64%; padding: 20px } h1 { font-size: 32px } .orin b { font-size: 58px } .orin { top: 10px } .aylana { top: 72px; font-size: 18px } #jadval { top: calc(var(--opast) + 12px) } #xarita { width: 130px; height: 61px } #xabar { font-size: 25px } .royxat li { grid-template-columns: 7px 56px 1fr auto } .royxat img { width: 56px } td { font-size: 16px } .tegish [data-k=chap], .tegish [data-k=ong] { width: 68px } .tegish [data-k=ong] { left: calc(var(--ch) + 76px) } .tegish [data-k=gaz], .tegish [data-k=tormoz], .tegish [data-k=qol] { width: 78px } .tegish [data-k=tormoz], .tegish [data-k=qol] { right: calc(var(--og) + 86px) } #hud { --ch: 14px; --og: 14px; --ow: calc(100vw - 170px); --ot: 106px; --on: 2.6 } #oyna { left: var(--ch); translate: none } #olchov { padding: 7px 10px; gap: 11px; font-size: 14px } #olchov b { font-size: 21px } .tepa { gap: 7px } .tepa #sozBtn { position: static; padding: 8px 9px; font-size: 13px } [data-tegish] #aslaha { left: 50%; translate: -50% 0; justify-items: center; top: auto; bottom: 236px; --k: 48px } [data-tegish] #aslahaIzoh { position: static; width: auto; max-width: min(90vw, 460px); text-align: center } [data-tegish] #xabar, [data-tegish] #sanoq { top: max(27%, calc(var(--opast) + 14px)) } [data-tegish] #xavf { top: 40% } .tegish [data-k=otOld], .tegish [data-k=otOrqa] { width: 78px } .tegish [data-k=otOrqa] { right: calc(var(--og) + 86px) } [data-tegish] .tezlik { top: 134px; bottom: auto; right: 14px; translate: none } }
+@media (max-width: 640px) { .panel, #natija { left: 8px; right: 8px; bottom: 8px; top: auto; translate: none; width: auto; max-height: 64%; padding: 20px } h1 { font-size: 32px } .orin b { font-size: 58px } .orin { top: 10px } .aylana { top: 72px; font-size: 18px } #jadval { top: calc(var(--opast) + 12px) } #xarita { width: 130px; height: 61px } #xabar { font-size: 25px } td { font-size: 16px } .tegish [data-k=chap], .tegish [data-k=ong] { width: 68px } .tegish [data-k=ong] { left: calc(var(--ch) + 76px) } .tegish [data-k=gaz], .tegish [data-k=tormoz], .tegish [data-k=qol] { width: 78px } .tegish [data-k=tormoz], .tegish [data-k=qol] { right: calc(var(--og) + 86px) } #hud { --ch: 14px; --og: 14px; --ow: calc(100vw - 170px); --ot: 106px; --on: 2.6 } #oyna { left: var(--ch); translate: none } #olchov { padding: 7px 10px; gap: 11px; font-size: 14px } #olchov b { font-size: 21px } .tepa { gap: 7px } .tepa #sozBtn { position: static; padding: 8px 9px; font-size: 13px } [data-tegish] #aslaha { left: 50%; translate: -50% 0; justify-items: center; top: auto; bottom: 236px; --k: 48px } [data-tegish] #aslahaIzoh { position: static; width: auto; max-width: min(90vw, 460px); text-align: center } [data-tegish] #xabar, [data-tegish] #sanoq { top: max(27%, calc(var(--opast) + 14px)) } [data-tegish] #xavf { top: 40% } .tegish [data-k=otOld], .tegish [data-k=otOrqa] { width: 78px } .tegish [data-k=otOrqa] { right: calc(var(--og) + 86px) } [data-tegish] .tezlik { top: 134px; bottom: auto; right: 14px; translate: none } }
 /* Yotiq turgan kichik telefon: ikkala qoidaga ham tushadi, poyga ekrani yotiq ko‘rinishda qolsin. */
 @media (max-width: 640px) and (max-height: 560px) { #hud { --ow: 230px; --ot: 10px; --on: 3.5 } #oyna { left: 50%; translate: -50% 0 } .tepa #sozBtn { position: fixed; right: var(--og); top: 114px; padding: 2px 9px } [data-tegish] #aslaha { left: var(--ch); translate: none; justify-items: start; top: 96px; bottom: auto; --k: 44px } [data-tegish] #aslahaIzoh { position: absolute; width: max-content; max-width: 44vw; text-align: left } [data-tegish] .tezlik { top: auto; bottom: 12px; right: 50%; translate: 50% 0 } }
-@media (prefers-reduced-motion: reduce) { #xato, .jon div { transition: none } #zarbaNur.bor { animation-duration: .2s } }
+@media (prefers-reduced-motion: reduce) { .xabarcha, .jon div { transition: none } #zarbaNur.bor { animation-duration: .2s } }
 
 /* Garaj */
 :is([data-ekran=kirish],[data-ekran=lobbi]) #sahna { background:#0b1125 }
@@ -108,7 +115,7 @@ h1 i { display:inline-block; background:var(--sariq); width:9px; height:.72em; t
 .rng { box-shadow:0 0 0 1px #ffffff5c; background:linear-gradient(150deg,#ffffff4f,transparent 53%,#0003),var(--r) }
 .rng[aria-pressed=true] { box-shadow:0 0 0 2px var(--kok),0 0 0 4px white,0 0 14px var(--r) }
 :is(#mashinalar,#mashinalar2) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px }
-:is(#mashinalar,#mashinalar2) .msh { background:linear-gradient(145deg,#ffffff16,#ffffff08); border:1px solid #eefaff1c; padding:6px 2px; align-content:center; grid-template-rows:1fr 2em; font-size:14px }
+:is(#mashinalar,#mashinalar2) .msh { background:linear-gradient(145deg,#ffffff16,#ffffff08); border:1px solid #eefaff1c; padding:6px 2px; align-content:center; grid-template-rows:1fr 2.35em; font-size:14px }
 :is(#mashinalar,#mashinalar2) .msh span { display:none }
 :is(#mashinalar,#mashinalar2) .msh b { font-size:14px }
 :is(#mashinalar,#mashinalar2) .msh img { width:100%; max-width:110px; height:clamp(38px,6.5vh,55px); filter:drop-shadow(0 4px 3px #0008) }
@@ -195,7 +202,6 @@ body:not([data-tegish]) #aslahaIzoh { font-size:14px; padding:3px 10px }
 .zn[aria-pressed=true] { border-color:var(--sariq); box-shadow:inset 0 0 0 1px var(--sariq); color:var(--sariq); background:#ffc52a1c }
 .zn:hover:not(:disabled) { background-color:#374962 }
 .zn:disabled { cursor:default } .zn:disabled:not([aria-pressed=true]) { opacity:.5 }
-.zona legend small { font-size:14px; font-weight:500; color:var(--och); margin-left:6px }
 #zonaIzoh { min-height:1.35em; margin-top:5px; font-size:14px; color:var(--och) }
 @media(max-width:640px),(max-width:940px) { .zn b { font-size:11px } #zonalar { gap:4px } #zonaIzoh { font-size:13px } }
 /* Kichik ekranda ham FPS va ping ko‘rinadi, faqat ixchamroq. */
@@ -217,9 +223,76 @@ em.bot { font-style:normal; font-weight:600; font-size:12px; line-height:1; marg
 #urdim img { width:30px; height:30px } #urdim b { font-weight:700 } #urdim b::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; background:var(--r) } #urdim em { font-style:normal; font-weight:700; color:#3ede72 } #urdim em:empty { display:none }
 #urdim li.portladi { background:#5a1420e6; box-shadow:inset 3px 0 0 #ff4b3e } #urdim li.portladi span, #urdim li.portladi em { color:#ffb3a8 } #urdim li.qaytdi { box-shadow:inset 3px 0 0 #aab6d8 } #urdim li.qaytdi span { color:var(--och) }
 @keyframes urdimKir { from { transform:translateX(24px) scale(1.06); opacity:0 } }
-.urSon { position:absolute; left:0; top:0; display:none; pointer-events:none; font-size:30px; font-weight:700; line-height:1; color:#ffe14a; text-shadow:0 0 4px #000, 0 2px 3px #000; will-change:transform } .urSon.bor { display:block; animation:urSon 1.3s linear forwards } .urSon.portladi { color:#ff6a5e; font-size:34px } .urSon.qaytdi { color:#dfe7ff; font-size:22px }
+#urdim b { max-width:9.5em; overflow:hidden; text-overflow:ellipsis } .urSon { position:absolute; left:0; top:0; display:none; pointer-events:none; font-size:30px; font-weight:700; line-height:1; color:#ffe14a; text-shadow:0 0 4px #000, 0 2px 3px #000; will-change:transform } .urSon.bor { display:block; animation:urSon 1.3s linear forwards } .urSon.portladi { color:#ff6a5e; font-size:34px } .urSon.qaytdi { color:#dfe7ff; font-size:22px }
 @keyframes urSon { 0% { scale:1.7; opacity:0 } 9% { scale:1; opacity:1 } 70% { opacity:1 } 100% { opacity:0 } }
 @media (max-width:940px) { #urdim { top:208px } #urdim li { font-size:14px; padding:3px 9px 3px 5px; gap:6px } #urdim img { width:22px; height:22px } .urSon { font-size:23px } }
 @media (max-width:640px) { #urdim { top:200px } }
 @media (max-height:560px) { #urdim { top:156px } #urdim li:nth-child(n+3) { display:none } }
 @media (prefers-reduced-motion:reduce) { #urdim li { animation:none } }
+
+/* Panel: o‘rtasi siljiydi, asosiy tugma esa pastda doim ko‘rinib turadi. */
+.panel { overflow:hidden } .ichi { display:flex; flex-direction:column; gap:inherit; flex:0 1 auto; min-height:0; overflow:hidden auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#ffffff66 transparent; margin:-5px -10px; padding:5px 10px } .ichi > * { flex:none }
+.oxir { display:flex; flex-direction:column; gap:10px; flex:none } #lobbi .oxir, #natija .oxir { border-top:1px solid #ffffff2b; padding-top:12px } .oxir .yengil { align-self:center; padding:3px 8px; font-size:15px }
+dialog { scrollbar-width:thin; scrollbar-color:#ffffff66 transparent }
+#sozlama .oxir { flex-direction:row; position:sticky; bottom:-26px; margin:0 -26px -26px; padding:14px 26px 18px; background:#101c32; border-top:1px solid #ffffff2b; justify-content:space-between; gap:12px }
+[data-kod] #kirish .oxir { flex-direction:column } [data-kod] #kirForm { order:-1; border:0; padding:0 } [data-kod] #yarat { order:2 }
+/* Uzun nomlar so‘z o‘rtasidan bo‘linmaydi: kartaga sig‘adigan shrift. */
+:is(#mashinalar,#mashinalar2) .msh b { overflow-wrap:normal; text-wrap:balance } :is(#mashinalar,#mashinalar2)[data-n="5"] .msh b { font-size:12.5px; letter-spacing:-.015em }
+.rng { position:relative } .rng::after { content:""; position:absolute; inset:-9px -4px }
+.panel .maydon input:not([type=range]) { font-size:18px }
+@media(min-width:641px) {
+  .xabarcha { left:calc(50% + 200px); max-width:calc(100% - 640px) } :is([data-ekran=poyga],[data-ekran=natija]) .xabarcha { left:50%; max-width:min(560px, 100% - 24px) }
+}
+@media(max-width:940px) and (min-width:641px) { :is([data-ekran=kirish],[data-ekran=lobbi]) .xabarcha { left:calc(50% + 128px); max-width:calc(100% - 580px); font-size:15px } }
+@media(max-width:640px) { :is([data-ekran=kirish],[data-ekran=lobbi]) .xabarcha { top:62px; font-size:15px } }
+@media(max-height:560px) {
+  #lobbi .oxir, #natija .oxir { flex-direction:row; align-items:center; padding-top:9px } #lobbi .oxir .asosiy, #natija .oxir .asosiy { flex:1; padding:9px 12px; font-size:17px } .oxir .yengil { align-self:auto }
+  #kirish .oxir { display:grid; grid-template-columns:1fr 1fr; gap:8px } #kirish .oxir button { padding:8px 6px; font-size:15px; white-space:nowrap } #kirForm { grid-column:1/3; padding-top:8px } #kirForm label { display:none } [data-kod] #kirish .oxir { display:flex }
+  #natija { padding:12px 16px; width:600px } #natija h2 { font-size:22px } #natija td { padding:5px 8px 5px 0; font-size:16px } #sozlama { padding-top:18px }
+}
+@media(max-width:640px) {
+  #natija { max-height:78% } #natija td { font-size:15px; padding:7px 6px 7px 0 } #natija th { font-size:13px; padding-right:6px } #natija i { margin-right:6px } #natija td:nth-child(2) { white-space:nowrap } #natija em.bot { margin-left:4px; padding:1px 4px 2px }
+  .oxir { gap:8px } .maydon.maydon input { font-size:17px }
+}
+/* Telefon yotiq: o‘ng va chapda tugmalar, xabarlar o‘rtadagi bo‘sh ustunda. */
+@media(max-height:560px) {
+  #hud { --yon:222px } #xabar { font-size:22px; top:calc(var(--opast) + 8px) }
+  [data-tegish] #xabar { top:calc(var(--opast) + 8px) } [data-tegish] #urdim { right:232px; top:calc(var(--opast) + 40px) } [data-tegish] #xavf { top:54% }
+  [data-tegish] #aslaha #aslahaIzoh { position:static; order:3; width:196px; max-width:none; font-size:13px; line-height:1.2; padding:4px 8px; text-align:left }
+}
+/* Telefon tik: oyna, zarbalar, xabar va xavf ustma-ust emas, ketma-ket turadi. */
+@media(max-width:640px) and (min-height:561px) {
+  #hud { --yon:12px } #urdim li:nth-child(n+3) { display:none } #urdim { top:calc(var(--opast) + 12px) } #hud #xabar { top:calc(var(--opast) + 74px); font-size:22px } [data-tegish] #xavf { top:calc(var(--opast) + 130px); font-size:16px }
+  [data-tegish] #aslaha #aslahaIzoh { width:max-content; max-width:calc(100vw - 28px); font-size:14px; padding:4px 10px }
+  body:not([data-tegish]) #aslaha { left:var(--ch); translate:none; justify-items:start } body:not([data-tegish]) #aslaha #aslahaIzoh { width:max-content; max-width:calc(100vw - 28px); text-align:left } body:not([data-tegish]) .tezlik b { font-size:52px } body:not([data-tegish]) .tezlik { bottom:12px } body:not([data-tegish]) #hud #xabar, body:not([data-tegish]) #sanoq { top:calc(var(--opast) + 270px) }
+  body:not([data-tegish]) #jadval :is(small, em) { display:none } body:not([data-tegish]) #jadval { font-size:14px } body:not([data-tegish]) #urdim { top:auto; bottom:128px } 
+}
+@media(max-width:760px) { .kalit { display:none } }
+/* Sichqonchali qurilmada siljitgich o‘z joyida turadi: matn va tugma chetlari bir chiziqda. */
+body:not([data-tegish]) .ichi { scrollbar-gutter:stable; padding-right:0 }
+#hud #xabar { font-size:clamp(22px,2.3vw,34px) } body:not([data-tegish]) #hud { --xt:calc(var(--opast) + 10px) } @media(min-width:641px) { body:not([data-tegish]) #xabar { top:var(--xt) } }
+@media(max-height:560px) {
+  #kirish { padding:12px 16px; gap:8px } #kirish .ichi { gap:5px } #kirish h1 { font-size:22px } #kirish .klasslar, #kirish #mashinalar, #kirish #ranglar { margin-top:0 } #kirish .kl { padding:2px 0 } #kirish #mashinalar { margin-top:5px } #kirish #mashinalar .msh img { height:30px } #kirish #mashinalar .msh b { font-size:12px } #kirish .korsat { margin-top:4px } #kirish #ranglar { padding-bottom:2px; padding-top:3px } #kirish .rng { max-width:20px }
+  #kirish .raqam input { padding-top:5px; padding-bottom:5px } #kirish .oxir button { padding:6px } #kirish #kirForm { padding-top:7px }
+  #lobbi .kodBlok > p:first-child { display:none }
+}
+/* Yotiq telefon: zarbalar o‘rin bilan oyna orasida turadi, oldindagi yo‘l ochiq qoladi. */
+@media(max-height:560px) and (min-width:761px) { [data-tegish] #hud #urdim { left:calc(var(--ch) + 88px); right:auto; top:8px; justify-items:start; gap:3px; max-width:calc(50vw - var(--ow) / 2 - var(--ch) - 98px) } [data-tegish] #urdim li { font-size:13px; gap:4px; padding:2px 7px; max-width:100% } [data-tegish] #urdim img { display:none } [data-tegish] #urdim b { flex:0 1 auto; min-width:0 } [data-tegish] #urdim b::before { width:8px; height:8px; margin-right:4px } }
+@media(max-height:560px) and (max-width:760px) { [data-tegish] #urdim li:nth-child(n+2) { display:none } }
+@media(max-width:640px) and (min-height:561px) { body:not([data-tegish]) .tezlik i { font-size:20px; top:-4px } [data-ekran=poyga] .xabarcha { top:112px } }
+/* Past ekran: ism, klass, mashina va rang siljitmasdan sig‘sin deb, yozuvlar yoniga o‘tadi yoki faqat ekran o‘quvchisiga qoladi. */
+@media(max-height:760px) and (max-width:640px), (max-height:560px) {
+  #kirish .maydon { display:flex; align-items:center; gap:10px } #kirish .maydon.maydon input { flex:1; min-width:0; margin:0; padding:4px 10px }
+  #kirish legend { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+}
+@media(max-height:560px) and (max-width:760px) { [data-tegish] #hud #xabar { font-size:17px } [data-tegish] #hud #urdim { top:calc(var(--opast) + 52px) } [data-tegish] #aslaha { gap:3px } [data-tegish] #aslaha #aslahaIzoh { font-size:12px; padding:2px 7px } }
+/* Kalta tik telefon: hamma xabar oyna bilan aslaha orasidagi tor joyga ketma-ket sig‘adi. */
+@media(max-width:640px) and (min-height:561px) and (max-height:760px) {
+  [data-tegish] #hud #urdim { top:calc(var(--opast) + 22px) } [data-tegish] #urdim li:nth-child(n+2) { display:none } [data-tegish] #hud #xabar { top:calc(var(--opast) + 52px); font-size:20px } [data-tegish] #hud #sanoq { top:calc(var(--opast) + 24px) }
+  [data-tegish] #hud #xavf { top:calc(var(--opast) + 81px); font-size:14px; padding:3px 10px; line-height:1.3 } [data-tegish] #aslaha #aslahaIzoh { font-size:13px; line-height:1.2; padding:3px 8px }
+}
+/* Tik planshet: panel pastdagi varaq, mashina tepada ko‘rinadi. */
+@media(min-width:641px) and (max-width:940px) and (min-height:561px) { .tepa #sozBtn { top:178px } #hud { --yon:12px } #urdim { top:220px } #hud #xabar { top:36% } [data-tegish] #aslahaIzoh { max-width:250px; font-size:15px } }
+@media(min-width:641px) and (max-width:940px) and (orientation:portrait) {
+  #kirish, #lobbi { width:min(560px, 100% - 24px); left:50%; top:auto; bottom:16px; translate:-50% 0; max-height:64%; padding:20px } #model { bottom:68% } :is([data-ekran=kirish],[data-ekran=lobbi]) .xabarcha { left:50%; max-width:calc(100% - 230px) }
+}

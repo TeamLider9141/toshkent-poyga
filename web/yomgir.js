@@ -40,7 +40,7 @@ vec2 tushjoy(ivec2 c,vec3 h){return (vec2(c)+.5+(h.xy-.5)*.9)*KATAK;}
 `;
 // Mashinalar tomi: yomg‘ir kuzov ichidan o‘tmaydi. mashJoy: x, z, cos, sin. mashOl: o‘rta siljish, yarim uzunlik, yarim en, profil qatori.
 export const MASH = 4, PROFIL = 32;
-const KUZOV = `
+export const KUZOV = `
 uniform vec4 mashJoy[${MASH}], mashOl[${MASH}];
 uniform int mashSon;
 uniform sampler2D profil;
@@ -167,17 +167,21 @@ export class Yomgir {
       for (let i = 0; i < PROFIL; i++) { let t = 0; for (const z of [0, .3]) { j.set(p.mx + ((i + .5) / PROFIL - .5) * p.uzun, 4, z * p.en).applyMatrix4(o.g.matrixWorld); r.set(j, y); for (const h of r.intersectObjects(eski, false)) t = Math.max(t, h.point.y) } n.push(Math.min(2, t || .7)) } }
     for (let i = 0; i < PROFIL; i++) d[q * PROFIL + i] = n[i] ?? .9; this.profil.needsUpdate = true; this.turlar.set(o.tur, (q + .5) / 8); return (q + .5) / 8;
   }
-  // t: umumiy vaqt. markaz: kamera oldidagi soha. S: Sahna, u yerda mashinalar bor.
-  yangila(S, k, t, dt, miqdor, past, w, h) {
-    const u = this.u, m = this.um, bor = miqdor > 0; this.iz.visible = this.toj.visible = bor; u.yomgir.value = miqdor; if (!bor) return;
-    [u.davrB.value, u.davrF.value] = vaqtBol(t); m.ekran.value.set(w, h);
+  // Yomg‘ir ham, qor ham o‘qiydigan qiymatlar: ekran, kamera tezligi, kuzovlar va fara. S: Sahna, u yerda mashinalar bor.
+  muhit(S, k, dt, past, w, h) {
+    const u = this.u, m = this.um; m.ekran.value.set(w, h);
     // Kamera tezligi silliqlanadi, sakrash (qaytish, oldinga/orqaga qarash) tezlik deb olinmaydi.
     const q = this.yon.subVectors(k.position, this.eski), s = dt > 0 ? q.length() / dt : 0; this.eski.copy(k.position); if (s < 130) m.kamTez.value.lerp(q.multiplyScalar(dt > 0 ? 1 / dt : 0), 1 - Math.exp(-dt * 14));
-    const y = k.getWorldDirection(this.yon), l = Math.hypot(y.x, y.z) || 1, r = 1 / l;
-    for (const [M, n, qavat, old] of [[this.iz, past ? 56 : 96, past ? 1 : 2, .36], [this.toj, past ? 32 : 72, 1, .4]]) { const x = k.position.x + y.x * r * n * KATAK * old, z = k.position.z + y.z * r * n * KATAK * old, U = M.material.uniforms; U.bosh.value.x = Math.floor(x / KATAK) - n / 2; U.bosh.value.y = Math.floor(z / KATAK) - n / 2; U.eni.value = n; M.geometry.instanceCount = n * n * qavat }
     const M = [...S.mash.values()].filter(o => o.g.visible && o.p).map(o => ({ o, d: o.g.position.distanceToSquared(k.position) })).sort((a, b) => a.d - b.d).slice(0, past ? 2 : MASH); u.mashSon.value = M.length;
     M.forEach(({ o }, i) => { const a = o.g.rotation.y; u.mashJoy.value[i].set(o.g.position.x, o.g.position.z, Math.cos(a), Math.sin(a)); u.mashOl.value[i].set(o.p.mx, o.p.uzun / 2, o.p.en / 2 * .96, this._profil(o)) });
     const H = S.h; if (H) { const c = Math.cos(H.yaw), n = Math.sin(H.yaw), old = MASHOLD(S, H); m.fara.value.set(H.x + c * old, H.z - n * old, c, -n); m.faraYon.value.set(n, c, 1, 0) } else m.faraYon.value.z = 0;
+  }
+  // t: umumiy vaqt. markaz: kamera oldidagi soha.
+  yangila(S, k, t, dt, miqdor, past, w, h) {
+    const u = this.u, bor = miqdor > 0; this.iz.visible = this.toj.visible = bor; u.yomgir.value = miqdor; if (!bor) return;
+    [u.davrB.value, u.davrF.value] = vaqtBol(t); this.muhit(S, k, dt, past, w, h);
+    const y = k.getWorldDirection(this.yon), l = Math.hypot(y.x, y.z) || 1, r = 1 / l;
+    for (const [M, n, qavat, old] of [[this.iz, past ? 56 : 96, past ? 1 : 2, .36], [this.toj, past ? 32 : 72, 1, .4]]) { const x = k.position.x + y.x * r * n * KATAK * old, z = k.position.z + y.z * r * n * KATAK * old, U = M.material.uniforms; U.bosh.value.x = Math.floor(x / KATAK) - n / 2; U.bosh.value.y = Math.floor(z / KATAK) - n / 2; U.eni.value = n; M.geometry.instanceCount = n * n * qavat }
   }
 }
 const MASHOLD = (S, h) => { const p = S.mash.get(h.id)?.p; return p ? p.uzun / 2 : 2 };

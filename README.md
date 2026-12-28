@@ -10,7 +10,9 @@ Brauzerda o‘ynaladigan mashina poygasi, Blur (2010) uslubidagi aslahalar bilan
 
 ## Yangi
 
-- Yomg‘ir: nam asfaltda akslar, tuman va g‘ildirakdan sachragan suv. Sozlamadagi **Nam asfalt, tuman va yorug‘lik** bilan o‘chiriladi.
+- Yomg‘ir: nam asfaltda akslar, tuman va g‘ildirakdan sachragan suv.
+- Chimyon: qishki kun, yengil qor yog‘adi. Tog‘, daraxt, tom va yo‘l chetida yupqa qor, asfalt ochiq, g‘ildirakdan qor kukuni ko‘tariladi. Yo‘l tutishi boshqa zonalardagidek.
+- Yomg‘ir ham, yog‘ayotgan qor ham sozlamadagi **Nam asfalt, qor, tuman va yorug‘lik** bilan o‘chiriladi. Past sifatda qor siyraklashadi.
 - Bo‘ron GT: Aventador shassisidagi maxsus kuzov. Yurishi Aventador bilan bir xil, ko‘rinishi xonadagi hammaga chiqadi.
 - To‘qqizta aslahaning har biri yo‘lda va sumkada 3D model bilan ko‘rinadi.
 - Trassaning bir qismi tog‘ orasidan o‘tadi, yon ko‘chada mashinalar qatnaydi.
@@ -51,7 +53,7 @@ Telefonda ekran tugmalari chiqadi. Geympad ham ulanadi: RT gaz, LT tormoz, A qo�
 
 Tepadagi orqa oynada ortingizdagilar ko‘rinib turadi, sozlamada o‘chirsa bo‘ladi. Teskari yo‘nalishda 1,2 soniyadan ko‘p yursangiz, mashina o‘zi oldinga qaratib qo‘yiladi, xuddi R bosilgandek.
 
-O‘yin sekinlashsa, avval sozlamada **Nam asfalt, tuman va yorug‘lik** ni o‘chiring, keyin tasvir sifatini pasaytiring.
+O‘yin sekinlashsa, avval sozlamada **Nam asfalt, qor, tuman va yorug‘lik** ni o‘chiring, keyin tasvir sifatini pasaytiring.
 
 FPS va ping poygada o‘ng yuqori burchakda turadi. Sozlamada kadr tezligi 30 dan 240 gacha tanlanadi. Brauzer monitor tezligidan oshira olmaydi: 60 Hz ekranda 144 tanlansa ham 60 chiqadi. Fizika har doim sekundiga 120 marta hisoblanadi, shuning uchun FPS mashinaning yurishiga ta’sir qilmaydi.
 
@@ -108,6 +110,7 @@ npm run olchov                 # eski va yangi fizika yonma-yon
 node sinov/klaviatura.mjs      # faqat klaviatura bilan haydab bo‘ladimi
 node sinov/aylana.mjs          # hamma mashinaning aylana vaqti
 node sinov/tarmoq-olchov.mjs   # raqib joyi qancha xato ko‘rinadi
+node sinov/ui.mjs               # ekranlar: ustma-ust tushish, kesilgan matn (Chrome kerak)
 ```
 
 Fizika o‘lchovlari `sinov/natija.md` da.

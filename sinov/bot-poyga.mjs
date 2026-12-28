@@ -18,5 +18,5 @@ export function poyga({ zona, oy, aylana = 2, tas = urug(1), eng = 400, aslaha =
     jang.qadam(t); cpu.push(performance.now() - c);
     if (cpu.length % HZ === 0) { const q = [...O].sort((a, b) => (a.vaqt ?? 1e9) - (b.vaqt ?? 1e9) || b.bosib - a.bosib); q.forEach((o, i) => { if (t > start + 5000 && o.vaqt == null && o.orin !== i) o.quvib += Math.abs(o.orin - i); o.orin = i }) }
   }
-  for (const o of O) o.hisob = miya.get(o.id).hisob; return { O, cpu, T: t / 1000, B: B[0] };
+  for (const o of O) o.hisob = miya.get(o.id).hisob; return { O, cpu, T: t / 1000, B: B[0], miya };
 }

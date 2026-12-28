@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { ZONALAR, ASOSIY_ZONA } from '/umumiy/zonalar.js';
 import { Yomgir, YOMGIR, MASH } from './yomgir.js';
+import { Qor } from './qor.js';
 
 // 30 xil to‘lqin. Butun sonli chastotalar tekstura chetida uzilmaydi.
 // R — balandlik, G va B — sirt qiyaligi. Faqat bir marta hisoblanadi.
@@ -56,7 +57,7 @@ const havo=umumiy+`
 uniform highp sampler3D noiseTex;
 uniform vec3 sun,car;
 uniform vec2 axis;
-uniform float steam, nam;
+uniform float steam, nam, bulut;
 uniform vec3 bulutQora, bulutOq;
 uniform sampler2D bright;
 float noise3(vec3 p){return texture(noiseTex,p).r;}
@@ -92,7 +93,7 @@ void main(){
       vec3 p=eye+t*dir;
       float n=zichlik(p);
       float layer=smoothstep(31.,62.,p.y)*(1.-smoothstep(79.,123.,p.y));
-      float alpha=layer*smoothstep(.38,.75,n)*mix(.13,.29,nam);
+      float alpha=layer*smoothstep(.38,.75,n)*mix(.13,.29,nam)*bulut;
       vec3 col=mix(bulutQora,bulutOq,smoothstep(.42,.66,n)*.65+.3*layer);
       sum+=transmit*alpha*col;
       transmit*=1.-alpha;
@@ -149,6 +150,7 @@ void main() {
 const rang=umumiy+YOMGIR+`
 uniform sampler2D tuman, suv,oyna;
 uniform bool arzon;
+uniform float namchil;
 uniform vec4 buz[3];
 uniform float buzK[3];
 uniform int buzN;
@@ -233,7 +235,12 @@ void main() {
   vec3 p=world(uv0,texture2D(chuqur,uv0).r);
   vec3 delta=p-eye;
   float dist=length(delta);
-  if(nam>.01 && abs(p.y)<.085 && dist<79.) {
+  if(namchil>0. && abs(p.y)<.085 && dist<120.) {
+    // Biroz nam yo‘l: quyuqroq dog‘lar va qiyalab qaraganda osmon yorug‘i. Ko‘lmak ham, aks ham yo‘q.
+    float dog=smoothstep(.42,.7,texture2D(suv,p.xz/23.).r*.55+texture2D(suv,p.zx/71.).r*.45);
+    dog*=namchil*(1.-smoothstep(.018,.05,abs(p.y)))*(1.-smoothstep(.2,.5,max(col.r,max(col.g,col.b))))*(1.-smoothstep(60.,120.,dist));
+    col=mix(col*(1.-1.5*dog),nurRang*.55,dog*1.6*pow(1.-max(0.,-delta.y/dist),6.));
+  } else if(nam>.01 && abs(p.y)<.085 && dist<79.) {
     vec3 w=texture2D(suv,p.xz/19.).rgb;
     vec2 ripple=texture2D(suv,p.zx*.43+vec2(vaqt*.013,0.)).gb-.5;
     vec2 grain=hash(floor(p.xz*182.))-.5;
@@ -290,11 +297,12 @@ export class ObHavo {
     const u=this.u={};
     const fields={rasm:this.frame.texture,chuqur:this.frame.depthTexture,tuman:this.air.texture,bright:this.light.texture,
       oyna:this.water.texture,arzon:false,noiseTex:shovqin(),suv:spektr(),vaqt:0,steam:0,axis:new T.Vector2(),eye:new T.Vector3(),
-      car:new T.Vector3(),sun:new T.Vector3(),vp:new T.Matrix4(),inverseVP:new T.Matrix4(),nam:0,buz:[new T.Vector4(),new T.Vector4(),new T.Vector4()],buzK:[0,0,0],buzN:0,
+      car:new T.Vector3(),sun:new T.Vector3(),vp:new T.Matrix4(),inverseVP:new T.Matrix4(),nam:0,bulut:1,namchil:0,buz:[new T.Vector4(),new T.Vector4(),new T.Vector4()],buzK:[0,0,0],buzN:0,
       bulutQora:new T.Color(),bulutOq:new T.Color(),nurRang:new T.Color()};
     for (const k in fields) u[k]={value:fields[k]};
     this.yomgir=new Yomgir(u);
     u.nurRang=this.yomgir.um.nurRang;
+    this.qor=new Qor(this.yomgir.um);
     const geom=new T.PlaneGeometry(2,2);
     const ekran=(frag,toneMapped)=>new T.Mesh(geom,new T.ShaderMaterial({
       depthTest:false, depthWrite:false, uniforms:u,vertexShader:vert,fragmentShader:frag,toneMapped
@@ -309,7 +317,7 @@ export class ObHavo {
     this.zona=z;
     const u=this.u,c=z.osmon,orta=new T.Color(c.orta),oq=new T.Color(c.past).multiplyScalar(.23).add(orta.clone().multiplyScalar(1.9));
     const kul=(oq.r+oq.g+oq.b)/3;
-    u.nam.value=z.nam;
+    u.nam.value=z.nam; u.namchil.value=z.namchil??0; u.bulut.value=z.bulut??1;
     u.bulutQora.value.copy(orta).multiplyScalar(.42);
     u.bulutOq.value.copy(oq).lerp(new T.Color(kul,kul,kul),.7*(1-z.nam));
     // Tomchi atrofdagi yorug‘likni sindiradi: osmon nuri qancha bo‘lsa, shuncha ko‘rinadi.
@@ -318,7 +326,7 @@ export class ObHavo {
   chiz(s,k,t,h,past,S,dt=0) {
     const r=this.r,u=this.u,z=S?.zona??ZONALAR[ASOSIY_ZONA];
     if(z!==this.zona) this.havoQoy(z);
-    if(!this.yomgir.iz.parent) s.add(this.yomgir.iz,this.yomgir.toj);
+    if(!this.yomgir.iz.parent) s.add(this.yomgir.iz,this.yomgir.toj,...this.qor.mesh);
     u.arzon.value=!!past;
     r.getDrawingBufferSize(this.size);
     const f=Math.min(1,1800/this.size.x,1100/this.size.y);
@@ -331,6 +339,8 @@ export class ObHavo {
     this.frame.setSize(w,b);
     this.air.setSize(Math.ceil(w/(past?4:3)),Math.ceil(b/(past?4:3)));
     this.yomgir.yangila(S,k,t,dt,z.yomgir,past,w,b);
+    if(z.qor && !z.yomgir) this.yomgir.muhit(S,k,dt,past,w,b);
+    this.qor.yangila(k,t,z.qor??0,past);
     k.layers.enable(2);
     r.setRenderTarget(this.frame); r.render(s,k);
     k.layers.disable(2);
