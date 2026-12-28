@@ -1,7 +1,7 @@
 // Aslahalar sinovi. Vaqt qo‘lda yuritiladi, shuning uchun hammasi bir zumda tugaydi; oxirgi sinov haqiqiy serverda.
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { Jang } from '../jang.js'; import { QUROL, TURLAR, BUYUMLAR, JON, MUDDAT, SUMKA, tasir, magnitYordam, NITRO, TORMOZ, devorZarari, qaytishTezligi } from '../umumiy/qurol.js';
-import { Mashina, toqnash, QADAM } from '../umumiy/fizika.js'; import { MASHINALAR } from '../umumiy/mashinalar.js'; import { YOL, K, N, H, UZUNLIK, nuqta, yaqin } from '../umumiy/yol.js'; import { yozJism, oqiJism, yoz } from '../umumiy/tarmoq.js';
+import { aylana } from './aylana.mjs'; import { Mashina, toqnash, QADAM } from '../umumiy/fizika.js'; import { MASHINALAR } from '../umumiy/mashinalar.js'; import { YOL, K, N, H, UZUNLIK, nuqta, yaqin } from '../umumiy/yol.js'; import { yozJism, oqiJism, yoz } from '../umumiy/tarmoq.js';
 import { baho, nishonTop, NISHON } from '../umumiy/nishon.js'; import { yoq, xonaOch, kut, hozir } from './mijoz.mjs'; import { haydovchi } from './avtopilot.mjs';
 
 const DT = 1000 / 30;
@@ -73,7 +73,7 @@ for (const tur of Object.keys(MASHINALAR)) {
   test(`${tur}: Magnit burilishni osonlashtiradi`, () => {
     const b = nuqta(-20), m = new Mashina(tur, YOL); m.qoy(b.x, b.z, b.yaw); m.magnit = 1; let t = 0, s = UZUNLIK - 20, yol = -20; const nav = [];
     while (yol < UZUNLIK && t < 100) { const y = yaqin(m.x, m.z, m._y?.i ?? -1), n = nuqta(y.s + 6 + m.tezlik * .55), f0 = Math.atan2(-(n.z - m.z), n.x - m.x) - m.yaw, f = Math.atan2(Math.sin(f0), Math.cos(f0)); nav.push({ gaz: 1, rul: f > .05 ? 1 : f < -.05 ? -1 : 0 }); m.kadr(magnitYordam(m, nav.length > 6 ? nav.shift() : { gaz: 1 }, 5), 1 / 60); t += 1 / 60; assert.ok(m.zarba < 1, `devor, s=${y.s.toFixed(0)}`); const ds = ((y.s - s + UZUNLIK * 1.5) % UZUNLIK) - UZUNLIK / 2; s = y.s; yol += ds }
-    assert.ok(t < 62, `aylana ${t.toFixed(1)} s`);
+    const oddiy = aylana(tur, .8).ikki; assert.ok(t < oddiy * .9, `aylana ${t.toFixed(1)} s, magnitsiz ${oddiy.toFixed(1)} s`);// klasslar har xil tez: har mashina o‘zining oddiy aylanasi bilan solishtiriladi
   });
   // Magnit burilishning istalgan joyida tugasa ham mashina yo‘lda qolishi kerak.
   test(`${tur}: Magnit tugaganda uchib ketmaydi`, () => { for (const s0 of [300, 440, 560, 680, 820, 960, 1100, 1260, 1400]) for (const muddat of [1.5, 2.2, 3]) { const n = nuqta(s0), m = new Mashina(tur, YOL); m.qoy(n.x, n.z, n.yaw, 38); let q = muddat; while (q > 0) { m.magnit = Math.min(1, q / 0.5); const y = m._y ?? yaqin(m.x, m.z); m.kadr(magnitYordam(m, { gaz: 1, rul: 0 }, q), 1 / 60); q -= 1 / 60; assert.ok(m.zarba < 3, `s=${y.s.toFixed(0)}, zarba ${m.zarba.toFixed(1)}`) } const y = yaqin(m.x, m.z), k = Math.abs(K[Math.floor(y.s / H) % N]); assert.ok(m.tezlik ** 2 * k < 9.81 * m.p.mu * 1.15, `s0=${s0} ${muddat}s: burilish uchun juda tez, ${m.tezlik.toFixed(0)} m/s`) } });
