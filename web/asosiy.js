@@ -32,6 +32,8 @@ const qaytaUlan = () => { if (!ws && kalit) ulan({ t: 'qayt', kod: xona?.kod, ka
 setInterval(() => { if (ws && ++jimlik > 4) uzildi(ws) }, 1000);
 const uygondi = () => { if (document.hidden) return; if (!ws) return qaytaUlan(); jimlik = Math.max(jimlik, 2); vaqtSora() }; addEventListener('online', uygondi); document.addEventListener('visibilitychange', uygondi);
 setInterval(vaqtSora, 1500);
+// Xona egasi lobbida ekranga tegib tursa, server uni ketib qolgan deb o‘ylamasin.
+let faolT = 0; for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(e, () => { const n = performance.now(); if (ekran === 'lobbi' && xona?.bosh === id && n - faolT > 5000) { faolT = n; yubor({ t: 'faol' }) } }, { passive: true });
 function bosh() { aloqa(); xona = kalit = id = poyga = null; uzoq.clear(); sessionStorage.removeItem('tp_joy'); jang.tugat(); for (const k of [...sahna.mash.keys()]) sahna.ol(k); ekranga('kirish'); ozim() }
 const ketdi = () => { uz(); history.replaceState(null, '', '/'); delete B.dataset.kod; $('kod').value = ''; bosh() };
 function uz() { const w = ws; ws = null; w?.close() }
@@ -47,6 +49,7 @@ const XABAR = {
   start: m => { if (!(poyga && poyga.start === m.vaqt)) { zonaga(m.zona, true); boshla(m) } if (m.davom) { poyga.muddat = m.davom.muddat; for (const q of m.davom.marralar) poyga.marra.set(q.id, q); if (poyga.marra.has(id)) XABAR.marra(poyga.marra.get(id)) } },
   aylana: m => { if (!poyga || m.id !== id) return; xabarYoz(`Aylana ${vaqtM(m.vaqt)}`, 2200) },
   marra: m => { if (!poyga) return; poyga.marra.set(m.id, m); poyga.muddat = m.muddat || poyga.muddat; const s = Math.round((m.muddat - soat.hozir(performance.now())) / 1000); if (m.id === id) { poyga.tugadi = true; xabarYoz(`${m.orin}-o‘rin, ${vaqtM(m.vaqt)}`, 1e9); ovoz.signal(880, .5) } else if (!poyga.tugadi) xabarYoz(`${ismi(m.id)} marraga yetdi` + (s > 0 ? `. Yana ${s} s bor` : ''), 2500) },
+  eslat: m => xato(m.m, true),
   muddat: m => { if (poyga) poyga.muddat = m.muddat },
   natija: m => { natija = m; natijaChiz(); poyga = null; jang.tugat(); ekranga('natija') },
 };

@@ -35,6 +35,17 @@ test('egasi lobbida uzilsa: egalik o‘tadi, joyi esa saqlanadi', { timeout: 400
   const s = await muhit(t, { EGA: '1000' }), [a, b, d] = await xona(s, 3); await uz(a); const q = await b.kutish(m => m.t === 'xona' && m.bosh === b.id, 6000); assert.equal(q.oy.length, 3); await kut(11000);
   const a2 = await qayt(s, a); assert.equal(a2.javob.t, 'kirdi', 'telefon qulfi ochilganda joyi turibdi'); assert.equal(a2.id, a.id); assert.equal(a2.xona.bosh, b.id);
 });
+test('jim o‘tirgan ega: hamma tayyor bo‘lsa, ogohlantiriladi, keyin egalik tayyor odamga o‘tadi', { timeout: 30000 }, async t => {
+  const s = await muhit(t, { EGA_JIM: '4000' }), [a, b, d] = await xona(s, 3); b.yubor({ t: 'tayyor', v: true }); await kut(5500); assert.equal(b.xona.bosh, a.id, 'bitta odam tayyor emas: ega aybdor emas');
+  const t0 = hozir(); d.yubor({ t: 'tayyor', v: true }); await b.kutish(m => m.t === 'xona' && m.bosh === b.id, 11000); const k = hozir() - t0; assert.ok(k > 3900 && k < 8500, `oxirgi odam tayyor bo‘lgandan ${k} ms keyin`); await kut(60);
+  const e = m => m.kel.filter(q => q.t === 'eslat').map(q => q.m); assert.equal(e(a).length, 2, 'egasi avval ogohlantiriladi'); for (const m of [b, d]) { assert.equal(e(m).length, 1); assert.match(e(m)[0], /Mehmon1/) }
+  await kut(6500); assert.equal(a.xona.bosh, b.id, 'egalik sakrab yurmaydi'); assert.equal(a.xona.oy.length, 3); const q = Promise.all([b.kutish('start'), d.kutish('start')]); b.yubor({ t: 'boshla', majbur: true }); await q;
+});
+test('band yoki yolg‘iz ega almashtirilmaydi', { timeout: 30000 }, async t => {
+  const s = await muhit(t, { EGA_JIM: '3000' }), c = await xona(s, 2), y = await xona(s, 1, { botlar: 3 }), f = await xona(s, 2); c[1].yubor({ t: 'tayyor', v: true }); f[1].yubor({ t: 'tayyor', v: true });
+  const q = setInterval(() => { c[0].yubor({ t: 'sozla', aylana: c[0].xona.aylana === 1 ? 2 : 1 }); f[0].yubor({ t: 'faol' }) }, 1000); await kut(9000); clearInterval(q);
+  assert.equal(c[1].xona.bosh, c[0].id, 'sozlayotgan ega'); assert.equal(f[1].xona.bosh, f[0].id, 'ekranga tegib turgan ega'); assert.equal(y[0].xona.bosh, y[0].id, 'botlar bilan yolg‘iz ega'); for (const m of [...c, ...y, ...f]) assert.ok(!m.kel.some(k => k.t === 'eslat'));
+});
 test('to‘la xonada uzilib qolganning joyi yangi odamga beriladi', { timeout: 20000 }, async t => {
   const s = await muhit(t, { EGA: '500' }), c = await xona(s, 8); await uz(c[3]); await kut(700); const y = await kir(s, { t: 'kir', kod: c[0].kod, ism: 'Yangi' }); assert.equal(y.javob.t, 'kirdi'); assert.equal(y.xona.oy.length, 8); assert.ok(!y.xona.oy.some(o => o.ism === 'Mehmon3'));
 });
