@@ -1,7 +1,7 @@
 import { surat } from './rasm.js';
 import { yomgir, lak, boyash, disklar, orqa } from './lak.js';
 import { gt } from './gt.js';
-import { kuzov } from './kuzov.js'; import { SHAKLLAR } from './shakllar.js';
+import { kuzov, batmobil } from './kuzov.js'; import { SHAKLLAR } from './shakllar.js';
 import { ObHavo } from './ob-havo.js';
 import { dunyoQur, tozala } from './dunyo.js';
 import { shamol } from './daraxt.js';
@@ -140,6 +140,7 @@ export class Sahna {
           }
         });
       }
+      if(f.startsWith('batmobil')) batmobil(g.scene);
       if(f==='jiguli') lak(g.scene.getObjectByName('qattiq').material,this,'combined');
       if(f==='aventador') g.scene.getObjectByName('kuzov').add(orqa(this.muhit));
       this.model[f]=g.scene; foiz?.(++n/nom.length);
@@ -187,8 +188,8 @@ export class Sahna {
   }
   // Ro‘yxat uchun kichik rasm.
   rasmi(tur, maxsus=false) {
-    const p0 = { jiguli: 9.4, bmw: 10.6, batmobil: 12, chiron: 10.2, aventador: 10.4, italia: 10 }[tur] ?? 1.6 + MASHINALAR[tur].uzun * 1.9, w = 276, h = 138, s = new T.Scene(), k = new T.PerspectiveCamera(p0, 2, .1, 60), n = this._nusxa(tur, tur, maxsus?'#2ee6ff':MASHINALAR[tur].rang ?? '#dfe5ee',maxsus), p = MASHINALAR[tur]; s.add(n.G, new T.HemisphereLight(0xffffff, 0x8a8f99, 2.2)); const q = new T.DirectionalLight(0xffffff, 2.4); q.position.set(3, 6, 5); s.add(q); k.position.set(p.mx + 8.2, 3.1, 13); k.lookAt(p.mx, .52, 0);
-    const image=surat(this.r,s,k,w,h);
+    const p0 = { jiguli: 9.4, bmw: 10.6, batmobil: 12, chiron: 10.2, aventador: 10.4, italia: 10 }[tur] ?? 1.6 + MASHINALAR[tur].uzun * 1.9, bal = Math.max(0, ...(SHAKLLAR[tur]?.kab.tom.map(a => a[1] - 1.25) ?? [])), w = 276, h = 138, s = new T.Scene(), k = new T.PerspectiveCamera(p0 + bal * 3.4, 2, .1, 60), n = this._nusxa(tur, tur, maxsus?'#2ee6ff':MASHINALAR[tur].rang ?? '#dfe5ee',maxsus), p = MASHINALAR[tur]; s.add(n.G, new T.HemisphereLight(0xffffff, 0x8a8f99, 2.2)); const q = new T.DirectionalLight(0xffffff, 2.4); q.position.set(3, 6, 5); s.add(q); k.position.set(p.mx + 8.2, 3.1, 13); k.lookAt(p.mx, .52 + bal * .62, 0);
+    const image=surat(this.r,s,k,w,h,true);
     n.boyoq?.dispose();
     return image;
   }

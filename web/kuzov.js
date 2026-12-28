@@ -176,6 +176,15 @@ export function kuzov(q, muhit, uzoq = false) {
   return g;
 }
 
+// Batmobil modelida orqa chiroqlar old faralar bilan bitta oq to‘rda, g‘ildirak qalpoqlari ham oppoq. Orqasi alohida qizil stopga ajratiladi, qalpoqlar po‘lat rangga keltiriladi.
+export function batmobil(g) {
+  g.traverse(o => {
+    const e = o.geometry; if (!e) return; if (o.name.startsWith('gild')) { const c = e.attributes.color, p = e.attributes.position; for (let i = 0; i < c.count; i++) { const y = c.getX(i), r = Math.hypot(p.getX(i), p.getY(i)), k = y < .1 ? 1 : r > .5 ? .5 : r > .36 ? .1 : .3; c.setXYZ(i, y * k, y * k, y * k * 1.08) } return }
+    if (o.name !== 'chiroq' || !e.index) return; const old = [], orqa = [], p = e.attributes.position, a = e.index.array; for (let i = 0; i < a.length; i += 3) (p.getX(a[i]) < 0 ? orqa : old).push(a[i], a[i + 1], a[i + 2]);
+    const G = e.clone(); G.deleteAttribute('color'); G.setIndex(orqa); e.setIndex(old); o.add(new T.Mesh(G, new T.MeshStandardMaterial({ name: 'stop', color: 0x8c0a08, roughness: .2, emissive: 0xff0a06, emissiveIntensity: .9, userData: { kuch: .5 } })));
+  });
+}
+
 // Bir xil material hamma mashinaga bitta: shader bir marta tuziladi. Bo‘yoq va oynani sahna.js lak bilan qoplaydi, stop esa har nusxaga ko‘chiriladi.
 const mat = new Map();
 function material(m, envMap) {

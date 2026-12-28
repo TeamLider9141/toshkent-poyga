@@ -103,7 +103,8 @@ const metall=`
   float qatlam=.04+.96*pow(1.-clamp(dot(N,V),0.,1.),5.);
   vec3 spec=env*(.25+.3*rim+.6*qatlam+coat*.42)+specular*(.73-.28*valley);
   // Kunduzi osmon butun kuzovga yorug‘ aks beradi: tik qaraganda uni bo‘yoq rangiga bo‘yaymiz, aks holda rang oqarib ketadi.
-  spec*=mix(vec3(1.),mix(coat*.75+.035,vec3(.55),qatlam),kun);
+  // Qora va to‘q bo‘yoqda pigment yo‘q, shuning uchun unda osmon aksi biroz kuchliroq qoladi: aks holda kuzov tekis dog‘ga aylanadi.
+  spec*=mix(vec3(1.),mix(coat*.75+.035+.085*(1.-smoothstep(0.,.09,dot(coat,vec3(.3,.5,.2)))),vec3(.55),qatlam),kun);
   base*=1.+.16*kun;
   outgoingLight=base+spec*(.63+.37*ao)+dropSpec*(.23+env*.54);
 `;
