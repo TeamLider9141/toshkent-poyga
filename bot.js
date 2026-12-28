@@ -1,0 +1,161 @@
+// Bot miyasi. Server har botni odamniki bilan bitta fizikada (Mashina, YOL, toqnash) yuritadi va holatini odatdagi paket qilib beradi.
+// Botga qo‘shimcha kuch, ushlash yoki tezlik berilmaydi, orqada qolganini kutmaydi ham: darajalar faqat haydash mahorati bilan farq qiladi.
+// Vaqt va tasodif tashqaridan beriladi: sinovlar uni kutmasdan yurita oladi. Chaqirishdan oldin yolTanla(zona) qilingan bo‘lishi shart.
+import { Mashina, toqnash, QADAM } from './umumiy/fizika.js'; import { MASHINALAR } from './umumiy/mashinalar.js'; import { N, H, K, X, Z, TX, TZ, UZUNLIK, EN, YOL, yolId, yaqin, nuqta, startJoy, teskariVaqt, TESKARI } from './umumiy/yol.js';
+import { BUYUMLAR, SUMKA, NITRO, TORMOZ, tasir, devorZarari, qaytishTezligi, magnitYordam } from './umumiy/qurol.js'; import { nishonTop } from './umumiy/nishon.js'; import { yoz, Uzoq } from './umumiy/tarmoq.js';
+
+// jas: burilishda shina ushlashining qancha qismini ishlatadi. tor: tormozlash zaxirasi. chiz: 0 yo‘l o‘rtasi, 1 eng tez chiziq. reak: payqash vaqti, s.
+// xato: burilishga ortiqcha tez kirish ehtimoli. silk: chiziqdan og‘ish, m. fikr: aslaha haqida necha soniyada bir o‘ylaydi. ong: aslahani o‘rinli ishlatish ehtimoli.
+export const MIYA = {
+  oson: { jas: .50, tor: .55, chiz: .35, reak: .70, xato: .16, silk: 1.1, fikr: 2.2, ong: .35, uzoq: 60, buyum: .5 },
+  orta: { jas: .62, tor: .66, chiz: .65, reak: .45, xato: .10, silk: .6, fikr: 1.3, ong: .6, uzoq: 90, buyum: .8 },
+  qiyin: { jas: .73, tor: .78, chiz: .88, reak: .28, xato: .06, silk: .3, fikr: .8, ong: .82, uzoq: 130, buyum: 1 },
+  usta: { jas: .82, tor: .88, chiz: 1, reak: .18, xato: .025, silk: .12, fikr: .5, ong: .95, uzoq: 170, buyum: 1 },
+};
+const G = 9.81, CHET = 6.2, cheg = (x, a, b) => x < a ? a : x > b ? b : x, bur = a => Math.atan2(Math.sin(a), Math.cos(a)), mod = i => ((i % N) + N) % N;
+const oldinda = (a, b) => ((a - b + UZUNLIK * 1.5) % UZUNLIK) - UZUNLIK / 2;
+
+// Eng tez chiziq: yo‘l ichida egriligi eng kam yo‘l. Avval siyrak, keyin zich nuqtalarda hisoblanadi, har zonaga bir marta.
+const chiziqlar = {};
+export const chiziq = () => chiziqlar[yolId] ??= (() => {
+  let d = Float64Array.from({ length: N }, (_, i) => cheg(-K[i] * 260, -CHET, CHET));
+  for (const [q, takror] of [[5, 1500], [2, 500]]) {
+    const n = Math.floor(N / q), J = Array.from({ length: n }, (_, i) => Math.round(i * N / n)), e = J.map(j => d[j]), P = i => { const k = (i + n) % n, j = J[k]; return [X[j] + TZ[j] * e[k], Z[j] - TX[j] * e[k]] };
+    for (let t = 0; t < takror; t++) for (let i = 0; i < n; i++) { const a = P(i - 2), b = P(i - 1), c = P(i + 1), g = P(i + 2), j = J[i]; e[i] = cheg(((4 * (b[0] + c[0]) - a[0] - g[0]) / 6 - X[j]) * TZ[j] - ((4 * (b[1] + c[1]) - a[1] - g[1]) / 6 - Z[j]) * TX[j], -CHET, CHET) }
+    for (let i = 0; i < n; i++) { const a = J[i], b = i + 1 < n ? J[i + 1] : N, u = e[(i + 1) % n]; for (let j = a; j < b; j++) d[j] = e[i] + (u - e[i]) * (j - a) / (b - a) }
+  }
+  for (let t = 0; t < 12; t++) d = d.map((v, i) => (d[mod(i - 1)] + 2 * v + d[mod(i + 1)]) / 4);
+  return d;
+})();
+// Chiziqning har nuqtasidagi ruxsat etilgan tezlik: burilishga sig‘adigan va undan oldin tormozlab ulgurish mumkin bo‘lgani.
+function tezliklar(D, p, jas, tor) {
+  const LX = D.map((d, i) => X[i] + TZ[i] * d), LZ = D.map((d, i) => Z[i] - TX[i] * d), A = .5 * 1.225 * p.cla / p.massa, l = D.map((_, i) => Math.hypot(LX[mod(i + 1)] - LX[i], LZ[mod(i + 1)] - LZ[i]));
+  const E = D.map((_, i) => { const a = mod(i - 3), c = mod(i + 3), ux = LX[i] - LX[a], uz = LZ[i] - LZ[a], wx = LX[c] - LX[i], wz = LZ[c] - LZ[i], f = Math.atan2(ux * wz - uz * wx, ux * wx + uz * wz); return Math.abs(f) * 2 / (Math.hypot(ux, uz) + Math.hypot(wx, wz)) });
+  const V = E.map(k => Math.min(92, Math.sqrt(p.mu * jas * G / Math.max(k - p.mu * jas * A, 1e-4))));
+  for (let t = 0; t < 2; t++) for (let i = N - 1; i >= 0; i--) { const v = V[mod(i + 1)]; V[i] = Math.min(V[i], Math.sqrt(v * v + 2 * p.mu * tor * (G + A * v * v) * l[i])) }
+  return { V, E };
+}
+
+class Bot {
+  constructor({ id, mashina, joy }, D, tas, start) {
+    const p = MASHINALAR[mashina], j = startJoy(joy), n = nuqta(j.s, j.d), q = 1 + (tas() - .5) * .04;// har botning o‘z fe’li: hammasi bir xil ketmaydi
+    Object.assign(this, { id, mashina, D, tas }); this.m = new Mashina(mashina, YOL); this.m.qoy(n.x, n.z, n.yaw); this.L = chiziq().map(d => d * D.chiz);
+    this.chiz = tezliklar(this.L, p, D.jas * q, D.tor); this.ort = tezliklar(new Float64Array(N), p, D.jas * q, D.tor).V;
+    this.k = {}; this.off = this.offT = j.d - this.L[mod(Math.round(j.s / H))]; this.sak = Math.floor(tas() * 65535); this.ket = start + (D.reak * .6 + tas() * D.reak * .6) * 1000;
+    this.oyT = start + tas() * 200; this.qurT = start + 2000 + tas() * 2000; this.xk = 1; this.qotdi = this.teskari = this.oldTez = 0; this.xavf = 0; this.olgan = 0; this.faz = tas() * 6; this.tugadi = false;
+    this.hisob = { devor: 0, qayt: 0, otdi: {}, orqaga: 0, xato: 0, turt: 0 };
+  }
+  // O‘ng-chapdan bo‘sh joy tanlash: raqib, mina va chaqmoqdan qochadi, foydali aslahaga yo‘l oladi. b.off: eng tez chiziqdan necha metr chetda.
+  yolTop(t, R, jang, seen) {
+    const { m, D, L } = this, s = m._y.s, v = m.tezlik, i0 = m._y.i, dL = q => L[mod(Math.round((s + q) / H))], o = jang.oy.get(this.id), en = m.p.en / 2, joy = [], himoya = o.shield > t + 800 || o.himoya > t + 800, oz = m._y.d - L[i0];
+    for (const r of R) {
+      if (r.id === this.id || r.olik) continue; const g = oldinda(r.s, s); if (g < -9 || g > 70) continue; const yaq = v - r.v, W = en + MASHINALAR[r.tur].en / 2 + .55, yon = Math.abs(g) < 6.5;
+      if (yon) joy.push({ q: 0, d: r.d, W, og: 45, tomon: Math.sign(m._y.d - r.d) }); else if (g > 0 && (yaq > .5 || g < 10)) { const T = (g - 5) / Math.max(yaq, 1); if (T < 3.2) { const q = cheg(g + r.v * T, 0, 120); joy.push({ q, d: cheg(L[mod(Math.round((s + q) / H))] + r.d - L[mod(Math.round(r.s / H))], -CHET - 1, CHET + 1), W, og: 14 + 16 * (1 - T / 3.2) }) } }
+    }
+    if (!himoya) for (const j of jang.jism.values()) {
+      if (j.yurar || (j.ega === this.id && j.tur === 'shock') || t - (seen.get(j.n) ?? t) < D.reak * 1000) continue; const y = j._bot ??= yaqin(j.x, j.z), g = oldinda(y.s, s); if (g < 1 || g > Math.min(D.uzoq, 12 + v * 2.2)) continue;
+      joy.push({ q: g, d: y.d, W: en + (j.tur === 'shock' ? 2.1 : 1) + .7, og: 70 });
+    }
+    if (o.sumka.length < SUMKA) for (let b = 0; b < BUYUMLAR.length; b++) { const B = BUYUMLAR[b]; if (!jang.buyum[b].tur) continue; const g = oldinda(B.s, s); if (g < 8 || g > 25 + v * 1.4) continue; joy.push({ q: g, d: B.d, W: 1.5, og: -(o.sumka.length ? 3.2 : 5.5) * D.buyum }) }
+    let eng = Infinity, y = this.offT; const egri = this.chiz.E[mod(i0 + Math.round(v * .5 / H))] > .012 ? 1.5 : .7;
+    for (let c = -8; c <= 8; c++) {
+      const off = c * 1.5; let b = Math.abs(off) * egri + Math.abs(off - this.offT) * .5; if (Math.abs(dL(v * .6) + off) > CHET + 1) continue;
+      for (const j of joy) { const d = cheg(dL(j.q) + off, -CHET, CHET), f = Math.abs(d - j.d); if (j.og < 0) { if (f < j.W) b += j.og } else { if (f < j.W) b += j.og * (1.3 - f / j.W * .6); if (j.tomon && Math.sign(d - j.d) !== j.tomon) b += 25 } }
+      if (b < eng) { eng = b; y = off }
+    }
+    this.offT = y; this.oz = oz;
+  }
+  // Boshqaruv: odamniki kabi faqat gaz, tormoz va rul.
+  boshqar(t, dt, R) {
+    const { m, D, L } = this, y = m._y, v = m.tezlik, k = this.k; k.qol = 0; if (t < this.ket) { k.gaz = k.tormoz = k.rul = 0; return k }
+    // Yangi burilishga yaqinlashganda: gohida ortiqcha tez kiradi, odatda ozgina ehtiyotkor.
+    const E = this.chiz.E, old = mod(y.i + Math.round((10 + v * 1.2) / H)); if (E[old] > .012) { if (!this.bur) { this.bur = true; const x = this.tas() < D.xato; this.xk = x ? 1.08 + this.tas() * .14 : 1 - this.tas() * .05 * (1.1 - D.jas); if (x) this.hisob.xato++ } } else if (E[y.i] < .012) { this.bur = false; this.xk = 1 }
+    const tez = cheg(v * .13, 1, 5.5) * dt; this.off += cheg(this.offT - this.off, -tez, tez);
+    const uz = 4.5 + v * .34, j = mod(y.i + Math.round(uz / H)), n = nuqta(y.s + uz, cheg(L[j] + this.off + Math.sin(t / 900 + this.faz) * D.silk, -CHET - .4, CHET + .4)), f = bur(Math.atan2(-(n.z - m.z), n.x - m.x) - m.yaw);
+    k.rul = cheg(f * 4.6 - (Math.abs(m.r) > .9 ? m.r * .12 : 0), -1, 1);
+    // Chiziqdan chetda burilish tikroq: yo‘l o‘rtasiga mos tezlikka yaqinlashadi.
+    const i = mod(y.i + 1 + Math.round(v * .05 / H)), chet = cheg((Math.abs(this.off) - 1) / 4, 0, 1), V = this.chiz.V[i]; let nish = (V + (Math.min(V, this.ort[i]) - V) * chet) * this.xk;
+    if (m.magnit > .5 && this.magQol > 1.2) nish *= 1.22;
+    if (Math.abs(y.d) > EN + .3) nish *= .93;
+    // Oldi to‘silgan bo‘lsa, urilmaslik uchun orqasidan yuradi.
+    for (const r of R) { if (r.id === this.id || r.olik) continue; const g = oldinda(r.s, y.s); if (g > 2 && g < 40 && Math.abs(r.d - y.d) < m.p.en / 2 + MASHINALAR[r.tur].en / 2 + .1) nish = Math.min(nish, Math.max(r.v, 4) + Math.max(-4, (g - 6.5) * (.5 + D.jas))) }
+    const farq = nish - v; k.gaz = farq > 0 ? Math.min(1, farq * .7 + .15) : 0; k.tormoz = farq < -.7 ? Math.min(1, -farq * .32) : 0;
+    if (Math.abs(f) > 1.2 && v < 9) k.gaz = Math.min(k.gaz, .55); return k;
+  }
+  qayt(tez = 0) { const m = this.m, y = yaqin(m.x, m.z), n = nuqta(y.s, 0); m.qoy(n.x, n.z, n.yaw, tez); YOL.joy(m); this.sak = (this.sak + 1) & 65535; this.off = this.offT = -this.L[y.i]; this.qotdi = this.teskari = 0 }
+  // Nitro 2,4 soniya ishlaydi va uni to‘xtatib bo‘lmaydi: oldinda shuncha to‘g‘ri yo‘l bormi?
+  tekis() { const V = this.chiz.V, m = this.m; for (let T = .3, d = 0, v = m.tezlik; T < 2.4; T += .3) { d += v * .3; v = Math.min(80, v + 2.7); if (V[mod(m._y.i + Math.round(d / H))] < v * .97) return false } return true }
+  // Qaysi aslaha hozir foydali. Qaytaradi: [sumkadagi o‘rni, orqaga, nishon].
+  qurol(t, R, jang) {
+    const { m, D } = this, o = jang.oy.get(this.id), s = m._y.s; if (!o?.sumka.length || o.olik) return null;
+    const raqib = R.filter(r => r.id !== this.id && !r.olik && !r.tugadi), masofa = raqib.map(r => ({ r, g: oldinda(r.s, s), l: Math.hypot(r.x - m.x, r.z - m.z) })), orqada = masofa.filter(q => q.g < -7 && q.g > -45).sort((a, b) => b.g - a.g)[0], birinchi = !raqib.some(r => r.bosib > o.bosib), quv = [...jang.jism.values()].some(j => j.yurar && j.nish === this.id && Math.hypot(j.x - m.x, j.z - m.z) < 70);
+    for (let i = 0; i < o.sumka.length; i++) {
+      const tur = o.sumka[i], nish = q => { const id = nishonTop(m, raqib, tur, q), M = id == null ? null : masofa.find(z => z.r.id === id); return M && M.l < D.uzoq ? id : null }; let n;
+      if (tur === 'shield' && quv && t >= o.shield) return [i, false, null];
+      if (tur === 'barge' && (quv || masofa.some(q => q.l < 9.5))) return [i, false, null];
+      if (tur === 'repair' && o.jon <= 50) return [i, false, null];
+      if (tur === 'nitro' && t >= o.nitro && Math.abs(this.k.rul) < .4 && this.tekis()) return [i, false, null];
+      if (tur === 'magnit' && t >= o.magnit) { let e = 0; for (let q = 15; q < 30 + m.tezlik * 1.2; q += 4) e = Math.max(e, this.chiz.E[mod(m._y.i + Math.round(q / H))]); if (e > .024) return [i, false, null] }
+      if (tur === 'shunt') { if ((n = nish(false)) != null) return [i, false, n]; if (birinchi && orqada && orqada.g > -25) return [i, true, null] }
+      if (tur === 'bolt') { if ((n = nish(false)) != null && masofa.find(z => z.r.id === n).l < D.uzoq * .7) return [i, false, n]; if (orqada && orqada.g > -30 && (n = nish(true)) != null) return [i, true, n] }
+      if (tur === 'mine') { if (orqada && Math.abs(orqada.r.d - m._y.d) < 3) return [i, true, null]; if ((n = nish(false)) != null) return [i, false, n] }
+      if (tur === 'shock' && (!birinchi || orqada)) return [i, false, null];
+    }
+    // Sumka to‘lib qolib, hech biri kerak bo‘lmasa: odam kabi bittasini bo‘shatadi.
+    if (o.sumka.length === SUMKA && t - (this.tolaT ??= t) > 9000) { this.tolaT = undefined; const i = o.sumka.findIndex(q => q !== 'repair' && q !== 'shield'); return [Math.max(0, i), o.sumka[Math.max(0, i)] === 'mine', null] } if (o.sumka.length < SUMKA) this.tolaT = undefined; return null;
+  }
+}
+
+export class Botlar {
+  // botlar: [{ id, mashina, joy }], joy: startdagi o‘rni.
+  constructor(jang, botlar, { start, daraja = 'orta', tas = Math.random }) {
+    this.jang = jang; this.tas = tas; this.T = start; this.uzoq = new Map(); this.korgan = new Map(); this.b = new Map(botlar.map(b => [b.id, new Bot(b, MIYA[b.daraja ?? daraja], tas, start)]));
+  }
+  ol(id) { this.b.delete(id) }
+  // Jang xabari: odamning brauzeri mashinasiga nima qilsa (web/jang.js), botnikiga ham shu.
+  xabar(x) {
+    if (x.t === 'jism') return this.korgan.set(x.n, this.T); if (x.t === 'ketdi') return this.korgan.delete(x.n);
+    const b = this.b.get(x.id); if (!b) return; const m = b.m;
+    if (x.t === 'zarba') tasir(m, x.tur, x.nx, x.nz, this.tas() < .5 ? -1 : 1);
+    else if (x.t === 'portladi') { b.oldTez = m.tezlik; m.qoy(m.x, m.z, m.yaw); m.karaxt = 0 }
+    else if (x.t === 'tirildi') b.qayt(qaytishTezligi(b.oldTez, yaqin(m.x, m.z).s));
+  }
+  // hozir gacha yuritadi. oy: xonadagi o‘yinchilar (odamlarning oxirgi holati uchun), ber(id, paket): botning yangi holati.
+  yur(hozir, oy, ber) {
+    const { jang, T: t0 } = this; if (!this.b.size || hozir < t0) return; if (hozir - this.T > 1000) this.T = hozir - 1000;
+    const n = Math.floor((hozir - this.T) / 1000 / QADAM + 1e-6); if (n < 1) return; const t = this.T, dt = n * QADAM, R = [];
+    // Hamma mashina shu lahzada: botlarniki aniq, odamlarniki oxirgi paketdan bashorat (odam ham raqibni shunday ko‘radi).
+    for (const [id, o] of jang.oy) {
+      const b = this.b.get(id), m = b?.m; let r;
+      if (m) { const y = YOL.joy(m); r = { id, tur: b.mashina, m, x: m.x, z: m.z, yaw: m.yaw, vx: m.vx, vz: m.vz, r: m.r, s: y.s, d: y.d, v: m.vx * y.tx + m.vz * y.tz } }
+      else {
+        const q = oy.find(p => p.id === id), h = q?.oxir; let u = this.uzoq.get(id); if (!u) this.uzoq.set(id, u = new Uzoq()); if (h && u.s !== h) u.qabul(h, t); if (!u.s) continue;
+        const k = u.korinish(t), y = u.y = yaqin(k.x, k.z, u.y?.i ?? -1, u.y); r = { id, tur: o.mashina, x: k.x, z: k.z, yaw: k.yaw, vx: k.vx, vz: k.vz, r: u.s.r, s: y.s, d: y.d, v: k.vx * y.tx + k.vz * y.tz };
+      }
+      r.olik = !!o.olik; r.tugadi = o.tugadi; r.bosib = o.bosib; r.qalqon = t < o.shield; R.push(r);
+    }
+    const yur = [];
+    for (const b of this.b.values()) {
+      const o = jang.oy.get(b.id), m = b.m; if (!o) continue; if (o.olik) { m.ayl = 900; b.k = {}; continue } yur.push(b);
+      const q = b.magQol = (o.magnit - t) / 1000; m.nitro = t < o.nitro ? (o.orqa ? TORMOZ : NITRO) : 0; m.qalqon = t < o.shield; m.magnit = q > 0 ? Math.min(1, m.magnit + dt * 4, q / .5) : 0;
+      if (o.tugadi) { const n = nuqta(m._y.s + 14, 0); Object.assign(b.k, { gaz: m.tezlik < 8 ? .3 : 0, tormoz: m.tezlik > 9 ? .5 : 0, rul: cheg(bur(Math.atan2(-(n.z - m.z), n.x - m.x) - m.yaw) * 3, -1, 1) }); continue }// marradan keyin sekin yuradi
+      if (t >= b.oyT) { b.oyT = t + 90 + b.D.reak * 120; b.yolTop(t, R, jang, this.korgan) }
+      b.boshqar(t, dt, R); if (q > 0) b.k = magnitYordam(m, b.k, q);
+    }
+    // Hamma bot bir qadamdan birga yuradi, aks holda biri oldinga o‘tib ketib, yolg‘on to‘qnashuv chiqardi.
+    for (let q = 0; q < n; q++) {
+      for (const r of R) if (r.m) { r.x = r.m.x; r.z = r.m.z; r.yaw = r.m.yaw; r.vx = r.m.vx; r.vz = r.m.vz; r.r = r.m.r } else { r.x += r.vx * QADAM; r.z += r.vz * QADAM; r.yaw += (Math.abs(r.r) < 3 ? r.r : 0) * QADAM }
+      for (const b of yur) { const m = b.m; m.qadam(b.k); for (const r of R) if (r.id !== b.id && !(Math.abs(r.x - m.x) > 8 || Math.abs(r.z - m.z) > 8) && toqnash(m, r) > 1) b.hisob.turt++ }
+    }
+    this.T += n * QADAM * 1000;
+    for (const b of [...this.b.values()]) {
+      const o = jang.oy.get(b.id), m = b.m; if (!o) continue; const y = YOL.joy(m);
+      if (!o.olik && !o.tugadi) {
+        const d = m.devorga || 0; if (d > 3 && this.T - (b.devT ?? -1e9) > 700) b.hisob.devor++; if (m.devorTomon) b.devT = this.T; if (devorZarari(d)) jang.devor(b.id, d, hozir);
+        b.teskari = teskariVaqt(m, y, b.k.gaz, b.teskari, dt); b.qotdi = m.tezlik < 1.5 && b.k.gaz ? b.qotdi + dt : 0; if (b.teskari > TESKARI || b.qotdi > 1.4 + b.D.reak) { b.hisob.qayt++; b.qayt() }
+        if (this.T >= b.qurT) { b.qurT = this.T + b.D.fikr * (.6 + this.tas() * .8) * 1000; const q = this.tas() < b.D.ong ? b.qurol(this.T, R, jang) : null; if (q) { const tur = o.sumka[q[0]]; b.hisob.otdi[tur] = (b.hisob.otdi[tur] || 0) + 1; if (q[1]) b.hisob.orqaga++; jang.ot(b.id, q[0], q[1], hozir, q[2]) } }
+      }
+      m.devorga = 0; if (ber(b.id, yoz(m, b.k.gaz == null ? { gaz: 0 } : b.k, this.T, b.sak)) === false) return;
+    }
+  }
+}
