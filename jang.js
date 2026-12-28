@@ -45,9 +45,10 @@ export class Jang {
   ol(id) { this.oy.delete(id); this.navbat = this.navbat.filter(q => q.id !== id); for (const j of this.jism.values()) if (j.nish === id) j.nish = null }
   _tirik(o) { return o && o.h && !o.olik && !o.tugadi }
 
-  // Mashinaning hozirgi joyi: oxirgi paketdan beri tezligi bilan davom ettiriladi.
+  // Mashinaning hozirgi joyi: oxirgi paketdan beri tezligi va burilishi bilan davom ettiriladi.
+  // 0,7 s gacha, brauzer raqibni ko‘rsatgani kabi (Uzoq): Wi-Fi bir zum to‘xtasa ham zarba ekrandagi mashinaga tegadi.
   _joy(o, hozir) {
-    const h = o.h, T = cheg((hozir - h.t) / 1000, 0, 0.25), x = h.x + h.vx * T, z = h.z + h.vz * T; o.y = yaqin(x, z, o.y?.i ?? -1, o.y);
+    const h = o.h, T = cheg((hozir - h.t) / 1000, 0, 0.7), b = Math.abs(h.r) < 1.5 ? h.r * T / 2 : 0, c = Math.cos(b) * T, q = Math.sin(b) * T, x = h.x + h.vx * c + h.vz * q, z = h.z + h.vz * c - h.vx * q; o.y = yaqin(x, z, o.y?.i ?? -1, o.y);
     return { x, z, yaw: h.yaw + cheg(h.r, -3, 3) * T, vx: h.vx, vz: h.vz, v: UZOQ(h.vx, h.vz), s: o.y.s, d: o.y.d };
   }
 

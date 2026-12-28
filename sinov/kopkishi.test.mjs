@@ -1,6 +1,6 @@
 // Bir necha haqiqiy odam: uzilish, sahifani yangilash, egasi ketishi, tayyor bo‘lmagan mehmon, kutish vaqti va buzuq xabarlar.
 import { describe, test } from 'node:test'; import assert from 'node:assert/strict'; import WebSocket from 'ws';
-import { yoq, Mijoz, kut, hozir } from './mijoz.mjs'; import { YOL, nuqta, startJoy, UZUNLIK } from '../umumiy/yol.js'; import { BUYUMLAR } from '../umumiy/qurol.js'; import { yoz, oqi, Uzoq, Soat } from '../umumiy/tarmoq.js'; import { Mashina } from '../umumiy/fizika.js'; import { haydovchi } from './avtopilot.mjs'; import { urug } from './bot-poyga.mjs';
+import { yoq, Mijoz, kut, hozir } from './mijoz.mjs'; import { YOL, nuqta, startJoy, UZUNLIK } from '../umumiy/yol.js'; import { BUYUMLAR } from '../umumiy/qurol.js'; import { yoz, oqi, Uzoq, Soat } from '../umumiy/tarmoq.js'; import { Mashina } from '../umumiy/fizika.js'; import { haydovchi } from './avtopilot.mjs'; import { Jang } from '../jang.js'; import { urug } from './bot-poyga.mjs';
 
 const muhit = async (t, e = {}) => { Object.assign(process.env, e); const s = await yoq(); for (const k in e) delete process.env[k]; s.mij = []; t.after(() => { for (const m of s.mij) { clearInterval(m.yurish); m.ws.terminate() } s.p.kill() }); return s };
 const kir = async (s, m, k) => { const c = new Mijoz(s.port, k); s.mij.push(c); await c.ochiq; const q = c.kutish(x => x.t === 'kirdi' || x.t === 'yopiq' || x.t === 'xato'); c.yubor(m); c.javob = await q; await c.vaqt(4); return c };
@@ -85,4 +85,9 @@ test('sekin va yo‘qotishli Wi-Fi: raqib mashina sakramaydi, soat silliq tuzati
   const f = (a, p) => a.sort((x, y) => x - y)[Math.floor(a.length * p)]; assert.ok(f(farq, .95) < 1, `farq ${f(farq, .95)} m`); assert.ok(f(tit, .99) < .08, `sakrash ${f(tit, .99)} m`);
   const s = new Soat(); for (let i = 0; i < 12; i++) s.qosh(i * 100, i * 100 + 5030, i * 100 + 60); assert.equal(Math.round(s.hozir(1200)), 6200); s.qosh(1300, 6320, 1320);// aniqroq o‘lchov 10 ms farq topdi
   const a = s.hozir(1320), b = s.hozir(1336); assert.ok(b - a > 15 && b - a < 17, `soat bir kadrda ${b - a} ms yurdi`); s.qosh(2000, 95e3, 2010); assert.ok(Math.abs(s.hozir(2010) - 95005) < 30, 'uxlab turgan telefon soati darrov tuzaladi');
+});
+test('zarba joyi: Wi-Fi 0,5 s to‘xtasa ham server mashinani ekrandagi joyida deb biladi', () => {
+  const m = new Mashina('aventador', YOL), n = nuqta(-6, -3), h = haydovchi(m.p, .85), j = new Jang([{ id: 1, mashina: 'aventador' }], { yubor() { }, hozir: 0 }), o = j.oy.get(1), u = new Uzoq(), f = []; m.qoy(n.x, n.z, n.yaw); let e = null;
+  for (let i = 0; i < 8000; i++) { const k = h(m); m.kadr(k, .005); if (i % 200 < 100 && i % 7 === 0) { e = oqi(new DataView(yoz(m, k, i * 5, 0)), 1); o.h = e; u.qabul(e, i * 5) } if (i > 600 && i % 200 === 199) { const p = j._joy(o, i * 5), q = u.korinish(i * 5); f.push(Math.hypot(p.x - q.x, p.z - q.z)) } }
+  f.sort((a, b) => a - b); assert.ok(f[f.length >> 1] < 1 && f.at(-1) < 4, `${f[f.length >> 1].toFixed(2)} / ${f.at(-1).toFixed(2)} m`);
 });
