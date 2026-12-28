@@ -3,9 +3,9 @@ import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { Mashina, toqnash, QADAM } from '../umumiy/fizika.js'; import { MASHINALAR } from '../umumiy/mashinalar.js'; import { YOL, UZUNLIK, DEVOR, nuqta, yaqin, teskariVaqt, TESKARI } from '../umumiy/yol.js'; import * as O from './olchov.mjs'; import { aylana } from './aylana.mjs';
 for (const tur of Object.keys(MASHINALAR)) test(tur, () => {
   const y = () => new Mashina(tur), or = (x, a, b, n) => assert.ok(x >= a && x <= b, `${n}: ${x.toFixed(2)}, kerak ${a}..${b}`);
-  const t = O.tormoz(y, 100); or(t.yol, 26, 38, 'tormoz 100-0, m'); or(t.slip * 100, 5, 20, 'tormozda sirpanish, %');
-  for (const v of [80, 140, 180]) { const b = O.burilish(y, v); or(b.yonG, 0.95, 1.5, 'yon kuch'); or(b.beta, 0, 12, 'β'); or(b.af, 3, 11, 'old sirpanish'); or(O.silkinish(y, v).qoldiq, 0, 35, 'FMVSS 126 qoldiq'); or(O.silkinish(y, v).beta, 0, 12, 'silkinish β'); or(O.tormozBurilishda(y, v).beta, 0, 15, 'burilishda tormoz β') }
-  const s = O.sirpanish(y); or(s.beta, 15, 75, 'qo‘l tormozi β'); or(s.oxir, 0, 5, 'sirpanishdan qaytish'); or(O.kadrFarqi(y), 0, 0.05, 'kadr tezligi farqi, m'); or(O.joyida(y), 3.5, 7, 'eng kichik radius');
+  const t = O.tormoz(y, 100); or(t.yol, 16, 24, 'tormoz 100-0, m'); or(t.slip * 100, 5, 20, 'tormozda sirpanish, %');
+  for (const v of [80, 140, 180]) { const b = O.burilish(y, v); or(b.yonG, 1.6, 2.4, 'yon kuch'); or(b.beta, 0, 12, 'β'); or(b.af, 3, 11, 'old sirpanish'); or(O.silkinish(y, v).qoldiq, 0, 35, 'FMVSS 126 qoldiq'); or(O.silkinish(y, v).beta, 0, 12, 'silkinish β'); or(O.tormozBurilishda(y, v).beta, 0, 15, 'burilishda tormoz β') }
+  const s = O.sirpanish(y); or(s.beta, 15, 75, 'qo‘l tormozi β'); or(s.oxir, 0, 5, 'sirpanishdan qaytish'); or(O.kadrFarqi(y), 0, 0.05, 'kadr tezligi farqi, m'); or(O.joyida(y), 3.4, 7, 'eng kichik radius');
 });
 // Klasslar tezligi klass.test.mjs da solishtiriladi. Bu yerda faqat hech bir mashina devorga urilmasligi.
 test('hamma mashina aylanani devorga tegmay o‘tadi', () => { for (const t of Object.keys(MASHINALAR)) assert.equal(aylana(t, 0.8).urildi, 0, t) });

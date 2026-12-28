@@ -1,6 +1,6 @@
 // Aslahalar: sonlari, yo‘ldagi joylari va mashinaga ta’siri. Server, brauzer va sinovlar shu bitta faylni ishlatadi.
 // Kim nimani oldi, nima kimga tegdi, qancha jon qoldi: buni server hal qiladi (jang.js). Bu yerda faqat qoidalar.
-import { N, H, K, UZUNLIK, nuqta, yaqin, yolKuzat } from './yol.js';
+import { N, H, K, UZUNLIK, nuqta, yaqin, yolKuzat } from './yol.js'; import { SHINA } from './mashinalar.js';
 
 export const SUMKA = 3, JON = 100;// bir vaqtda nechta aslaha saqlanadi, to‘la jon
 // zarar: tegganda ketadigan jon. vazn: yo‘lda qanchalik tez-tez chiqadi.
@@ -69,7 +69,7 @@ export const NITRO = 10, TORMOZ = -20;
 const egri = s => Math.abs(K[Math.floor(((s + UZUNLIK) % UZUNLIK) / H) % N]);
 export function magnitYordam(m, k, qolgan) {
   const y = m._y ?? yaqin(m.x, m.z), v = m.tezlik; if (m.orqaga || m.u < 5 || Math.cos(m.yaw) * y.tx - Math.sin(m.yaw) * y.tz < 0.3) return k;
-  const yop = 1 + 1.2 * Math.min(1, Math.max(0, (qolgan - 0.4) / 0.8)), g = 9.81 * m.p.mu * yop * 0.86; let eng = 95, e = 0;
+  const yop = 1 + SHINA.magnit * Math.min(1, Math.max(0, (qolgan - 0.4) / 0.8)), g = 9.81 * m.p.mu * yop * 0.86; let eng = 95, e = 0;
   for (let q = 0; q < 24 + v * v / 26; q += H) { const c = egri(y.s + q); eng = Math.min(eng, Math.sqrt(g / Math.max(c, 1e-4) + 2 * 11 * Math.max(0, q - 3))); if (q < 4 + v * 0.45) e = Math.max(e, c) }
   const ort = v - eng, kuch = Math.min(1, m.magnit * 1.5) * Math.min(1, Math.max(0, (e - 0.004) / 0.006)), oz = k.rul || 0; let rul = oz;
   if (kuch) {

@@ -113,5 +113,9 @@ export const SHINA = {
   rulErk: 1,       // oldingi shina cho‘qqi burchagining qancha qismigacha buriladi
   rulQosh: 0.098,  // yuqori tezlikda rulning zaxirasi, rad
   rulTez: 6.4,     // rul tezligi, rad/s
+  magnit: 1,       // Magnit bosimni shuncha qo‘shadi: 2 barobar yopishadi
 };
+// Tez o‘yin: hamma mashinaning ushlashi haqiqiy shinanikidan shuncha barobar katta. Yuqoridagi mu lar mashinalarning bir-biriga nisbatini beradi, umumiy tezlik shu bitta sonda.
+export const USHLASH = 1.6;
+for (const p of Object.values(MASHINALAR)) { p.mu *= USHLASH; p.cg /= USHLASH }// og‘irlik markazi ham shuncha past: yuk ko‘chishi o‘zgarmaydi, aks holda zarbadan keyin mashina o‘zi sirpanib qolardi
 export const RANGLAR = ['#ff3d6e', '#ff9d2e', '#ffe14a', '#5dff8a', '#2ee6ff', '#5b8cff', '#b26bff', '#ffffff', ...Object.values(MASHINALAR).map(p => p.rang).filter(Boolean)].filter((r, i, a) => a.indexOf(r) === i);
