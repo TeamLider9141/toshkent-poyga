@@ -180,14 +180,45 @@ export function kuzov(q, muhit, uzoq = false) {
 
 // Tayyor modellarning saloni: [o‘rindiq x, bel, tom, yarim kenglik], metrda. Oyna ortini lak.js shu o‘lchamda chizadi.
 export const SALONLAR = { jiguli: [-.02, .95, 1.4, .66], bmw: [-.08, .95, 1.36, .7], chiron: [.02, .82, 1.19, -.68], aventador: [.12, .78, 1.11, -.66], italia: [.02, .82, 1.18, -.66] };
+// Tayyor modelning yassi oq chirog‘i ustiga kosali linzalar. N: chiroq yuzasi qaragan tomon, R: [x, y, z, radius], chiziq: linzalar ustidagi ingichka nur.
+const KOSA = [[1.16, .004, .02], [1.08, .012, .16], [1, .012, .5], [.95, .004, .1], [.8, -.006, .3], [.62, -.01, .75], [.56, .004, .05], [.5, .012, .9], [.3, .022, 1.5], [0, .026, 2.2]];
+function linza(o, N, R, chiziq) {
+  const q = [], c = [], ind = [], S = 20, n = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(), v = new T.Vector3();
+  const halqa = (x, y, z, r, L, uz = 1) => { const k0 = q.length / 3; for (const [k, d, y0] of L) for (let j = 0; j < S; j++) { const w = j / S * Math.PI * 2; v.set(x, y, z).addScaledVector(a, Math.cos(w) * k * r * uz).addScaledVector(b, Math.sin(w) * k * r).addScaledVector(n, d + .012); o.worldToLocal(v); q.push(v.x, v.y, v.z); c.push(y0, y0 * .97, y0 * .88) } for (let i = 1; i < L.length; i++) for (let j = 0; j < S; j++) { const A = k0 + (i - 1) * S, j1 = (j + 1) % S; ind.push(A + j, A + S + j, A + S + j1, A + j, A + S + j1, A + j1) } };
+  for (const t of [-1, 1]) {
+    n.set(N[0], N[1], N[2] * t).normalize(); a.set(-N[2] * t, 0, N[0]).normalize(); b.crossVectors(n, a).normalize();
+    for (const [x, y, z, r] of R) halqa(x, y, z * t, r, KOSA); if (chiziq) halqa(chiziq[0], chiziq[1], chiziq[2] * t, chiziq[3], [[1, .004, 1.1], [0, .008, 1.5]], chiziq[4]);
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(q, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setIndex(ind); const m = material('led', null).clone(); m.side = T.DoubleSide; o.add(new T.Mesh(g, m));
+}
+export const jiguliFara = g => { g.updateMatrixWorld(true); linza(g.getObjectByName('qattiq'), [1, 0, 0], [[1.886, .796, .603, .07], [1.896, .796, .413, .07]]) };
 // Batmobil modelida orqa chiroqlar old faralar bilan bitta oq to‘rda, g‘ildirak qalpoqlari ham oppoq. Orqasi alohida qizil stopga ajratiladi, qalpoqlar po‘lat rangga keltiriladi.
-export function batmobil(g) {
-  g.traverse(o => {
+export function batmobil(g, muhit) {
+  g.updateMatrixWorld(true); const hamma = []; g.traverse(o => hamma.push(o)); hamma.forEach(o => {
     const e = o.geometry; if (!e) return; if (o.name.startsWith('gild')) { const c = e.attributes.color, p = e.attributes.position; for (let i = 0; i < c.count; i++) { const y = c.getX(i), r = Math.hypot(p.getX(i), p.getY(i)), k = y < .1 ? 1 : r > .5 ? .5 : r > .36 ? .1 : .3; c.setXYZ(i, y * k, y * k, y * k * 1.08) } return }
-    if (o.name !== 'chiroq' || !e.index) return; const old = [], orqa = [], p = e.attributes.position, a = e.index.array; for (let i = 0; i < a.length; i += 3) (p.getX(a[i]) < 0 ? orqa : old).push(a[i], a[i + 1], a[i + 2]);
+    if (o.name !== 'chiroq' || !e.index) return; if (o.userData.linza) return; o.userData.linza = true; const old = [], orqa = [], p = e.attributes.position, a = e.index.array; for (let i = 0; i < a.length; i += 3) (p.getX(a[i]) < 0 ? orqa : old).push(a[i], a[i + 1], a[i + 2]);
     const G = e.clone(); G.deleteAttribute('color'); G.setIndex(orqa); e.setIndex(old); o.add(new T.Mesh(G, new T.MeshStandardMaterial({ name: 'stop', color: 0x8c0a08, roughness: .2, emissive: 0xff0a06, emissiveIntensity: .9, userData: { kuch: .5 } })));
+    // Old chiroq oq taxtacha edi: endi u qoramtir shisha, ichida uchtadan chuqur kosali linza va ingichka nur chizig‘i.
+    o.material = new T.MeshStandardMaterial({ name: 'chiroq', color: 0x0c0f14, metalness: .6, roughness: .16, envMap: muhit, envMapIntensity: 1.1 }); e.deleteAttribute('color');
+    linza(o, [.86, -.33, .39], [[2.648, .27, .452, .046], [2.608, .27, .583, .046], [2.557, .27, .7, .043]], [2.642, .327, .575, .0065, 24]);
   });
 }
+// Tayyor modelning g‘ildiragi o‘rniga kodda yasalgani qo‘yiladi: joyi, bo‘yi va eni eskisidan olinadi.
+export function gildirakQoy(g, q, muhit, uzoq) {
+  g.updateMatrixWorld(true); const qora = []; for (const o of [...g.children]) {
+    if (!o.name.startsWith('gild')) continue; const b = new T.Box3().setFromObject(o), c = b.getCenter(new T.Vector3()), e = new T.Group(); e.name = o.name; e.position.copy(c); e.add(...gildirak({ ...q, r: (b.max.x - b.min.x) / 2, w: b.max.z - b.min.z }, c.z > 0 ? 1 : -1, muhit, uzoq)); g.remove(o); g.add(e);
+    const r = (b.max.x - b.min.x) / 2; qora.push(new T.CircleGeometry(r * 1.16, 20, .3, Math.PI - .6).translate(c.x, c.y, c.z - Math.sign(c.z) * (b.max.z - b.min.z) * .55));
+  }
+  // Arka ichi qora: g‘ildirak ustidan mashinaning narigi tomoni ko‘rinib turmasin.
+  const p = [], ind = []; for (const e of qora) { const b = p.length / 3; p.push(...e.attributes.position.array); for (const i of e.index.array) ind.push(b + i); e.dispose() }
+  const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(p, 3)); e.setIndex(ind); const m = new T.Mesh(e, new T.MeshBasicMaterial({ name: 'arka', color: 0x050608, side: T.DoubleSide })); m.name = 'arka'; g.add(m);
+}
+export const GILDIRAKLAR = {
+  jiguli: { disk: { tur: 'temir', n: 12, rang: 0x8f959c, qalpoq: 0xe4e8ec, d: .7 } },
+  bmw: { disk: { tur: 'y', n: 7, rang: 0x9aa1aa, d: .82 }, support: 0xc21d18 },
+};
+// Uzoqdagi modelning oynasi qora teshik emas: osmon rangini ushlab turadi.
+export const uzoqOyna = m => { m.color.set(0x3a5068); m.metalness = .15; m.roughness = .16; m.envMapIntensity = 1.7; return m };
 
 // Bir xil material hamma mashinaga bitta: shader bir marta tuziladi. Bo‘yoq va oynani sahna.js lak bilan qoplaydi, stop esa har nusxaga ko‘chiriladi.
 const mat = new Map();
