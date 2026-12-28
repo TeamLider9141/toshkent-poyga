@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node server.js",
     "olchov": "node sinov/olchov.mjs",
-    "test": "node --test sinov/fizika.test.mjs sinov/burilish.test.mjs sinov/effekt.test.mjs sinov/xona.test.mjs sinov/jang.test.mjs sinov/ovoz.test.mjs sinov/zona.test.mjs sinov/yomgir.test.mjs sinov/qor.test.mjs sinov/nur.test.mjs sinov/bot.test.mjs sinov/klass.test.mjs",
+    "test": "node --test sinov/fizika.test.mjs sinov/burilish.test.mjs sinov/effekt.test.mjs sinov/xona.test.mjs sinov/jang.test.mjs sinov/ovoz.test.mjs sinov/zona.test.mjs sinov/yomgir.test.mjs sinov/qor.test.mjs sinov/nur.test.mjs sinov/bot.test.mjs sinov/klass.test.mjs sinov/kopkishi.test.mjs",
     "bot-tahlil": "node sinov/bot-tahlil.mjs"
   },
   "engines": {
