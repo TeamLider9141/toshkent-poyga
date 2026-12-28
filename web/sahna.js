@@ -148,7 +148,7 @@ export class Sahna {
   // Kodda yasaladigan mashina birinchi kerak bo‘lganda quriladi: ochilish vaqti uzaymaydi.
   _model(f) {
     if (this.model[f]) return this.model[f]; const uzoq = f.endsWith('-uzoq'), g = kuzov(SHAKLLAR[uzoq ? f.slice(0, -5) : f], this.muhit, uzoq);
-    if (!uzoq) g.traverse(o => { if (o.material?.name === 'oyna') o.material = this.oynaM ??= lak(o.material.clone(), this, true) }); return this.model[f] = g;
+    if (!uzoq) g.traverse(o => { if (o.material?.name === 'oyna') o.material = lak(o.material.clone(), this, true) }); return this.model[f] = g;
   }
   _nusxa(f, tur, rang, maxsus=false) {
     if (maxsus && !this.gtModel) {
