@@ -17,13 +17,17 @@
 <div id="yuklash" class="yuklash"><p>Mashinalar yuklanmoqda</p><progress id="foiz" max="1" value="0"></progress></div>
 
 <main id="kirish" class="panel">
+  <div class="ichi">
   <h1><i aria-hidden="true"></i>Toshkent <em>poyga</em></h1>
   <label class="maydon">Ismingiz<input id="ism" maxlength="16" autocomplete="nickname" enterkeyhint="done" placeholder="Masalan, Aziz"></label>
   <fieldset class="garaj"><legend>Mashina</legend><div id="klasslar" class="klasslar" role="group" aria-label="Klass"></div><div id="mashinalar"></div><div id="korsat" class="korsat"></div></fieldset>
   <fieldset class="ranglar"><legend>Rang</legend><div id="ranglar"></div></fieldset>
+  </div>
+  <div class="oxir">
   <button id="yarat" class="asosiy">Xona ochish</button>
   <button id="botBilan" type="button">Botlar bilan o‘ynash</button>
   <form id="kirForm" class="kirForm" novalidate><label for="kod">Do‘stingiz bergan kod</label><div class="qator"><span class="raqam"><b>01</b><input id="kod" inputmode="numeric" maxlength="3" placeholder="000" autocomplete="off"><i class="bayroq">UZ</i></span><button>Kirish</button></div></form>
+  </div>
 </main>
 
 <aside id="model">
@@ -32,15 +36,17 @@
 </aside>
 
 <section id="lobbi" class="panel" aria-label="Xona">
-  <div class="kodBlok"><p>Xona kodi</p><span class="raqam katta"><b>01</b><output id="xonaKod">000</output><i class="bayroq">UZ</i></span><p id="manzil" class="manzil"></p><button id="nusxa" class="yengil">Havolani nusxalash</button></div>
-  <ul id="royxat" class="royxat"></ul>
+  <div class="ichi">
+  <div class="kodBlok"><p>Xona kodi</p><span class="raqam katta"><b>01</b><output id="xonaKod">000</output><i class="bayroq">UZ</i></span><button id="nusxa" type="button">Havolani nusxalash</button><p id="manzil" class="manzil"></p></div>
+  <div><p class="sar">O‘yinchilar <small id="oySoni"></small></p><ul id="royxat" class="royxat"></ul></div>
+  <dl id="shart" class="shart" aria-label="Poyga shartlari"></dl>
   <p id="xonaKlass" class="xonaKlass" role="status"></p>
   <details id="almash"><summary><b id="klassNom"></b> Mashina va rangni almashtirish</summary><div id="klasslar2" class="klasslar" role="group" aria-label="Xona klassi"></div><p id="klassKim" class="izoh"></p><div id="mashinalar2"></div><div id="korsat2" class="korsat"></div><div id="ranglar2"></div></details>
-  <fieldset class="zona"><legend>Zona <small id="zonaKim"></small></legend><div id="zonalar"></div></fieldset>
+  <fieldset class="zona"><legend>Zona</legend><div id="zonalar"></div></fieldset>
   <fieldset class="botlar"><legend>Botlar <small id="botKim"></small></legend><div id="botSoni" class="tanlov"></div><div id="daraja" class="tanlov" aria-label="Bot darajasi"></div></fieldset>
   <fieldset class="aylanalar"><legend>Aylanalar soni</legend><div id="aylanalar"></div></fieldset>
-  <button id="tayyor" class="asosiy">Tayyorman</button>
-  <button id="chiq" class="yengil">Xonadan chiqish</button>
+  </div>
+  <div class="oxir"><button id="tayyor" class="asosiy">Tayyorman</button><button id="chiq" class="yengil">Xonadan chiqish</button></div>
 </section>
 
 <section id="hud" aria-label="Poyga">
@@ -59,7 +65,7 @@
   <div class="tegish" aria-hidden="true"><button data-k="chap">‹</button><button data-k="ong">›</button><button data-k="qol">Drift</button><button data-k="tormoz">Tormoz</button><button data-k="gaz">Gaz</button><button data-k="qayt">↺</button><button data-k="otOld">Otish</button><button data-k="otOrqa">Orqaga</button></div>
 </section>
 
-<section id="natija" class="panel" aria-label="Natija"><h2 id="natijaSar">Natija</h2><table><thead><tr><th>O‘rin</th><th>Haydovchi</th><th>Vaqt</th><th>Eng tez aylana</th></tr></thead><tbody id="natijaJ"></tbody></table><button id="yana" class="asosiy">Xonaga qaytish</button></section>
+<section id="natija" class="panel" aria-label="Natija"><h2 id="natijaSar">Natija</h2><div class="ichi"><table><thead><tr><th>O‘rin</th><th>Haydovchi</th><th>Vaqt</th><th>Eng tez aylana</th></tr></thead><tbody id="natijaJ"></tbody></table></div><div class="oxir"><button id="yana" class="asosiy">Xonaga qaytish</button><button id="natijaChiq" class="yengil" hidden>Xonadan chiqish</button></div></section>
 
 <button id="sozOch" class="sozOch">Sozlama</button>
 <dialog id="sozlama"><form method="dialog"><h2>Sozlama</h2>
@@ -69,11 +75,12 @@
   <label class="belgi"><input id="silk" type="checkbox"> Kamera silkinishi</label>
   <label class="belgi"><input id="obHavo" type="checkbox"> Nam asfalt, qor, tuman va yorug‘lik</label>
   <label class="belgi"><input id="oynaSoz" type="checkbox"> Orqa oyna</label>
-  <table class="tugmalar"><tr><td>W S</td><td>gaz, tormoz va orqaga</td></tr><tr><td>A D</td><td>burilish</td></tr><tr><td>Bo‘sh joy</td><td>qo‘l tormozi, sirpanish</td></tr><tr><td>↑</td><td>aslahani oldinga ishlatish</td></tr><tr><td>↓</td><td>aslahani orqaga ishlatish</td></tr><tr><td>← →</td><td>aslahani almashtirish</td></tr><tr><td>1 2 3</td><td>aslahani raqami bilan tanlash</td></tr><tr><td>Shift</td><td>bosib turilsa, orqaga qarash</td></tr><tr><td>R</td><td>trassaga qaytish</td></tr><tr><td>C</td><td>kamera</td></tr></table>
-  <div class="qator"><button class="asosiy" value="yop">Yopish</button><button id="tark" class="yengil" type="button">Poygadan chiqish</button></div>
+  <table class="tugmalar"><tr><td>W S</td><td>gaz, tormoz va orqaga</td></tr><tr><td>A D</td><td>burilish</td></tr><tr><td>Bo‘sh joy</td><td>qo‘l tormozi, sirpanish</td></tr><tr><td>↑</td><td>aslahani oldinga ishlatish</td></tr><tr><td>↓</td><td>orqaga otish yoki tashlab yuborish</td></tr><tr><td>← →</td><td>aslahani almashtirish</td></tr><tr><td>1 2 3</td><td>aslahani raqami bilan tanlash</td></tr><tr><td>Shift</td><td>bosib turilsa, orqaga qarash</td></tr><tr><td>R</td><td>trassaga qaytish</td></tr><tr><td>C</td><td>kamera</td></tr></table>
   <p class="izoh">Modellar: Abram, Mpgs Studios, kulonee (Sketchfab, CC BY 4.0), o‘zgartirilgan. Mashina va brend nomlari egalariga tegishli, o‘yin ular bilan bog‘liq emas.</p>
+  <div class="qator oxir"><button class="asosiy" value="yop" autofocus>Yopish</button><button id="tark" class="yengil" type="button">Poygadan chiqish</button></div>
 </form></dialog>
-<div id="xato" role="alert"></div>
+<div id="xato" class="xabarcha" role="alert"></div>
+<div id="aloqa" class="xabarcha" role="status"></div>
 <script type="module" src="/web/asosiy.js"></script>
 </body>
 </html>
