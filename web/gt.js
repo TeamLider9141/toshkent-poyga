@@ -9,8 +9,8 @@ export function gt(asos,envMap) {
     name:'boyoq',roughness:.26,metalness:.67,clearcoat:1,clearcoatRoughness:.115,
     envMap,envMapIntensity:1.53,side:T.DoubleSide
   });
-  const glass=new T.MeshPhysicalMaterial({name:'oyna',color:0x091326,metalness:.52,roughness:.12,clearcoat:1,envMap,side:T.DoubleSide});
-  const trim=new T.MeshStandardMaterial({color:0x141827,metalness:.64,roughness:.38,envMap,side:T.DoubleSide});
+  const glass=new T.MeshPhysicalMaterial({name:'oyna',color:0x091326,metalness:.52,roughness:.12,clearcoat:1,envMap,side:T.DoubleSide,userData:{salon:[-.05,.8,1.2,-.66]}});
+  const trim=new T.MeshStandardMaterial({name:'trim',color:0x141827,metalness:.64,roughness:.38,envMap,side:T.DoubleSide});
   const steel=new T.MeshStandardMaterial({color:0x9eabc8,metalness:.89,roughness:.21,envMap,side:T.DoubleSide});
   const red=new T.MeshStandardMaterial({color:0xff2030,emissive:0xff0011,emissiveIntensity:2.5,side:T.DoubleSide});
   const led=new T.MeshBasicMaterial({color:new T.Color(3,4.5,6),side:T.DoubleSide});
@@ -132,7 +132,7 @@ export function gt(asos,envMap) {
     // Qanot tirgagi: orqaga egilgan ingichka oyoq.
     strip(trim,Array.from({length:13},(_,i)=>{ const u=i/12,y=.79+.36*u,x=-1.93-.2*u*u,e=.075-.02*u; return Array.from({length:13},(_,j)=>{ const a=j/12*Math.PI*2; return [x+e*Math.cos(a),y,t*.56+.013*Math.sin(a)] }) }));
     // Yon qanotcha: burchaklari yumaloq, chetga qarab egilgan.
-    { const q=new T.Shape(); q.moveTo(-.2,.055); q.quadraticCurveTo(-.205,.075,-.17,.075); q.lineTo(.02,.06); q.quadraticCurveTo(.17,.045,.185,-.02); q.quadraticCurveTo(.185,-.075,.11,-.078); q.lineTo(-.13,-.085); q.quadraticCurveTo(-.18,-.085,-.185,-.04); const geo=new T.ExtrudeGeometry(q,{depth:.006,steps:1,curveSegments:24,bevelSize:.008,bevelThickness:.008,bevelSegments:3}); part(paint,geo.rotateZ(.1).translate(-2.15,1.165,t*1.0-.006),true) }
+    { const q=new T.Shape(); q.moveTo(-.2,.055); q.quadraticCurveTo(-.205,.075,-.17,.075); q.lineTo(.02,.06); q.quadraticCurveTo(.17,.045,.185,-.02); q.quadraticCurveTo(.185,-.075,.11,-.078); q.lineTo(-.13,-.085); q.quadraticCurveTo(-.18,-.085,-.185,-.04); const geo=new T.ExtrudeGeometry(q,{depth:.006,steps:1,curveSegments:24,bevelSize:.008,bevelThickness:.008,bevelSegments:3}); part(trim,geo.rotateZ(.1).translate(-2.15,1.165,t*1.0-.006),true) }
   }
   box(trim,0,.155,0,4.72,.07,1.37);
   box(trim,2.27,.128,0,.34,.03,1.86);

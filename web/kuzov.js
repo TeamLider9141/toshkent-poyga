@@ -171,11 +171,13 @@ export function kuzov(q, muhit, uzoq = false) {
 
   // ---------- Material va yig‘ish ----------
   const kuz = new T.Group(); kuz.name = 'kuzov'; g.add(kuz);
-  for (const [m, e] of qism) { const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(e.p, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(e.n, 3)); if (m !== 'oyna' && m !== 'stop') G.setAttribute('color', new T.Float32BufferAttribute(e.c, 3)); G.setIndex(e.ind); let M = material(m, muhit); if (m === 'oyna' && !uzoq && q.kab) { M = M.clone(); const k = q.kab, tom = Math.max(...k.tom.map(a => a[1])); M.userData.salon = [q.oriz ?? k.tom.find(a => a[1] === tom)[0] - .12, egri(k.bel)(0), tom, egri(k.en)(0)] } kuz.add(new T.Mesh(G, M)) }
+  for (const [m, e] of qism) { const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(e.p, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(e.n, 3)); if (m !== 'oyna' && m !== 'stop') G.setAttribute('color', new T.Float32BufferAttribute(e.c, 3)); G.setIndex(e.ind); let M = material(m, muhit); if (m === 'oyna' && !uzoq && q.kab) { M = M.clone(); const k = q.kab, tom = Math.max(...k.tom.map(a => a[1])); M.userData.salon = [q.oriz ?? k.tom.find(a => a[1] === tom)[0] - .12, egri(k.bel)(0), tom, egri(k.en)(0) * (q.ikki ? -1 : 1)] } kuz.add(new T.Mesh(G, M)) }
   oqlar.forEach((o, i) => { for (const t of [-1, 1]) { const r = i && q.g.ro || q.g.r, w = i && q.g.wo || q.g.w, e = new T.Group(); e.name = `gild${i ? 'R' : 'F'}${t < 0 ? 'L' : 'R'}`; e.add(...gildirak({ ...q.g, r, w }, t, muhit, uzoq)); e.position.set(o, r, t * (ZX(o, r) - (q.g.ich ?? .03) - w / 2)); g.add(e) } });
   return g;
 }
 
+// Tayyor modellarning saloni: [o‘rindiq x, bel, tom, yarim kenglik], metrda. Oyna ortini lak.js shu o‘lchamda chizadi.
+export const SALONLAR = { jiguli: [-.02, .95, 1.4, .66], bmw: [-.08, .95, 1.36, .7], chiron: [.02, .82, 1.19, -.68], aventador: [.12, .78, 1.11, -.66], italia: [.02, .82, 1.18, -.66] };
 // Batmobil modelida orqa chiroqlar old faralar bilan bitta oq to‘rda, g‘ildirak qalpoqlari ham oppoq. Orqasi alohida qizil stopga ajratiladi, qalpoqlar po‘lat rangga keltiriladi.
 export function batmobil(g) {
   g.traverse(o => {
