@@ -133,7 +133,7 @@ export function odamTuri() {
     if (tur === 2) qosh(new T.CylinderGeometry(.17, .3, .95, 7).translate(0, .5, 0), ost); else for (const k of [-1, 1]) qosh(new T.CylinderGeometry(.085, .07, .85, 5).rotateX(k * .06).translate(k * .1, .43, 0), ost);
     qosh(new T.CylinderGeometry(.2, .16, .62, 7).scale(1, 1, .66).translate(0, 1.14, 0), ust); const kot = j % 3 === 1; for (const k of [-1, 1]) { qosh(new T.CylinderGeometry(.05, .045, .6, 5).rotateZ(kot ? k * -2.88 : k * .16).translate(k * (kot ? .28 : .27), kot ? 1.66 : 1.13, 0), ust); if (kot) qosh(new T.SphereGeometry(.055, 5, 4).translate(k * .36, 1.96, 0), teri) }
     qosh(new T.CylinderGeometry(.05, .06, .12, 5).translate(0, 1.49, 0), teri); qosh(new T.SphereGeometry(.115, 8, 6).scale(.9, 1.12, 1).translate(0, 1.63, 0), teri); if (tur === 1) qosh(new T.CylinderGeometry(.09, .115, .08, 8).translate(0, 1.745, 0), 0x15171b); else qosh(new T.SphereGeometry(.127, 8, 5, 0, 6.3, 0, tur === 2 ? 1.9 : 1.35).translate(0, 1.645, -.012), tur === 2 ? 0xc94a5a : 0x1a1410);
-    const g = new T.BufferGeometry(); for (const [n, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(n, new T.Float32BufferAttribute(a, 3)); return { yaqin: g };
+    const g = new T.BufferGeometry(); for (const [n, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(n, new T.Float32BufferAttribute(a, 3)); return { uzoq: g };
   });
   return { mat: new T.MeshLambertMaterial({ vertexColors: true }), shakl };
 }
@@ -146,8 +146,8 @@ export function tuyaTuri() {
     shar(0, 1.52, 0, .42, .46, 1.02, jun, 12); for (const z of [-.42, .4]) q(new T.ConeGeometry(.27, .62, 8).translate(0, 2.12, z), toq);
     for (const [x, z, e] of [[-.22, .68, .14], [.22, .74, -.12], [-.22, -.7, -.14], [.22, -.66, .16]]) { tayoq([x, .72, z + e], [x, 1.42, z], .085, .15, jun); tayoq([x, .02, z + e * .4], [x, .74, z + e], .075, .08, jun); shar(x, .05, z + e * .4 + .04, .11, .06, .15, toq, 6) }
     tayoq([0, 1.45, .85], [0, 1.42, 1.38], .25, .17, jun); tayoq([0, 1.38, 1.32], [0, 2.18, 1.72], .18, .12, toq); shar(0, 2.27, 1.9, .125, .14, .3, jun, 8); shar(0, 2.2, 2.12, .09, .09, .12, toq, 6); for (const k of [-1, 1]) shar(k * .1, 2.42, 1.7, .03, .08, .04, toq, 5); tayoq([0, 1.7, -1], [0, 1.05, -1.12], .05, .03, toq);
-    if (yuk) { q(new T.CylinderGeometry(.475, .475, .62, 12, 1, true, -1.9, 3.8).rotateX(Math.PI / 2).rotateZ(Math.PI).scale(1, 1.06, 1).translate(0, 1.56, 0), 0xa8322a); for (const k of [-1, 1]) { q(new T.BoxGeometry(.3, .5, .72).translate(k * .56, 1.42, 0), k > 0 ? 0x2f6d86 : 0xc98a2e); q(new T.BoxGeometry(.31, .09, .73).translate(k * .56, 1.42, 0), 0xefe0bd) } }
-    const g = new T.BufferGeometry(); for (const [n, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(n, new T.Float32BufferAttribute(a, 3)); return { yaqin: g };
+    if (yuk) { q(new T.CylinderGeometry(.475, .475, .62, 12, 1, true, -1.9, 3.8).rotateX(Math.PI / 2).rotateZ(Math.PI).scale(1, 1.06, 1).translate(0, 1.56, 0), 0x7d2a24); for (const k of [-1, 1]) { q(new T.BoxGeometry(.3, .5, .72).translate(k * .56, 1.42, 0), k > 0 ? 0x2f6d86 : 0xc98a2e); q(new T.BoxGeometry(.31, .09, .73).translate(k * .56, 1.42, 0), 0xefe0bd) } }
+    const g = new T.BufferGeometry(); for (const [n, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(n, new T.Float32BufferAttribute(a, 3)); return { uzoq: g };
   });
   return { mat: new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), shakl };
 }
