@@ -51,7 +51,7 @@ export class JangMijoz {
   _jon(m) { const o = this.H.get(m.id); if (o) o.jon = m.jon; this.jonChiz() }
   _zarba(m) {
     const o = this.H.get(m.id), p = this.joy(m.id), kuchli = m.tur === 'shunt' || m.tur === 'mine'; this.urdi(m, 'tegdi', Math.max(0, (o?.jon ?? JON) - m.jon)); if (o) o.jon = m.jon; if (kuchli) this.sahna.agdar(m.id); this.js.zarba(m.id, m.tur, m.nx, m.nz); this.ovoz.aslaha(kuchli ? 'portlash' : 'tegdi', this.yaqinlik(p));
-    if (m.id === this.id) { const c = this.mashina(); if (c) tasir(c, m.tur, m.nx, m.nz, Math.random() < .5 ? -1 : 1); this.sahna.silk = Math.min(2, this.sahna.silk + (kuchli ? 1.6 : .7)); this.titra(kuchli ? 1 : .5); this.nur(); this.jonChiz(); this.xabarYoz(m.ega === this.id ? 'O‘zingizning minangiz' : `${this.ismi(m.ega)}: ${QUROL[m.tur].nom}`, 1300) }
+    if (m.id === this.id) { const c = this.mashina(); if (c) tasir(c, m.tur, m.nx, m.nz, Math.random() < .5 ? -1 : 1); this.sahna.silk = Math.min(2, this.sahna.silk + (kuchli ? 1.6 : .7)); this.titra(kuchli ? 1 : .5); this.nur(); this.jonChiz(); this.xabarYoz(m.ega === this.id ? `O‘zingizning ${QUROL[m.tur].nom}` : `${this.ismi(m.ega)}: ${QUROL[m.tur].nom}`, 1300) }
   }
   _portladi(m) {
     const o = this.H.get(m.id), p = this.joy(m.id); this.urdi(m, 'portladi', o?.jon ?? 0); if (o) Object.assign(o, { jon: 0, olik: m.gacha, nitro: 0, magnit: 0, shield: 0 }); if (p) this.js.halokat(p.x, p.z, m.id); this.ovoz.aslaha('portlash', this.yaqinlik(p) * 1.4);

@@ -58,7 +58,7 @@ class Bot {
       if (yon) joy.push({ q: 0, d: r.d, W, og: 45, tomon: Math.sign(m._y.d - r.d) }); else if (g > 0 && (yaq > .5 || g < 10)) { const T = (g - 5) / Math.max(yaq, 1); if (T < 3.2) { const q = cheg(g + r.v * T, 0, 120); joy.push({ q, d: cheg(L[mod(Math.round((s + q) / H))] + r.d - L[mod(Math.round(r.s / H))], -CHET - 1, CHET + 1), W, og: 14 + 16 * (1 - T / 3.2) }) } }
     }
     if (!himoya) for (const j of jang.jism.values()) {
-      if (j.yurar || (j.ega === this.id && j.tur === 'shock') || t - (seen.get(j.n) ?? t) < D.reak * 1000) continue; const y = j._bot ??= yaqin(j.x, j.z), g = oldinda(y.s, s); if (g < 1 || g > Math.min(D.uzoq, 12 + v * 2.2)) continue;
+      if (j.yurar || t - (seen.get(j.n) ?? t) < D.reak * 1000) continue; const y = j._bot ??= yaqin(j.x, j.z), g = oldinda(y.s, s); if (g < 1 || g > Math.min(D.uzoq, 12 + v * 2.2)) continue;
       joy.push({ q: g, d: y.d, W: en + (j.tur === 'shock' ? 2.1 : 1) + .7, og: 70 });
     }
     if (o.sumka.length < SUMKA) for (let b = 0; b < BUYUMLAR.length; b++) { const B = BUYUMLAR[b]; if (!jang.buyum[b].tur) continue; const g = oldinda(B.s, s); if (g < 8 || g > 25 + v * 1.4) continue; joy.push({ q: g, d: B.d, W: 1.5, og: -(o.sumka.length ? 3.2 : 5.5) * D.buyum }) }

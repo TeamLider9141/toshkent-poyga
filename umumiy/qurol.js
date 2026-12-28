@@ -7,7 +7,7 @@ export const SUMKA = 3, JON = 100;// bir vaqtda nechta aslaha saqlanadi, to‘la
 export const QUROL = {
   shunt: { nom: 'Shunt', izoh: 'Oldindagi raqibni o‘zi topib uradi. Orqaga: yo‘lda to‘siq bo‘ladi', rang: '#ff2d8a', zarar: 35, vazn: 1 },
   bolt: { nom: 'Bolt', izoh: 'Ketma-ket 3 ta tez o‘q. Mina va Shunt’ni ham yo‘q qiladi', rang: '#b65cff', zarar: 9, vazn: 1.2 },
-  shock: { nom: 'Shock', izoh: 'Birinchi ketayotganning oldiga chaqmoq tashlaydi', rang: '#45d3ff', zarar: 16, vazn: 0.6 },
+  shock: { nom: 'Shock', izoh: 'Birinchi ketayotganning oldiga chaqmoq tashlaydi. O‘zingizga ham tegadi', rang: '#45d3ff', zarar: 16, vazn: 0.6 },
   barge: { nom: 'Barge', izoh: 'Yoningizdagilarni to‘lqin bilan itarib yuboradi', rang: '#3f7dff', zarar: 12, vazn: 0.9 },
   mine: { nom: 'Mine', izoh: 'Orqangizga mina qo‘yadi. Oldinga ham otsa bo‘ladi', rang: '#ff4133', zarar: 30, vazn: 1 },
   shield: { nom: 'Shield', izoh: 'Bir necha soniya hech narsa tegmaydi', rang: '#f1f4ff', zarar: 0, vazn: 1 },
