@@ -219,6 +219,18 @@ export const GILDIRAKLAR = {
   jiguli: { disk: { tur: 'temir', n: 12, rang: 0x8f959c, qalpoq: 0xe4e8ec, d: .7 } },
   bmw: { disk: { tur: 'y', n: 7, rang: 0x9aa1aa, d: .82 }, support: 0xc21d18 },
 };
+// Uzoqdagi tayyor modelda oyna alohida material emas, qora bo‘yalgan uchlar. Bel chizig‘idan yuqoridagi qora uchlar osmon rangini oladi,
+// Jiguli tomida esa bo‘yoq qatlami tushib qolgan: tomga qaragan yuzlar bo‘yoqqa o‘tadi. [bel, tom, orqa chegara]
+const UZOQ_OYNA = { jiguli: [.93, 1.33, -1.6], chiron: [.86, 9, -.9], aventador: [.8, 9, -.7], italia: [.84, 9, -.8] };
+export function uzoqRang(g, f) {
+  const K = UZOQ_OYNA[f]; if (!K) return; g.updateMatrixWorld(true); const v = new T.Vector3(), U = new T.Triangle(), hamma = []; let boyoq = null; g.traverse(o => { if (o.isMesh) hamma.push(o); if (o.material?.name === 'boyoq') boyoq = o.material });
+  for (const o of hamma) {
+    const e = o.geometry, c = e.attributes.color, p = e.attributes.position; if (!c || !e.index || o.material === boyoq || o.name.startsWith('gild') || o.parent.name.startsWith('gild')) continue;
+    const W = []; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); W.push(v.clone()); if (v.y > K[0] && v.x > K[2] && c.getX(i) + c.getY(i) + c.getZ(i) < .15) c.setXYZ(i, .045, .078, .125) }
+    const t = [], q = [], a = e.index.array; for (let i = 0; i < a.length; i += 3) (U.set(W[a[i]], W[a[i + 1]], W[a[i + 2]]).getMidpoint(v).y > K[1] && Math.abs(U.getNormal(v).y) > .5 ? t : q).push(a[i], a[i + 1], a[i + 2]);
+    if (t.length) { const G = e.clone(); G.deleteAttribute('color'); G.setIndex(t); e.setIndex(q); const m = new T.Mesh(G, boyoq); m.name = 'tom'; o.add(m) }
+  }
+}
 // Uzoqdagi modelning oynasi qora teshik emas: osmon rangini ushlab turadi.
 export const uzoqOyna = m => { m.color.set(0x3a5068); m.metalness = .15; m.roughness = .16; m.envMapIntensity = 1.7; return m };
 
