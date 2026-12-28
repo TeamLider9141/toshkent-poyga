@@ -1,6 +1,7 @@
 // Toshkentning taniqli binolari, bozor rastalari va odamlar. Bino Yigma ning mahalliy o‘qida chiziladi, old tomoni +z.
 import * as T from 'three';
-import { rasm, tasodif, don, dog, kop, aralash } from './asos.js';
+import { rasm, tasodif, don, dog, kop, aralash, shaffof } from './asos.js';
+import { bargMaterial, otTuri } from './daraxt.js';
 
 const lam = (map, o = {}) => new T.MeshLambertMaterial({ map, vertexColors: true, ...o });
 const yulduz = (g, r, c) => { g.fillStyle = c; for (const b of [0, Math.PI / 4]) { g.save(); g.rotate(b); g.fillRect(-r * .7, -r * .7, r * 1.4, r * 1.4); g.restore() } };
@@ -92,6 +93,14 @@ export function teleminora(nurT) {
   const qz = new T.BufferGeometry(); qz.setAttribute('position', new T.Float32BufferAttribute([0, 253, 0, 5, 152, 0, -5, 152, 0, 0, 152, 5, 12, 100, 0, -12, 100, 0, 0, 100, 12, 0, 100, -12], 3)); G.add(new T.Points(qz, new T.PointsMaterial({ map: nurT, color: 0xff4a4a, size: 8, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }))); return G;
 }
 
+// ---------- Gulzor ----------
+// Yam-yashil tup ustida mayda gullar: o‘t kartasining o‘zi, teksturasi boshqa. ranglar: gul ranglari.
+export function gulTuri(ranglar) {
+  const t = tasodif(63), map = shaffof(256, 128, (g, w, h) => {
+    for (let i = 0; i < 320; i++) { const x = t(10, w - 10), b = t(20, h - 26) * (1 - .5 * Math.abs(x / w - .5)); g.strokeStyle = `hsl(${t(86, 116)},${t(30, 44)}%,${t(16, 34)}%)`; g.lineWidth = t(2, 5); g.beginPath(); g.moveTo(x, h); g.quadraticCurveTo(x, h - b * .6, x + t(-18, 18), h - b); g.stroke() }
+    for (let i = 0; i < 74; i++) { const x = t(14, w - 14), y = h - t(34, h - 14) * (1 - .45 * Math.abs(x / w - .5)), r = t(3.5, 7); g.fillStyle = t.dan(ranglar); for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + Math.cos(k * 1.257) * r * .55, y + Math.sin(k * 1.257) * r * .55, r * .55, 0, 7); g.fill() } g.fillStyle = 'rgba(255,240,190,.8)'; g.beginPath(); g.arc(x, y, r * .28, 0, 7); g.fill() }
+  }, [62, 84, 38]); map.wrapT = T.ClampToEdgeWrapping; const o = otTuri([90, 120, 50], [60, 90, 40]); o.mat.map.dispose(); o.mat.dispose(); return { mat: bargMaterial(map, { kesim: .35, orqaNur: .3 }), shakl: o.shakl };
+}
 // ---------- Odamlar ----------
 // Yo‘l chetidagi tomoshabinlar: olti xil kiyim, har biri bitta to‘r. Toda ularni yaqindagina chizadi.
 export function odamTuri() {
@@ -99,7 +108,7 @@ export function odamTuri() {
   const shakl = KIY.map(([ust, ost, tur], j) => {
     const P = [], N = [], C = [], qosh = (g, c) => { const e = g.index ? g.toNonIndexed() : g, r = new T.Color(c); P.push(...e.attributes.position.array); N.push(...e.attributes.normal.array); for (let i = 0; i < e.attributes.position.count; i++) { const k = .6 + .4 * Math.min(1, e.attributes.position.getY(i) / .9); C.push(r.r * k, r.g * k, r.b * k) } };
     if (tur === 2) qosh(new T.CylinderGeometry(.17, .3, .95, 7).translate(0, .5, 0), ost); else for (const k of [-1, 1]) qosh(new T.CylinderGeometry(.085, .07, .85, 5).rotateX(k * .06).translate(k * .1, .43, 0), ost);
-    qosh(new T.CylinderGeometry(.2, .16, .62, 7).scale(1, 1, .66).translate(0, 1.14, 0), ust); const kot = j % 3 === 1; for (const k of [-1, 1]) { qosh(new T.CylinderGeometry(.05, .045, .6, 5).rotateZ(kot ? k * -2.7 : k * .16).translate(k * (kot ? .34 : .27), kot ? 1.66 : 1.13, 0), ust); if (kot) qosh(new T.SphereGeometry(.055, 5, 4).translate(k * .47, 1.95, 0), teri) }
+    qosh(new T.CylinderGeometry(.2, .16, .62, 7).scale(1, 1, .66).translate(0, 1.14, 0), ust); const kot = j % 3 === 1; for (const k of [-1, 1]) { qosh(new T.CylinderGeometry(.05, .045, .6, 5).rotateZ(kot ? k * -2.88 : k * .16).translate(k * (kot ? .28 : .27), kot ? 1.66 : 1.13, 0), ust); if (kot) qosh(new T.SphereGeometry(.055, 5, 4).translate(k * .36, 1.96, 0), teri) }
     qosh(new T.CylinderGeometry(.05, .06, .12, 5).translate(0, 1.49, 0), teri); qosh(new T.SphereGeometry(.115, 8, 6).scale(.9, 1.12, 1).translate(0, 1.63, 0), teri); if (tur === 1) qosh(new T.CylinderGeometry(.09, .115, .08, 8).translate(0, 1.745, 0), 0x15171b); else qosh(new T.SphereGeometry(.127, 8, 5, 0, 6.3, 0, tur === 2 ? 1.9 : 1.35).translate(0, 1.645, -.012), tur === 2 ? 0xc94a5a : 0x1a1410);
     const g = new T.BufferGeometry(); for (const [n, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(n, new T.Float32BufferAttribute(a, 3)); return { yaqin: g };
   });
