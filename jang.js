@@ -79,9 +79,9 @@ export class Jang {
     this._qoy({ tur: 'mine', ega: o.id, x: n.x, z: n.z, yurar: false, dan: orqa ? undefined : { x: o.j.x, z: o.j.z }, tayyor: hozir + (orqa ? 200 : MINA_UCHISH), ozi: hozir + 1500, tugash: hozir + 60e3 });
   }
   _shock(o, _, hozir) {
-    // Birinchi ketayotganning oldiga uchta maydon. Otgan odamning o‘zi birinchi bo‘lsa ham oldiga tushadi: unga tegmaydi (ozi berilmagan), ortidan kelayotganlarga to‘siq bo‘ladi.
+    // Birinchi ketayotganning oldiga uchta maydon. Otgan odamning o‘zi birinchi bo‘lsa ham oldiga tushadi va o‘ziga ham tegadi (ozi), faqat uzoqroqqa: aylanib o‘tishga vaqti bo‘ladi.
     const b = [...this.oy.values()].filter(q => this._tirik(q)).sort((p, q) => q.bosib - p.bosib)[0], j = this._joy(b, hozir), yon = [4.2, 0, -4.2].sort(() => this.tas() - 0.5);
-    yon.forEach((d, k) => { const n = nuqta(j.s + Math.max(22, j.v * 0.85) + k * 15, d); this._qoy({ tur: 'shock', ega: o.id, x: n.x, z: n.z, yurar: false, tayyor: hozir + 350, tugash: hozir + 6000 }) });// har maydon bitta mashinani uradi va yo‘qoladi
+    yon.forEach((d, k) => { const n = nuqta(j.s + Math.max(22, j.v * (b === o ? 1.4 : 0.85)) + k * 15, d); this._qoy({ tur: 'shock', ega: o.id, x: n.x, z: n.z, yurar: false, tayyor: hozir + 350, ozi: hozir, tugash: hozir + 6000 }) });// har maydon bitta mashinani uradi va yo‘qoladi
   }
   _barge(o, _, hozir) {
     this.yubor({ t: 'barge', id: o.id }); for (const j of [...this.jism.values()]) if (j.ega !== o.id && j.tur !== 'shock' && UZOQ(j.x - o.j.x, j.z - o.j.z) < BARGE) this._yoq(j, 'otildi');
@@ -100,7 +100,7 @@ export class Jang {
 
   // ---------- Zarba va jon ----------
   _zarba(o, tur, ega, hozir, nx = 0, nz = 0) {
-    if (hozir < o.shield || hozir < o.himoya) return this.yubor({ t: 'tosdi', id: o.id, tur });
+    if (hozir < o.shield || hozir < o.himoya) return this.yubor({ t: 'tosdi', id: o.id, ega, tur });
     if (tur === 'shunt' || tur === 'mine') o.dam = hozir + MUDDAT.dam; o.jon = Math.max(0, o.jon - QUROL[tur].zarar);
     if (o.jon > 0) return this.yubor({ t: 'zarba', id: o.id, ega, tur, jon: o.jon, nx, nz });
     o.olik = hozir + MUDDAT.olik; o.nitro = o.magnit = 0; this.navbat = this.navbat.filter(q => q.id !== o.id); this.yubor({ t: 'portladi', id: o.id, ega, tur, gacha: o.olik });

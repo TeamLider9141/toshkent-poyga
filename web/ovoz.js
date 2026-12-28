@@ -74,7 +74,7 @@ export class Ovoz {
   // b: yaqinlik, 0..1. Uzoqdagi portlash past eshitiladi.
   aslaha(tur, b = 1) {
     if (!this.c || this.c.state !== 'running' || b < .03) return; const T = (a, c, V, k, w, q) => this._ton(a, c, V, k * b, w, q), S = (a, c, V, k, w, Q) => this._shov(a, c, V, k * b, w, Q);
-    ({ oldi() { T(740, 990, .09, .22); T(1110, 1320, .12, .2, 'triangle', .07) }, shunt() { T(150, 620, .4, .28, 'sawtooth'); S(500, 2600, .45, .45, 'bandpass', 1.5) }, bolt() { T(1500, 260, .15, .2, 'square'); S(3200, 700, .12, .3, 'bandpass', 2) },
+    ({ urdi() { T(1650, 1650, .06, .2); T(2200, 2200, .09, .18, 'triangle', .055) }, oldi() { T(740, 990, .09, .22); T(1110, 1320, .12, .2, 'triangle', .07) }, shunt() { T(150, 620, .4, .28, 'sawtooth'); S(500, 2600, .45, .45, 'bandpass', 1.5) }, bolt() { T(1500, 260, .15, .2, 'square'); S(3200, 700, .12, .3, 'bandpass', 2) },
       shock() { S(1800, 3600, .3, .28, 'bandpass', 6); T(95, 70, .3, .2, 'sawtooth') }, barge() { T(210, 42, .5, .6, 'sine'); S(900, 120, .45, .6) }, mine() { T(520, 240, .13, .24, 'square'); T(520, 240, .1, .18, 'square', .12) }, shield() { T(280, 860, .4, .26, 'sine'); T(424, 1290, .4, .14, 'sine') },
       nitro() { S(350, 3000, 1, .75, 'bandpass', .8); T(70, 150, .7, .3, 'sawtooth') }, repair() { [523, 659, 784].forEach((f, i) => T(f, f, .18, .22, 'triangle', i * .08)) }, magnit() { T(110, 330, .35, .3); T(165, 495, .35, .18, 'sine', .06) },
       tegdi() { S(2200, 300, .2, .6); T(260, 90, .18, .3, 'square') }, tosdi() { T(1300, 700, .25, .24, 'sine'); T(1960, 1050, .2, .12, 'sine') }, sindi() { S(3000, 500, .22, .45) }, portlash() { S(1700, 60, .8, 1); T(120, 32, .6, .8, 'sine') } })[tur]?.();

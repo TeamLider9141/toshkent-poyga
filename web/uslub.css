@@ -212,3 +212,14 @@ em.bot { font-style:normal; font-weight:600; font-size:12px; line-height:1; marg
 /* Xona klassi haqida mehmonga xabar. Boshqa klassni ko‘rayotganda sariq bo‘ladi, mashinalari esa xira turadi. */
 .xonaKlass { margin:0; padding:8px 12px; border-radius:9px; background:#ffffff12; font-size:15px; font-weight:600; line-height:1.3 } .xonaKlass[hidden] { display:none } .xonaKlass.diqqat { background:#ffc52a22; color:var(--sariq) }
 .faqatKor .msh { opacity:.55 } .faqatKor .msh[aria-pressed=true] { opacity:.85 } .kl.xonaniki { box-shadow:inset 0 -3px 0 var(--sariq) }
+/* Zarbalarim: xarita tagida ro‘yxat, tekkan mashina ustida ketgan jon. */
+#urdim { position:absolute; right:var(--og); top:184px; display:grid; gap:5px; justify-items:end; pointer-events:none } #urdim li { display:flex; align-items:center; gap:8px; padding:4px 12px 4px 6px; border-radius:9px; background:#0a1230e0; box-shadow:inset 3px 0 0 #3ede72; font-size:17px; font-weight:600; white-space:nowrap; animation:urdimKir .22s ease-out }
+#urdim img { width:30px; height:30px } #urdim b { font-weight:700 } #urdim b::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; background:var(--r) } #urdim em { font-style:normal; font-weight:700; color:#3ede72 } #urdim em:empty { display:none }
+#urdim li.portladi { background:#5a1420e6; box-shadow:inset 3px 0 0 #ff4b3e } #urdim li.portladi span, #urdim li.portladi em { color:#ffb3a8 } #urdim li.qaytdi { box-shadow:inset 3px 0 0 #aab6d8 } #urdim li.qaytdi span { color:var(--och) }
+@keyframes urdimKir { from { transform:translateX(24px) scale(1.06); opacity:0 } }
+.urSon { position:absolute; left:0; top:0; display:none; pointer-events:none; font-size:30px; font-weight:700; line-height:1; color:#ffe14a; text-shadow:0 0 4px #000, 0 2px 3px #000; will-change:transform } .urSon.bor { display:block; animation:urSon 1.3s linear forwards } .urSon.portladi { color:#ff6a5e; font-size:34px } .urSon.qaytdi { color:#dfe7ff; font-size:22px }
+@keyframes urSon { 0% { scale:1.7; opacity:0 } 9% { scale:1; opacity:1 } 70% { opacity:1 } 100% { opacity:0 } }
+@media (max-width:940px) { #urdim { top:208px } #urdim li { font-size:14px; padding:3px 9px 3px 5px; gap:6px } #urdim img { width:22px; height:22px } .urSon { font-size:23px } }
+@media (max-width:640px) { #urdim { top:200px } }
+@media (max-height:560px) { #urdim { top:156px } #urdim li:nth-child(n+3) { display:none } }
+@media (prefers-reduced-motion:reduce) { #urdim li { animation:none } }

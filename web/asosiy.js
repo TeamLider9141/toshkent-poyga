@@ -152,7 +152,7 @@ function poygaKadr(n, dt) {
     const yaq = kor.filter(e => e[0] !== id).map(([, r]) => ({ r, d: Math.hypot(r.x - m.x, r.z - m.z) })).sort((a, b) => a.d - b.d)[0]; let r = null; if (yaq && yaq.d < 60 && q < 0) { const dx = (yaq.r.x - m.x) / (yaq.d || 1), dz = (yaq.r.z - m.z) / (yaq.d || 1), nis = (yaq.r.vx - m.vx) * dx + (yaq.r.vz - m.vz) * dz; r = { tur: yaq.r.tur, ayl: yaq.r.s.ayl, gaz: yaq.r.s.bay & 4 ? 1 : 0, uzoq: yaq.d, pan: Math.max(-1, Math.min(1, dx * Math.sin(m.yaw) + dz * Math.cos(m.yaw))), dop: Math.max(.7, Math.min(1.4, 340 / (340 + nis))) } } ovoz.yangila(m, r);
     jang.yangila(t, dt, kor, n);
     $('hud').dataset.fx=h.nitro?'nitro':'';
-    if (q > 1.2) sahna.lobbi({ x: h.x, z: h.z, yaw: h.yaw }, dt, true); else sahna.kamera(h, dt, p.kam, orqaga); if (q < 0 && !p.tugadi) jang.belgila(orqaga); else jang.nishon.yop();
+    if (q > 1.2) sahna.lobbi({ x: h.x, z: h.z, yaw: h.yaw }, dt, true); else sahna.kamera(h, dt, p.kam, orqaga); jang.urdim.yangila(n, k => jang.joy(k)); if (q < 0 && !p.tugadi) jang.belgila(orqaga); else jang.nishon.yop();
     oynaYoq(q <= 1.2 && !orqaga ? h : null);
     $('tezlik').textContent = Math.round(m.tezlik * 3.6); $('uzatma').textContent = m.orqaga ? 'R' : m.uz; const a = m.ayl / m.p.aylMax, e = $('ayl'); e.style.transform = `scaleX(${Math.min(1, a).toFixed(3)})`; e.classList.toggle('qizil', a > .9);
   } else if (kor[0]) { const h = kor[0][1]; jang.yangila(t, dt, kor, n); sahna.kamera({ ...h, u: 20, v: 0, tez: Math.hypot(h.vx, h.vz) }, dt, 0) } void men2;
@@ -206,7 +206,7 @@ addEventListener('resize', joylashuv); addEventListener('pointerdown', () => ovo
   try { sahna = new Sahna($('sahna')) } catch (e) { console.error(e); $('yuklash').textContent = 'Bu brauzerda WebGL ishlamayapti. Chrome yoki Firefox’ning yangi versiyasini oching.'; return }
   try { await sahna.yukla(f => { $('foiz').value = f }) } catch (e) { console.error(e); $('yuklash').textContent = 'Mashinalar yuklanmadi. Sahifani yangilang.'; return }
   await hzTayyor;
-  jang = new JangMijoz({ sahna, ovoz, yubor, ismi, xabarYoz, mashina: () => poyga?.m, joyla: markazga, titra: k => poyga?.gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 260, strongMagnitude: k, weakMagnitude: k * .6 }).catch(() => { }) });
+  jang = new JangMijoz({ sahna, ovoz, yubor, ismi, rang: k => xona?.oy.find(o => o.id === k)?.rang ?? '#fff', xabarYoz, mashina: () => poyga?.m, joyla: markazga, titra: k => poyga?.gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 260, strongMagnitude: k, weakMagnitude: k * .6 }).catch(() => { }) });
   // Ro‘yxat uchun mashina rasmlari shu sahnaning o‘zidan olinadi.
 $('motor').onclick=()=>ovoz.sinov(men.mashina);
   rasmBoshla(sahna); rangTanlov($('ranglar'), r => { men.rang = r; ozim() }); rangTanlov($('ranglar2'), r => { men.rang = r; xotira.qoy('rang', r); yubor({ t: 'tanla', rang: r }) });
