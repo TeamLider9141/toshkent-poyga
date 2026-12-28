@@ -30,7 +30,7 @@ export function yolQur(s, u) {
     for (const x of [.1, .24, .41, .59, .76, .9]) { const q = g.createLinearGradient((x - .055) * w, 0, (x + .055) * w, 0); q.addColorStop(0, 'rgba(12,12,14,0)'); q.addColorStop(.5, 'rgba(12,12,14,.3)'); q.addColorStop(1, 'rgba(12,12,14,0)'); g.fillStyle = q; g.fillRect((x - .055) * w, 0, .11 * w, h) }
     for (const side of [0, 1]) { const x = w * side, q = g.createLinearGradient(x, 0, w * .5, 0); q.addColorStop(0, u.chet[side]); q.addColorStop(1, 'rgba(22,22,21,0)'); g.fillStyle = q; g.fillRect(side ? w / 2 : 0, 0, w / 2, h) }
     // Moy dog‘lari.
-    for (let i = 0; i < 5; i++) { const x = t(.1, .9) * w, y = t(.1, .9) * h, r = t(6, 18), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(6,6,9,.3)'); q.addColorStop(1, 'rgba(6,6,9,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r) }
+    for (let i = 0; i < (u.moy ?? 5); i++) { const x = t(.1, .9) * w, y = t(.1, .9) * h, r = t(6, 18), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(6,6,9,.3)'); q.addColorStop(1, 'rgba(6,6,9,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r) }
     g.fillStyle = u.chiziq; g.fillRect(.022 * w, 0, 7, h); g.fillRect(.978 * w - 7, 0, 7, h); g.fillRect(w / 3 - 3, h * .1, 4, h * .42); g.fillRect(w * 2 / 3 - 3, h * .1, 4, h * .42);
     g.fillStyle = `rgba(${r0},${g0},${b0},.32)`; for (let i = 0; i < 2600; i++) g.fillRect(t.dan([.022, .964, 1 / 3 - .006, 2 / 3 - .006]) * w + t(0, 6), t(0, h), t(.5, 1.6), t(.5, 1.6));// bo‘yoq yeyilgan
   }, true, 4);
