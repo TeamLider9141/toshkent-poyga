@@ -179,6 +179,7 @@ body:not([data-tegish]) #aslahaIzoh { font-size:14px; padding:3px 10px }
 #nishon { position: absolute; left: 0; top: 0; width: 0; height: 0; display: none; pointer-events: none; will-change: transform; color: var(--r) } #nishon.bor { display: block }
 #nishon i { position: absolute; width: calc(var(--n) * .3); height: calc(var(--n) * .3); left: calc(var(--n) * -.5); top: calc(var(--n) * -.5); border: solid var(--r); border-width: 3px 0 0 3px; filter: drop-shadow(0 0 2px #000c) drop-shadow(0 0 7px var(--r)); transform-origin: calc(var(--n) * .5) calc(var(--n) * .5); animation: nishon .28s cubic-bezier(.2,.9,.3,1.2) backwards }
 #nishon i:nth-child(1) { --b: 0deg } #nishon i:nth-child(2) { --b: 90deg } #nishon i:nth-child(3) { --b: 180deg } #nishon i:nth-child(4) { --b: 270deg } #nishon i { transform: rotate(var(--b)) }
+#nishon.izla { opacity: .62 } #nishon.izla i { filter: drop-shadow(0 0 2px #000c); border-width: 2px 0 0 2px } #nishon.izla span { font-size: 13px; font-weight: 600 }
 #nishon b { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px var(--r) }
 #nishon span { position: absolute; top: calc(var(--n) * .5 + 5px); translate: -50% 0; white-space: nowrap; font-weight: 700; font-size: 15px; color: #fff; text-shadow: 0 0 3px #000, 0 1px 2px #000 }
 @keyframes nishon { from { opacity: 0; transform: rotate(calc(var(--b) + 45deg)) scale(2.1) } }

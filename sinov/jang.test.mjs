@@ -107,3 +107,8 @@ test('nishonli Mina: raqib qatori va tezligiga mos tushadi, qochsa tegmaydi, not
 test('nishonli Bolt: yon qatordagi raqibga uchala o‘q tegadi, belgisiz esa keng burchakda tegmaydi', () => {
   const ur = nish => { const M = maydon([[20, 6, 0], [54, -1, 0]], { 0: ['bolt'] }); M.ot(0, 0, false, nish); M.yur(1500); return M.bor('zarba', m => m.id === 1).length }; assert.equal(ur(1), 3); assert.equal(ur(null), 0);
 });
+
+test('Shunt belgilangan raqibga ketadi: burilish ortidagi eng yaqin oldindagiga', () => {
+  const j = (id, s, d = 0) => ({ id, ...nuqta(s, d) }), men = j(0, 20); assert.equal(nishonTop(men, [j(1, 250), j(2, 130), j(3, 10)], 'shunt'), 2); assert.equal(nishonTop(men, [j(1, 300)], 'shunt'), null);
+  const M = maydon([[20, 0, 40], [60, 5, 45], [90, 0, 45]], { 0: ['shunt'] }); M.ot(0, 0, false, 2); assert.equal([...M.j.jism.values()][0].nish, 2);
+});

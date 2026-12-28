@@ -66,10 +66,10 @@ export class Jang {
   _magnit(o, _, hozir) { this._kuch(o, 'magnit', MUDDAT.magnit, hozir) }
   _repair(o) { o.jon = JON; this.yubor({ t: 'tuzaldi', id: o.id }) }
   _bolt(o, orqa, hozir, nish) { for (let k = 0; k < 3; k++) this.navbat.push({ id: o.id, orqa, nish, vaqt: hozir + k * 170 }) }
-  _shunt(o, orqa, hozir) {
+  _shunt(o, orqa, hozir, nish) {
     const d = cheg(o.j.d, -DEVOR + 1.2, DEVOR - 1.2);
     if (orqa) { const n = nuqta(o.j.s - 6, d); this._qoy({ tur: 'shunt', ega: o.id, x: n.x, z: n.z, yurar: false, tayyor: hozir + 200, ozi: hozir + 1500, tugash: hozir + 15e3 }) }
-    else { const s = o.j.s + 4.5, n = nuqta(s, d), v = Math.max(o.j.v + 32, 62); this._qoy({ tur: 'shunt', ega: o.id, x: n.x, z: n.z, s, d, v, vx: Math.cos(n.yaw) * v, vz: -Math.sin(n.yaw) * v, yurar: true, nish: this._oldingi(o.id, s, 260)?.id ?? null, tugash: hozir + 8000 }) }
+    else { const s = o.j.s + 4.5, n = nuqta(s, d), v = Math.max(o.j.v + 32, 62); this._qoy({ tur: 'shunt', ega: o.id, x: n.x, z: n.z, s, d, v, vx: Math.cos(n.yaw) * v, vz: -Math.sin(n.yaw) * v, yurar: true, nish: nish ?? this._oldingi(o.id, s, 260)?.id ?? null, tugash: hozir + 8000 }) }
   }
   _mine(o, orqa, hozir, nish) {// oddiy holatda orqaga tushadi, oldinga otilsa havodan 0,5 s da yetib boradi
     // Nishon bo‘lsa mina uning yetib boradigan joyiga tushadi: tezligini yoki qatorini o‘zgartirsa qochib qoladi.
@@ -92,7 +92,7 @@ export class Jang {
   _otBolt({ id, orqa, nish }, hozir) {
     const o = this.oy.get(id); if (!this._tirik(o)) return; o.j = this._joy(o, hozir); const { x, z, yaw, v } = o.j, yo = yaw + (orqa ? Math.PI : 0), tez = orqa ? 65 : v + 95; let a = yo, eng = 0.13;
     // Ozgina mo‘ljallash: o‘q yo‘nalishiga yaqin raqib yoki snaryad bo‘lsa, uchrashadigan joyiga qarab otiladi.
-    const N = this._nishon(o, nish, 'bolt', orqa, hozir, 1.6); if (N) eng = 0.5;// belgilangan raqib bo‘lsa, faqat unga
+    const N = this._nishon(o, nish, 'bolt', orqa, hozir, 1.6); if (N) eng = 0.9;// belgilangan raqib bo‘lsa, faqat unga
     const nishon = N ? [N.j] : [...[...this.oy.values()].filter(q => q !== o && this._tirik(q)).map(q => this._joy(q, hozir)), ...[...this.jism.values()].filter(j => j.tur !== 'bolt' && j.tur !== 'shock' && (j.ega !== id || !j.yurar))];
     for (const q of nishon) { const l = UZOQ(q.x - x, q.z - z); if (l > 120 || l < 3) continue; const T = l / Math.max(20, tez - ((q.vx || 0) * (q.x - x) + (q.vz || 0) * (q.z - z)) / l), b = Math.atan2(-(q.z + (q.vz || 0) * T - z), q.x + (q.vx || 0) * T - x), f = Math.abs(Math.atan2(Math.sin(b - yo), Math.cos(b - yo))); if (f < eng) { eng = f; a = b } }
     const c = Math.cos(a), s = -Math.sin(a); this._qoy({ tur: 'bolt', ega: id, x: x + c * 3, z: z + s * 3, vx: c * tez, vz: s * tez, yurar: true, tugash: hozir + 1600 });
