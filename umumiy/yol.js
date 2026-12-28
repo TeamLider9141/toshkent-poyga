@@ -75,6 +75,7 @@ export const YOL = {
   joy(m) { const y = m._y ??= { i: -1, en: EN }; return yaqin(m.x, m.z, y.i, y) },
   devor(m) {
     const y = yaqin(m.x, m.z, m._y.i, m._y);
+    m.zarbaT = m.karaxt > 0 ? 120 : Math.max(0, (m.zarbaT || 0) - 1);
     const t = Math.sign(y.d);
     if (Math.abs(y.d) < DEVOR - 4) { m.devorTomon = 0; return }
     const c = Math.cos(m.yaw), s = Math.sin(m.yaw);
@@ -95,7 +96,11 @@ export const YOL = {
     if (kir > 0) { m.x -= nx * kir; m.z -= nz * kir }
     if (vn < -.3 && old <= 0) { m.devorTomon = 0; return }
     m.devorTomon = t; m.devorga = Math.max(m.devorga || 0, vn);// urilish kuchi: jon va ovoz uchun, tezlikka ta’sir qilmaydi
-    const yon = vt - Math.sign(vt) * Math.min(Math.abs(vt), Math.max(0, vn) * .035);
+    // Ishqalanish: tezlikni devor hisobiga burish shina bilan burilishdan foydali bo‘lmasin. Devorga yo‘nalgan tezlikning yarmichasi oldinga tezlikdan ham ketadi (doimiy suyanishda ko‘prog‘i),
+    // 10 m/s dan ortig‘i kechiriladi, juda qattiq urilish (20 m/s dan) esa yana qimmat. Katta tezlikda ishqalanish ortadi.
+    // Sekin mashinada (10 m/s) va aslaha zarbasidan keyingi 1 soniyada u deyarli yo‘q: mashina tiqilib qolmaydi, zarba uchun ikki marta jazolanmaydi.
+    const bos = Math.max(0, vn), tez = Math.abs(vt), ishq = m.zarbaT > 0 ? 0 : Math.max(0, Math.min(1, (tez - 10) / 10)) * (1 + Math.max(0, tez - 30) / 20);
+    const yon = vt - Math.sign(vt) * Math.min(tez * .5, bos * .035 + ishq * (Math.min(bos, .3) * .7 + Math.min(bos, 10) * .4 + Math.max(0, bos - 20.2) * 3));
     const oldinga = c * y.tx - s * y.tz >= -.15 ? 1 : -1;
     const farq = Math.atan2(-y.tz * oldinga, y.tx * oldinga) - m.yaw;
     const burchak = Math.atan2(Math.sin(farq), Math.cos(farq));
