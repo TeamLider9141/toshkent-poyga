@@ -1,7 +1,7 @@
 import { surat } from './rasm.js';
 import { yomgir, lak, boyash, disklar, orqa, xira } from './lak.js';
 import { gt } from './gt.js';
-import { kuzov, batmobil, SALONLAR } from './kuzov.js'; import { SHAKLLAR } from './shakllar.js';
+import { kuzov, batmobil, SALONLAR, GILDIRAKLAR, gildirakQoy, jiguliFara, uzoqOyna } from './kuzov.js'; import { SHAKLLAR } from './shakllar.js';
 import { ObHavo } from './ob-havo.js';
 import { dunyoQur, tozala } from './dunyo.js';
 import { shamol } from './daraxt.js';
@@ -129,12 +129,14 @@ export class Sahna {
         m.envMap=this.muhit;
         m.envMapIntensity=1.28;
         if(m.name==='boyoq') m.roughness=.3;
+        if(f.endsWith('-uzoq') && m.name==='oyna') uzoqOyna(m);
         if(!f.endsWith('-uzoq') && (m.name==='oyna'||(m.metalness===.58 && m.roughness===.17 && o.parent.name==='kuzov'))) {
           o.material=lak(salon(m.clone(),o,f),this,true,f==='aventador');
         }
       });
-      if(!f.endsWith('-uzoq')) {
-        for (const o of g.scene.children) if(o.name.startsWith('gild')) disklar(o,this.muhit,f);
+      const uz=f.endsWith('-uzoq'),gil=GILDIRAKLAR[uz?f.slice(0,-5):f]; if(gil) gildirakQoy(g.scene,gil,this.muhit,uz);
+      if(!uz) {
+        for (const o of g.scene.children) if(o.name.startsWith('gild')) if(!gil) disklar(o,this.muhit,f);
         g.scene.traverse(o=>{
           if(o.material?.name==='satin') lak(o.material,this);
           if(o.material?.name==='mesh'||o.material?.name==='carbon'){
@@ -143,17 +145,17 @@ export class Sahna {
           }
         });
       }
-      if(f.startsWith('batmobil')) batmobil(g.scene);
-      if(f==='jiguli') { const o=g.scene.getObjectByName('qattiq'); lak(salon(o.material,o,f),this,'combined') }
+      if(f.startsWith('batmobil')) batmobil(g.scene,this.muhit);
+      if(f==='jiguli') { const o=g.scene.getObjectByName('qattiq'); lak(salon(o.material,o,f),this,'combined'); jiguliFara(g.scene) }
       if(f==='aventador') { const q=orqa(this.muhit); xira(q.material,this); g.scene.getObjectByName('kuzov').add(q) }
-      const M=new Set(); g.scene.traverse(o=>{ const m=o.material; if(m && !M.has(m) && m.onBeforeCompile===T.Material.prototype.onBeforeCompile && !['boyoq','oyna','chiroq','stop'].includes(m.name)){ M.add(m); xira(m,this) } });
+      const M=new Set(); g.scene.traverse(o=>{ const m=o.material; if(m?.isMeshStandardMaterial && !M.has(m) && m.onBeforeCompile===T.Material.prototype.onBeforeCompile && !['boyoq','oyna','chiroq','stop'].includes(m.name)){ M.add(m); xira(m,this) } });
       this.model[f]=g.scene; foiz?.(++n/nom.length);
     }));
   }
   // Kodda yasaladigan mashina birinchi kerak bo‘lganda quriladi: ochilish vaqti uzaymaydi.
   _model(f) {
     if (this.model[f]) return this.model[f]; const uzoq = f.endsWith('-uzoq'), g = kuzov(SHAKLLAR[uzoq ? f.slice(0, -5) : f], this.muhit, uzoq);
-    if (!uzoq) g.traverse(o => { if (o.material?.name === 'oyna') o.material = lak(o.material.clone(), this, true) }); return this.model[f] = g;
+    if (!uzoq) g.traverse(o => { if (o.material?.name === 'oyna') o.material = lak(o.material.clone(), this, true) }); else g.traverse(o => { if (o.material?.name === 'oyna') o.material = uzoqOyna(o.material.clone()) }); return this.model[f] = g;
   }
   _nusxa(f, tur, rang, maxsus=false) {
     if (maxsus && !this.gtModel) {
