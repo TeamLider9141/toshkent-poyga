@@ -102,3 +102,7 @@ test('zarba joyi: Wi-Fi 0,5 s to‘xtasa ham server mashinani ekrandagi joyida d
   for (let i = 0; i < 8000; i++) { const k = h(m); m.kadr(k, .005); if (i % 200 < 100 && i % 7 === 0) { e = oqi(new DataView(yoz(m, k, i * 5, 0)), 1); o.h = e; u.qabul(e, i * 5) } if (i > 600 && i % 200 === 199) { const p = j._joy(o, i * 5), q = u.korinish(i * 5); f.push(Math.hypot(p.x - q.x, p.z - q.z)) } }
   f.sort((a, b) => a - b); assert.ok(f[f.length >> 1] < 1 && f.at(-1) < 4, `${f[f.length >> 1].toFixed(2)} / ${f.at(-1).toFixed(2)} m`);
 });
+test('uzilib qolgan raqib ekranda to‘xtaydi va tezligi ham nolga tushadi', () => {
+  const u = new Uzoq(), q = { bay: 0, sakrash: 1, x: 0, z: 0, yaw: 0, vx: 40, vz: 0, r: 0 }; u.qabul({ ...q, t: 1000 }, 1000); let e = u.korinish(1000);
+  for (let t = 1010; t < 5000; t += 10) { const k = u.korinish(t), v = (k.x - e.x) / .01; assert.ok(Math.abs(v - k.vx) < 1.5, `${t}: siljish ${v.toFixed(1)}, tezlik ${k.vx.toFixed(1)} m/s`); e = k } assert.ok(e.vx < .1);
+});

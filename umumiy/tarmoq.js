@@ -32,10 +32,10 @@ const bur = a => Math.atan2(Math.sin(a), Math.cos(a));
 export class Uzoq {
   constructor() { this.s = null; this.xx = this.xz = this.xy = 0; this.tx = 0; this.tau = 100; this.a = 0; this.vx = this.vz = this.r = 0 }
   _bash(t) {
-    const s = this.s; let T = Math.max(0, (t - s.t) / 1000); if (T > 0.7) T = 0.7 + 0.3 * (1 - Math.exp(-(T - 0.7) / 0.3));// uzoq jim qolsa, sekin to‘xtaydi. 0,7 s: yo‘qolgan bitta paketni TCP qayta yuborguncha yetadi
+    const s = this.s; let T = Math.max(0, (t - s.t) / 1000), jim = 1; if (T > 0.7) { jim = Math.exp(-(T - 0.7) / 0.3); T = 0.7 + 0.3 * (1 - jim) }// uzoq jim qolsa, sekin to‘xtaydi. 0,7 s: yo‘qolgan bitta paketni TCP qayta yuborguncha yetadi
     const v0 = Math.hypot(s.vx, s.vz), f0 = Math.atan2(-s.vz, s.vx), v = Math.max(0, v0 + this.a * T), o = (v0 + v) / 2, w = v0 > 2 ? this.w : 0, f = f0 + w * T / 2;
     const q = Math.abs(w * T) > 1e-3 ? Math.sin(w * T / 2) / (w * T / 2) : 1;
-    return { x: s.x + Math.cos(f) * o * T * q, z: s.z - Math.sin(f) * o * T * q, yaw: s.yaw + (Math.abs(s.r) < 3 ? s.r : 0) * T, vx: Math.cos(f0 + w * T) * v, vz: -Math.sin(f0 + w * T) * v };
+    return { x: s.x + Math.cos(f) * o * T * q, z: s.z - Math.sin(f) * o * T * q, yaw: s.yaw + (Math.abs(s.r) < 3 ? s.r : 0) * T, vx: Math.cos(f0 + w * T) * v * jim, vz: -Math.sin(f0 + w * T) * v * jim };
   }
   qabul(s, t) {
     const e = this.s; if (e && s.t <= e.t) return;
