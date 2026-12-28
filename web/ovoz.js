@@ -1,9 +1,10 @@
 // Ovoz. Har mashinaning o‘z dvigateli ovozlar/ papkasida: bir nechta aylanishda, gaz bilan va gazsiz yozilgan halqalar.
 // Ular aylanish va gazga qarab bir-biriga silliq o‘tadi. Shina, shamol, zarba va aslahalar shu yerda hisoblanadi.
-import { DVIGATEL, CHASTOTA } from '/ovozlar/royxat.js';
+import { DVIGATEL, CHASTOTA } from '/ovozlar/royxat.js'; import { MANBA } from '/ovozlar/manba.js';
 const fayl = new Map(), cheg = (x, a, b) => x < a ? a : x > b ? b : x;
 // Mashina ovozi bir marta yuklanadi. Kelmasa null: o‘yin hisoblangan oddiy ovoz bilan davom etadi.
-function yukla(tur) {
+function yukla(nom) {
+  const [tur, k] = MANBA[nom]; if (nom !== tur) return yukla(tur).then(h => h?.map(q => ({ ...q, a: q.a / k })) ?? null);
   if (!fayl.has(tur)) fayl.set(tur, fetch(`/ovozlar/${tur}.wav`).then(r => { if (!r.ok) throw new Error(`${tur}.wav: ${r.status}`); return r.arrayBuffer() }).then(f => {
     const x = new Int16Array(f, 44); return DVIGATEL[tur].map(([a, gaz, bosh, n, kuch]) => { const b = new AudioBuffer({ length: n, sampleRate: CHASTOTA, numberOfChannels: 1 }), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = x[bosh + i] / 32768; return { a, gaz, kuch: kuch * .6, b } });
   }).catch(e => { console.warn(e); fayl.delete(tur); return null })); return fayl.get(tur);
@@ -23,14 +24,14 @@ export class Ovoz {
   ovozi(k) { this.kuch = k; if (this.c) this.bosh.gain.setTargetAtTime(k, this.c.currentTime, .05) }
   // Xonadagi mashinalar ovozini poyga boshlanguncha olib qo‘yadi.
   nomi(tur) {
-    return {jiguli:'I4',bmw:'I6 Turbo',batmobil:'Turbina',chiron:'W16 Turbo',aventador:'V12',italia:'V8'}[tur];
+    return MANBA[tur][3];
   }
   sinov(tur) {
     this.yoq();
     if(!this.c) return;
     this.preview={tur,start:this.c.currentTime};
   }
-  tayyorla(turlar) { for (const t of turlar) if (t in DVIGATEL) yukla(t) }
+  tayyorla(turlar) { for (const t of turlar) if (t in MANBA) yukla(t) }
   // Halqalarni dvigatelga ulaydi. Hammasi bir paytda boshlanadi va bir xil aylanishda buriladi, shuning uchun portlashlari ustma-ust tushadi.
   _ulash(d, halqalar) {
     const c = this.c, t = c.currentTime + .01, jam = c.createGain(); jam.gain.setValueAtTime(0, c.currentTime); jam.gain.setTargetAtTime(1, t, .05); jam.connect(d.past);
@@ -45,7 +46,7 @@ export class Ovoz {
       const w = l < h.l ? h.quyi == null ? 1 : cheg((l - h.quyi) / (h.l - h.quyi), 0, 1) : h.yuqori == null ? 1 : cheg((h.yuqori - l) / (h.yuqori - h.l), 0, 1), yuk = h.gaz == null ? .52 + .48 * gaz : h.gaz ? gaz ** .7 : 1 - gaz;
       h.g.gain.setTargetAtTime(Math.sqrt(w) * h.kuch * yuk, t, .03); h.s.playbackRate.setTargetAtTime(d.ayl / h.a, t, .025);
     }
-    d.past.frequency.setTargetAtTime(d.h[0].gaz == null ? 500 + ayl * .32 + gaz * 2100 : 15000 / (1 + uzoq / 25), t, .05); d.chiq.gain.setTargetAtTime(bal, t, .06); d.pan.pan?.setTargetAtTime(pan, t, .05);
+    d.past.frequency.setTargetAtTime(d.h[0].gaz == null ? 500 + ayl * .32 + gaz * 2100 : 15000 * MANBA[tur][2] / (1 + uzoq / 25), t, .05); d.chiq.gain.setTargetAtTime(bal, t, .06); d.pan.pan?.setTargetAtTime(pan, t, .05);
   }
   // m: o‘z mashinam, r: eng yaqin raqib { tur, ayl, gaz, uzoq, pan, dop }
   yangila(m, r) {

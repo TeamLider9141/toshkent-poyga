@@ -17,11 +17,11 @@ Haqiqiy odam vaqti o‘lchanmagan. Solishtiruv uchun klaviatura modeli olingan (
 
 | Zona | odam: yangi | odam: oddiy | odam: mohir | bot: Oson | bot: O‘rta | bot: Qiyin | bot: Usta |
 |---|---|---|---|---|---|---|---|
-| Toshkent | 80.1 | 72.5 | 67.6 | 80.3 | 72.9 | 68.0 | 64.2 |
-| Chimyon | 91.9 | 82.4 | 75.8 | 92.7 | 84.3 | 77.7 | 73.0 |
-| Samarqand | 64.9 | 58.7 | 54.4 | 65.5 | 59.6 | 55.0 | 51.9 |
-| Qizilqum | 69.8 | 61.4 | 56.6 | 72.4 | 64.7 | 59.3 | 55.7 |
-| Toshkent City | 85.1 | 78.2 | 74.0 | 83.5 | 77.3 | 72.6 | 69.1 |
+| Toshkent | 79.5 | 71.9 | 67.0 | 79.7 | 72.9 | 67.8 | 64.0 |
+| Chimyon | 91.4 | 82.0 | 75.1 | 92.7 | 84.4 | 77.6 | 72.9 |
+| Samarqand | 64.3 | 58.1 | 53.8 | 65.4 | 59.4 | 55.0 | 51.8 |
+| Qizilqum | 69.1 | 61.2 | 56.5 | 72.2 | 64.6 | 59.2 | 55.7 |
+| Toshkent City | 84.7 | 77.8 | 73.3 | 83.4 | 77.2 | 72.3 | 68.9 |
 
 ## Sakkizta bot birga
 
@@ -29,40 +29,40 @@ Vaqtlar: eng tez / o‘rtacha (mediana) / eng sekin aylana, birinchisi hisobga o
 
 | Zona | Daraja | Aylana, s | Marraga yetdi | Devor | Trassaga qaytish | To‘qnashuv | Aslaha | Zarba/otish | Portlash | O‘rin almashishi |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Toshkent | Oson | 77.8 / 80.7 / 85.1 | 32/32 | 0.03 | 0.00 | 2.5 | 3.1 | 1.57 | 0.16 | 6.5 |
-| Toshkent | O‘rta | 69.4 / 74.8 / 77.4 | 32/32 | 0.00 | 0.00 | 3.0 | 3.5 | 1.50 | 0.22 | 5.8 |
-| Toshkent | Qiyin | 65.3 / 69.8 / 74.7 | 32/32 | 0.09 | 0.03 | 3.8 | 3.6 | 1.32 | 0.11 | 4.8 |
-| Toshkent | Usta | 63.1 / 67.1 / 74.4 | 32/32 | 0.19 | 0.02 | 4.3 | 3.5 | 1.36 | 0.14 | 4.6 |
-| Chimyon | Oson | 90.0 / 93.0 / 96.6 | 32/32 | 0.05 | 0.00 | 2.7 | 3.0 | 1.60 | 0.16 | 7.8 |
-| Chimyon | O‘rta | 82.8 / 86.1 / 91.2 | 32/32 | 0.09 | 0.00 | 3.3 | 3.6 | 1.39 | 0.17 | 5.6 |
-| Chimyon | Qiyin | 75.9 / 79.8 / 82.4 | 32/32 | 0.03 | 0.00 | 3.0 | 3.6 | 1.32 | 0.09 | 5.3 |
-| Chimyon | Usta | 69.7 / 75.7 / 81.5 | 32/32 | 0.11 | 0.00 | 3.7 | 3.7 | 1.30 | 0.16 | 4.8 |
-| Samarqand | Oson | 64.9 / 68.0 / 72.9 | 32/32 | 0.05 | 0.00 | 4.8 | 3.0 | 1.62 | 0.25 | 6.7 |
-| Samarqand | O‘rta | 56.3 / 63.0 / 68.6 | 32/32 | 0.23 | 0.02 | 4.4 | 3.4 | 1.51 | 0.27 | 7.9 |
-| Samarqand | Qiyin | 53.2 / 57.9 / 64.2 | 32/32 | 0.17 | 0.00 | 4.5 | 3.5 | 1.45 | 0.16 | 6.1 |
-| Samarqand | Usta | 52.2 / 54.2 / 59.3 | 32/32 | 0.17 | 0.00 | 4.1 | 3.4 | 1.49 | 0.17 | 5.7 |
-| Qizilqum | Oson | 71.5 / 75.4 / 78.9 | 32/32 | 0.09 | 0.00 | 5.7 | 2.7 | 1.66 | 0.22 | 7.4 |
-| Qizilqum | O‘rta | 62.9 / 66.7 / 70.9 | 32/32 | 0.17 | 0.00 | 5.2 | 3.4 | 1.55 | 0.23 | 6.3 |
-| Qizilqum | Qiyin | 57.8 / 60.8 / 65.3 | 32/32 | 0.19 | 0.00 | 4.5 | 2.9 | 1.45 | 0.13 | 6.6 |
-| Qizilqum | Usta | 54.8 / 60.7 / 65.3 | 32/32 | 0.28 | 0.00 | 5.5 | 2.9 | 1.54 | 0.20 | 6.6 |
-| Toshkent City | Oson | 81.2 / 84.3 / 88.2 | 32/32 | 0.06 | 0.00 | 2.7 | 2.9 | 1.62 | 0.14 | 6.1 |
-| Toshkent City | O‘rta | 74.2 / 79.4 / 83.8 | 32/32 | 0.14 | 0.02 | 4.4 | 3.7 | 1.56 | 0.22 | 6.5 |
-| Toshkent City | Qiyin | 68.8 / 73.7 / 78.0 | 32/32 | 0.14 | 0.03 | 4.9 | 3.9 | 1.61 | 0.16 | 6.2 |
-| Toshkent City | Usta | 67.9 / 70.4 / 79.1 | 32/32 | 0.22 | 0.02 | 3.3 | 3.8 | 1.32 | 0.17 | 3.8 |
+| Toshkent | Oson | 75.7 / 82.7 / 86.9 | 32/32 | 0.13 | 0.00 | 3.9 | 2.9 | 1.78 | 0.17 | 8.0 |
+| Toshkent | O‘rta | 68.3 / 74.8 / 80.3 | 32/32 | 0.13 | 0.00 | 3.3 | 3.3 | 1.55 | 0.16 | 6.5 |
+| Toshkent | Qiyin | 64.6 / 69.7 / 73.9 | 32/32 | 0.11 | 0.02 | 3.4 | 3.7 | 1.48 | 0.13 | 4.1 |
+| Toshkent | Usta | 59.3 / 67.6 / 76.2 | 32/32 | 0.36 | 0.02 | 5.4 | 3.1 | 1.42 | 0.16 | 5.1 |
+| Chimyon | Oson | 86.7 / 94.5 / 102.9 | 32/32 | 0.03 | 0.03 | 3.8 | 3.0 | 1.69 | 0.17 | 7.8 |
+| Chimyon | O‘rta | 78.2 / 86.3 / 94.8 | 32/32 | 0.03 | 0.00 | 3.8 | 3.7 | 1.58 | 0.25 | 6.6 |
+| Chimyon | Qiyin | 75.0 / 80.6 / 83.5 | 32/32 | 0.06 | 0.03 | 3.2 | 3.8 | 1.53 | 0.19 | 4.8 |
+| Chimyon | Usta | 68.9 / 74.8 / 79.7 | 32/32 | 0.08 | 0.00 | 3.7 | 3.6 | 1.30 | 0.09 | 4.3 |
+| Samarqand | Oson | 61.9 / 66.5 / 70.3 | 32/32 | 0.06 | 0.00 | 3.0 | 2.9 | 1.68 | 0.16 | 6.3 |
+| Samarqand | O‘rta | 56.6 / 61.5 / 66.7 | 32/32 | 0.17 | 0.00 | 5.6 | 3.5 | 1.61 | 0.19 | 6.9 |
+| Samarqand | Qiyin | 51.0 / 58.7 / 63.3 | 32/32 | 0.16 | 0.00 | 4.5 | 3.3 | 1.54 | 0.19 | 6.6 |
+| Samarqand | Usta | 47.5 / 54.7 / 58.4 | 32/32 | 0.23 | 0.00 | 4.7 | 3.1 | 1.28 | 0.11 | 5.8 |
+| Qizilqum | Oson | 70.4 / 75.2 / 82.8 | 32/32 | 0.14 | 0.00 | 4.2 | 2.8 | 1.77 | 0.25 | 8.0 |
+| Qizilqum | O‘rta | 62.1 / 67.1 / 75.5 | 32/32 | 0.09 | 0.00 | 4.5 | 2.9 | 1.62 | 0.17 | 6.0 |
+| Qizilqum | Qiyin | 57.6 / 62.2 / 66.3 | 32/32 | 0.16 | 0.02 | 4.5 | 2.9 | 1.52 | 0.14 | 5.4 |
+| Qizilqum | Usta | 55.5 / 58.9 / 64.0 | 32/32 | 0.16 | 0.00 | 5.9 | 3.0 | 1.42 | 0.16 | 5.8 |
+| Toshkent City | Oson | 79.3 / 85.3 / 89.2 | 32/32 | 0.13 | 0.03 | 3.7 | 3.2 | 1.63 | 0.17 | 7.3 |
+| Toshkent City | O‘rta | 75.0 / 79.4 / 81.8 | 32/32 | 0.08 | 0.00 | 4.1 | 3.8 | 1.49 | 0.17 | 7.3 |
+| Toshkent City | Qiyin | 69.8 / 76.7 / 80.5 | 32/32 | 0.14 | 0.02 | 6.4 | 3.7 | 1.55 | 0.20 | 6.1 |
+| Toshkent City | Usta | 65.8 / 70.6 / 78.9 | 32/32 | 0.33 | 0.02 | 4.4 | 3.7 | 1.34 | 0.16 | 5.0 |
 
 ## Aslahalar: ishlatilgani va bir otishga zarba
 
 | Aslaha | Oson | O‘rta | Qiyin | Usta |
 |---|---|---|---|---|
-| shunt | 93 ta, 0.84 | 129 ta, 0.81 | 107 ta, 0.67 | 118 ta, 0.66 |
-| nitro | 120 ta | 175 ta | 181 ta | 176 ta |
-| shield | 13 ta | 21 ta | 19 ta | 22 ta |
-| mine | 135 ta, 0.89 | 148 ta, 0.84 | 138 ta, 0.83 | 138 ta, 0.82 |
-| bolt | 159 ta, 2.66 | 166 ta, 2.65 | 187 ta, 2.45 | 189 ta, 2.42 |
-| magnit | 157 ta | 193 ta | 208 ta | 190 ta |
-| barge | 119 ta, 1.45 | 127 ta, 1.27 | 128 ta, 1.16 | 123 ta, 1.09 |
-| shock | 91 ta, 1.86 | 109 ta, 1.73 | 97 ta, 1.49 | 98 ta, 1.55 |
-| repair | 47 ta | 58 ta | 59 ta | 57 ta |
+| shunt | 99 ta, 0.84 | 111 ta, 0.76 | 114 ta, 0.77 | 120 ta, 0.71 |
+| bolt | 165 ta, 2.85 | 174 ta, 2.64 | 180 ta, 2.58 | 165 ta, 2.27 |
+| mine | 125 ta, 0.89 | 149 ta, 0.84 | 135 ta, 0.87 | 133 ta, 0.81 |
+| magnit | 170 ta | 195 ta | 195 ta | 182 ta |
+| shock | 90 ta, 1.78 | 95 ta, 1.67 | 107 ta, 1.72 | 92 ta, 1.46 |
+| nitro | 124 ta | 149 ta | 177 ta | 177 ta |
+| barge | 115 ta, 1.67 | 139 ta, 1.59 | 136 ta, 1.25 | 110 ta, 1.24 |
+| shield | 8 ta | 18 ta | 15 ta | 22 ta |
+| repair | 48 ta | 70 ta | 62 ta | 55 ta |
 
 ## Aralash poyga: har darajadan 2 ta bot, 8 poyga, o‘rtacha o‘rin
 
@@ -70,12 +70,12 @@ Bir poygada hamma mashina bir xil, startdagi o‘rinlar almashib turadi.
 
 | Zona | Oson | O‘rta | Qiyin | Usta |
 |---|---|---|---|---|
-| Toshkent | 7.5 (0 g‘alaba) | 5.5 (0 g‘alaba) | 2.9 (3 g‘alaba) | 2.1 (5 g‘alaba) |
-| Chimyon | 7.5 (0 g‘alaba) | 5.5 (0 g‘alaba) | 3.2 (1 g‘alaba) | 1.8 (7 g‘alaba) |
-| Samarqand | 7.5 (0 g‘alaba) | 5.2 (0 g‘alaba) | 3.1 (3 g‘alaba) | 2.3 (5 g‘alaba) |
-| Qizilqum | 7.5 (0 g‘alaba) | 5.3 (0 g‘alaba) | 3.0 (2 g‘alaba) | 2.3 (6 g‘alaba) |
-| Toshkent City | 7.5 (0 g‘alaba) | 5.4 (0 g‘alaba) | 2.9 (2 g‘alaba) | 2.2 (6 g‘alaba) |
+| Toshkent | 7.5 (0 g‘alaba) | 5.3 (0 g‘alaba) | 3.0 (2 g‘alaba) | 2.2 (6 g‘alaba) |
+| Chimyon | 7.5 (0 g‘alaba) | 5.4 (0 g‘alaba) | 3.0 (2 g‘alaba) | 2.1 (6 g‘alaba) |
+| Samarqand | 7.5 (0 g‘alaba) | 5.4 (0 g‘alaba) | 3.3 (1 g‘alaba) | 1.8 (7 g‘alaba) |
+| Qizilqum | 7.5 (0 g‘alaba) | 5.5 (0 g‘alaba) | 3.2 (2 g‘alaba) | 1.8 (6 g‘alaba) |
+| Toshkent City | 7.5 (0 g‘alaba) | 5.4 (0 g‘alaba) | 2.9 (3 g‘alaba) | 2.2 (5 g‘alaba) |
 
 ## Serverga yuki
 
-8 bot, sekundiga 30 tik: o‘rtacha 0.11 ms, 99% i 0.18 ms dan kam, eng ko‘pi 3.0 ms. Bitta tikka 33 ms bor. Aslahalar hakami ham shu ichida, tarmoqqa yuborish kirmaydi.
+8 bot, sekundiga 30 tik: o‘rtacha 0.11 ms, 99% i 0.23 ms dan kam, eng ko‘pi 2.9 ms. Bitta tikka 33 ms bor. Aslahalar hakami ham shu ichida, tarmoqqa yuborish kirmaydi.

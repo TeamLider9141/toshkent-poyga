@@ -1,4 +1,4 @@
-// Mashinalar tengligi: avtopilot har mashinada trassani aylanadi. Vaqtlar bir-biridan 2 foizdan ko‘p farq qilmasin.
+// Aylana vaqtlari: avtopilot har mashinada trassani aylanadi. Klasslar orasidagi farqni klass.test.mjs tekshiradi.
 import { Mashina } from '../umumiy/fizika.js'; import { MASHINALAR } from '../umumiy/mashinalar.js';
 import { YOL, UZUNLIK, nuqta, yaqin } from '../umumiy/yol.js'; import { haydovchi } from './avtopilot.mjs';
 export function aylana(tur, jasorat, fps = 60) {

@@ -12,3 +12,5 @@ Dvigatel ovozlari haqiqiy mashinadan yozib olinmagan. Ular [Firing Order](https:
 | `italia.wav` | yassi valli V8 |
 
 Dvigatel sozlamalari `yoz.cpp` ichida. O‘zgartirilsa, ovozlar qayta yoziladi, buyruq o‘sha faylning boshida. `royxat.js` ham shunda yangilanadi.
+
+Qolgan mashinalar alohida yozuvga ega emas: shu yozuvlarni boshqa balandlik va tiniqlikda chaladi. Qaysi mashina qaysi yozuvni ishlatishi `manba.js` da.

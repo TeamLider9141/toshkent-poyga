@@ -1,0 +1,29 @@
+Toshkent poyga
+Copyright 2026 Toshkent poyga mualliflari
+
+Bu loyihaning kodi Apache License 2.0 bo‘yicha tarqatiladi (LICENSE fayli). Litsenziya kodga, jumladan
+kodda yasalgan mashina kuzovlariga (web/gt.js, web/kuzov.js, web/gildirak.js, web/shakllar.js) tegishli.
+
+Quyidagilar Apache License 2.0 ga KIRMAYDI:
+- modellar/ papkasidagi 3D modellar. Har birining o‘z muallifi va litsenziyasi bor: modellar/MUALLIFLAR.md.
+- chiron*.glb, aventador*.glb va italia*.glb ning manbasi, muallifi va litsenziyasi NOMA’LUM. Ularni tarqatishga
+  ruxsat borligi tasdiqlanmagan. Loyihani ommaga chiqarishdan oldin litsenziyasini aniqlash yoki almashtirish kerak.
+  Bo‘ron GT g‘ildiraklarini shu aventador modelidan oladi.
+- ovozlar/ dagi dvigatel ovozlari: ovozlar/MUALLIFLAR.md va ovozlar/LITSENZIYA.txt.
+- web/ dagi Barlow shrifti: web/barlow-litsenziya.txt.
+
+Mashina va brend nomlari o‘z egalariga tegishli. Ular faqat mashinani tanib olish uchun yozilgan. Loyiha bu
+kompaniyalar bilan bog‘liq emas, ular loyihani qo‘llab-quvvatlamagan va ma’qullamagan. Kodda yasalgan kuzovlarda brend belgilari yo‘q, tayyor modellarda esa bo‘lishi mumkin.
+
+---
+
+Toshkent poyga
+Copyright 2026 The Toshkent poyga authors
+
+The Apache License 2.0 (see LICENSE) covers the source code, including the car bodies generated in code.
+It does NOT cover the 3D models in modellar/, which have their own licences (modellar/MUALLIFLAR.md).
+The origin, author and licence of chiron*.glb, aventador*.glb and italia*.glb are UNKNOWN; permission to
+redistribute them has not been established. Engine sounds and the Barlow font also have their own licences.
+
+Car and brand names belong to their respective owners. They are used only to identify the cars and imply no
+affiliation with, or endorsement by, those owners.

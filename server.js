@@ -2,7 +2,7 @@
 // Har mashinani egasining qurilmasi hisoblaydi (boshqaruvda kechikish yo‘q), aylana va marra hisobini esa server yuritadi.
 import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import zlib from 'node:zlib';
 import { randomInt, randomBytes } from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { WebSocketServer } from 'ws';
-import { MASHINALAR, RANGLAR } from './umumiy/mashinalar.js'; import { UZUNLIK, yaqin, startJoy, yolTanla } from './umumiy/yol.js'; import { ZONALAR, ASOSIY_ZONA } from './umumiy/zonalar.js'; import { HOLAT, VAQT, BIR, HAMMA, HZ, KOD, oqi } from './umumiy/tarmoq.js'; import { Jang } from './jang.js'; import { Botlar } from './bot.js'; import { DARAJALAR, ASOSIY_DARAJA, botMosla } from './umumiy/bot.js';
+import { MASHINALAR, RANGLAR } from './umumiy/mashinalar.js'; import { klassga, klassmi, mashinami } from './umumiy/klass.js'; import { UZUNLIK, yaqin, startJoy, yolTanla } from './umumiy/yol.js'; import { ZONALAR, ASOSIY_ZONA } from './umumiy/zonalar.js'; import { HOLAT, VAQT, BIR, HAMMA, HZ, KOD, oqi } from './umumiy/tarmoq.js'; import { Jang } from './jang.js'; import { Botlar } from './bot.js'; import { DARAJALAR, ASOSIY_DARAJA, botMosla } from './umumiy/bot.js';
 
 const PORT = +(process.env.PORT ?? 3200), ILDIZ = path.dirname(fileURLToPath(import.meta.url)), ENG_KOP = 8, XONALAR = 300, AYLANALAR = [1, 2, 3, 5];
 const KUTISH = 4500, MARRADAN_KEYIN = 45e3, BOT_KUTISH = 8e3, JOY_SAQLASH = 25e3, BOSH_XONA = 20 * 60e3, ENG_TEZ = 95;
@@ -50,7 +50,7 @@ const xato = (ws, m) => yubor(ws, { t: 'xato', m });
 const ismTozala = s => String(s ?? '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 function royxat(X) {
   if (X.holat !== 'poyga') botMosla(X);
-  X.vaqt = hozir(); hammaga(X, { t: 'xona', kod: X.kod, daraja: X.daraja, bosh: X.bosh, holat: X.holat, aylana: X.aylana, zona: X.zona, oy: X.oy.map(o => ({ id: o.id, ism: o.ism, mashina: o.mashina, gt: o.gt, rang: o.rang, tayyor: o.tayyor, aloqa: !!o.ws || o.bot, bot: o.bot, ping: o.ping, poygada: o.poygada })) });
+  X.vaqt = hozir(); hammaga(X, { t: 'xona', kod: X.kod, daraja: X.daraja, bosh: X.bosh, holat: X.holat, aylana: X.aylana, zona: X.zona, klass: X.klass, oy: X.oy.map(o => ({ id: o.id, ism: o.ism, mashina: o.mashina, gt: o.gt, rang: o.rang, tayyor: o.tayyor, aloqa: !!o.ws || o.bot, bot: o.bot, ping: o.ping, poygada: o.poygada })) });
 }
 const boshRang = (X, xoh, oz) => { const band = new Set(X.oy.filter(o => o !== oz && !(o.bot && X.holat !== 'poyga')).map(o => o.rang)); return RANGLAR.includes(xoh) && !band.has(xoh) ? xoh : RANGLAR.find(r => !band.has(r)) };
 // Botlar X.oy da odamlardan keyin turadi. Ularda ws yo‘q: “ulangan”, “tayyor” va “xona egasi” degan savollarda alohida qaraladi.
@@ -62,7 +62,8 @@ function botSoni(X, n) {
 function joyla(ws, X, m) {
   let ism = ismTozala(m.ism) || 'Haydovchi'; const band = new Set(X.oy.filter(o => !o.bot).map(o => o.ism)); if (band.has(ism)) { let n = 2; while (band.has(`${ism.slice(0, 13)} ${n}`)) n++; ism = `${ism.slice(0, 13)} ${n}` }
   let id = 0; while (X.oy.some(o => o.id === id) || (X.holat !== 'lobbi' && X.natija.has(id))) id++;// ketayotgan poygadagi raqam qayta berilmaydi
-  const o = { id, ism, mashina: Object.hasOwn(MASHINALAR, m.mashina) ? m.mashina : 'jiguli', gt: m.mashina === 'aventador' && m.gt === true, rang: null, tayyor: false, ping: null, kalit: randomBytes(12).toString('hex'), ws, bot: false, uzildi: 0, poygada: false }; o.rang = boshRang(X, m.rang, o);
+  const o = { id, ism, mashina: mashinami(m.mashina) ? m.mashina : 'jiguli', gt: m.mashina === 'aventador' && m.gt === true, rang: null, tayyor: false, ping: null, kalit: randomBytes(12).toString('hex'), ws, bot: false, uzildi: 0, poygada: false }; o.rang = boshRang(X, m.rang, o);
+  X.klass ??= MASHINALAR[o.mashina].klass; klassga(o, X.klass);// xona egasi mashinasining klassi butun xonaga; boshqa klass bilan kirgan shu klassga o‘tadi
   const b = X.oy.findIndex(q => q.bot); X.oy.splice(b < 0 ? X.oy.length : b, 0, o); ws.x = X; ws.o = o; if (X.bosh == null) X.bosh = id;
   yubor(ws, { t: 'kirdi', kod: X.kod, id, kalit: o.kalit, manzil: ws.mahalliy ? manzillar() : [] }); royxat(X);
 }
@@ -88,7 +89,7 @@ const AMAL = {
   yarat(ws, m) {
     if (ws.x) return; if (xonalar.size >= XONALAR) return xato(ws, 'Server to‘la. Birozdan keyin urinib ko‘ring.');
     let kod; do kod = String(randomInt(10 ** KOD)).padStart(KOD, '0'); while (xonalar.has(kod));
-    const X = { kod, bosh: null, holat: 'lobbi', aylana: 3, zona: ASOSIY_ZONA, daraja: ASOSIY_DARAJA, oy: [], natija: new Map(), vaqt: hozir(), keyingi: 0, start: 0, muddat: 0 }; xonalar.set(kod, X); joyla(ws, X, m); if (Number.isInteger(m.botlar)) AMAL.sozla(ws, m); log(`xona ${kod}: ochildi`);
+    const X = { kod, bosh: null, holat: 'lobbi', aylana: 3, zona: ASOSIY_ZONA, klass: null, daraja: ASOSIY_DARAJA, oy: [], natija: new Map(), vaqt: hozir(), keyingi: 0, start: 0, muddat: 0 }; xonalar.set(kod, X); joyla(ws, X, m); if (Number.isInteger(m.botlar)) AMAL.sozla(ws, m); log(`xona ${kod}: ochildi`);
   },
   kir(ws, m) {
     if (ws.x) return; if (ws.xatoKod >= 12) return xato(ws, 'Juda ko‘p noto‘g‘ri kod. Bir daqiqa kuting.');
@@ -104,12 +105,12 @@ const AMAL = {
     for (const p of X.oy) if (p.bot && p.paket && p.poygada) p.yangi ??= p.paket;// marraga yetib to‘xtagan bot endi holat yubormaydi, qaytgan o‘yinchiga joyi kerak
     if (o.poygada) yubor(ws, { t: 'start', vaqt: X.start, aylana: X.aylana, zona: X.zona, joy: [...X.natija.keys()], davom: { bosib: o.bosib, n: o.n, marra: o.marra } }), yubor(ws, X.jang.manzara(o.id));// sahifa yangilangan bo‘lsa ham poyga davom etadi
   },
-  tanla(ws, m) { const { x: X, o } = ws; if (!X || o.poygada || o.tayyor) return; if (Object.hasOwn(MASHINALAR, m.mashina)) { o.mashina = m.mashina; o.gt = m.mashina === 'aventador' && m.gt === true } if (m.rang) o.rang = boshRang(X, m.rang === o.rang || !X.oy.some(q => q !== o && !(q.bot && X.holat !== 'poyga') && q.rang === m.rang) ? m.rang : o.rang, o); royxat(X) },
+  tanla(ws, m) { const { x: X, o } = ws; if (!X || o.poygada || o.tayyor) return; if (mashinami(m.mashina) && MASHINALAR[m.mashina].klass === X.klass) { o.mashina = m.mashina; o.gt = m.mashina === 'aventador' && m.gt === true } if (m.rang) o.rang = boshRang(X, m.rang === o.rang || !X.oy.some(q => q !== o && !(q.bot && X.holat !== 'poyga') && q.rang === m.rang) ? m.rang : o.rang, o); royxat(X) },
   tayyor(ws, m) { const { x: X, o } = ws; if (!X || X.holat === 'poyga') return; o.tayyor = !!m.v; royxat(X) },
-  // Xona egasi aylana sonini va zonani alohida ham, birga ham o‘zgartira oladi. Poyga paytida trassa almashmaydi.
+  // Xona egasi aylana soni, zona va klassni alohida ham, birga ham o‘zgartira oladi. Klass almashsa mashinasi o‘zgarganlar qayta “tayyor” bosadi. Poyga paytida trassa almashmaydi.
   sozla(ws, m) {
-    const { x: X, o } = ws; if (!X || X.bosh !== o.id || X.holat === 'poyga') return; const a = AYLANALAR.includes(m.aylana), z = typeof m.zona === 'string' && Object.hasOwn(ZONALAR, m.zona), b = Number.isInteger(m.botlar), d = typeof m.daraja === 'string' && Object.hasOwn(DARAJALAR, m.daraja); if (!a && !z && !b && !d) return;
-    if (b) botSoni(X, m.botlar); if (d) X.daraja = m.daraja; if (a) X.aylana = m.aylana; if (z) X.zona = m.zona; royxat(X);
+    const { x: X, o } = ws; if (!X || X.bosh !== o.id || X.holat === 'poyga') return; const a = AYLANALAR.includes(m.aylana), z = typeof m.zona === 'string' && Object.hasOwn(ZONALAR, m.zona), b = Number.isInteger(m.botlar), d = typeof m.daraja === 'string' && Object.hasOwn(DARAJALAR, m.daraja), k = klassmi(m.klass) && m.klass !== X.klass; if (!a && !z && !b && !d && !k) return;
+    if (b) botSoni(X, m.botlar); if (d) X.daraja = m.daraja; if (a) X.aylana = m.aylana; if (z) X.zona = m.zona; if (k) { X.klass = m.klass; for (const p of X.oy) if (!p.bot && klassga(p, X.klass)) p.tayyor = false } royxat(X);
   },
   boshla(ws) {
     const { x: X, o } = ws; if (!X || X.bosh !== o.id || X.holat === 'poyga') return; yolTanla(X.zona);

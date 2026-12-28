@@ -8,4 +8,14 @@ Quyidagi uchta model Sketchfab’dan, litsenziyasi [CC BY 4.0](https://creativec
 | `bmw*.glb` | [BMW M4csl](https://sketchfab.com/3d-models/bmw-m4csl-b53782a00cc240a191d5d7d005af1423) | [Mpgs Studios](https://sketchfab.com/mpgs.studio) |
 | `batmobil*.glb` | [Batmobile Jet Car (1989)](https://sketchfab.com/3d-models/batmobile-jet-car-1989-2e82d07ed190408e95cdb406c44aefec) | [kulonee](https://sketchfab.com/ynesolefru) |
 
-`chiron*.glb`, `aventador*.glb` va `italia*.glb` modellarining manbasi, muallifi va litsenziyasi hali yozilmagan.
+`chiron*.glb`, `aventador*.glb` va `italia*.glb` modellarining manbasi, muallifi va litsenziyasi noma’lum. Ular Apache 2.0 ga ham, boshqa ochiq litsenziyaga ham kirmaydi: tarqatishga ruxsat borligi tasdiqlanmagan. Loyihani ommaga chiqarishdan oldin manbasini topish yoki almashtirish kerak.
+
+## Kodda yasalgan kuzovlar
+
+Bu mashinalarning tayyor modeli yo‘q, tashqi manba ham ishlatilmagan. Kuzovni `web/kuzov.js` va `web/gildirak.js` o‘yin ochilganda `web/shakllar.js` dagi o‘lchamlardan quradi. Muallifi: Toshkent poyga mualliflari, litsenziyasi Apache 2.0 (kod bilan birga).
+
+Daewoo Nexia, Daewoo Matiz, Daewoo Damas, Toyota Supra, Nissan Skyline GT-R, Subaru Impreza WRX, Porsche 911, Audi R8, McLaren P1, Koenigsegg Agera.
+
+Bo‘ron GT kuzovi `web/gt.js` da yasalgan, g‘ildiraklari esa `aventador.glb` dan olinadi.
+
+Mashina va brend nomlari o‘z egalariga tegishli. Loyiha ular bilan bog‘liq emas.

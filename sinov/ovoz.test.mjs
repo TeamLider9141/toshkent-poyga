@@ -1,9 +1,10 @@
 // Dvigatel ovozlari: har mashinaga fayl bor, halqalar butun va choksiz, server ularni beradi.
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { DVIGATEL, CHASTOTA } from '../ovozlar/royxat.js'; import { MASHINALAR } from '../umumiy/mashinalar.js'; import { yoq } from './mijoz.mjs'; import { Mashina } from '../umumiy/fizika.js'; import { YOL, nuqta, yangiTegish } from '../umumiy/yol.js';
+import { DVIGATEL, CHASTOTA } from '../ovozlar/royxat.js'; import { MASHINALAR } from '../umumiy/mashinalar.js'; import { MANBA } from '../ovozlar/manba.js'; import { yoq } from './mijoz.mjs'; import { Mashina } from '../umumiy/fizika.js'; import { YOL, nuqta, yangiTegish } from '../umumiy/yol.js';
 const oqi = tur => fs.readFileSync(new URL(`../ovozlar/${tur}.wav`, import.meta.url));
 test('har mashinaning o‘z ovozi bor, butun aylanish oralig‘ini qoplaydi', () => {
-  assert.deepEqual(Object.keys(DVIGATEL).sort(), Object.keys(MASHINALAR).sort());
+  // Yozuvi yo‘q mashina boshqasinikini chaladi, lekin har birining dvigateli, balandligi yoki tiniqligi boshqacha.
+  const xil = Object.keys(MASHINALAR).map(t => { const m = MANBA[t]; assert.ok(m && m[0] in DVIGATEL && m[3], t); const a = DVIGATEL[m[0]].map(h => h[0]); assert.ok(MASHINALAR[t].aylMax * m[1] < Math.max(...a) * 1.45, `${t}: juda baland`); return m.join() }); assert.equal(new Set(xil).size, xil.length);
   for (const tur in DVIGATEL) for (const gaz of [1, 0]) {
     const a = DVIGATEL[tur].filter(h => h[1] === gaz).map(h => h[0]); assert.deepEqual(a, [...a].sort((x, y) => x - y), `${tur}: aylanish tartibi`);
     assert.ok(a.length >= 5 && a[0] < 1100 && a.at(-1) > MASHINALAR[tur].aylMax * .9, `${tur}: ${a[0]}..${a.at(-1)}`);
