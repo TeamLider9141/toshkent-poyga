@@ -21,7 +21,8 @@ export function gildirak(q, t, muhit, uzoq) {
     if (!uzoq) aylan([[R * .8, -h * .1], [R * .79, -h * .02], [R * .4, -h * .02], [R * .36, h * .02], [0, h * .02]], 'disk', 0x4c4f54);
   }
   const chiq = [], ag = e => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(e.p.map((v, i) => i % 3 === 2 ? v * t : v), 3)); g.setAttribute('normal', new T.Float32BufferAttribute(e.n.map((v, i) => i % 3 === 2 ? v * t : v), 3)); g.setAttribute('color', new T.Float32BufferAttribute(e.c, 3)); g.setIndex(t > 0 ? e.ind : e.ind.map((_, i, a) => a[i - i % 3 + [0, 2, 1][i % 3]])); return g };
-  if (uzoq) { const e = bor.shina, b = e.p.length / 3; for (const k of ['p', 'n', 'c']) e[k].push(...bor.disk[k]); e.ind.push(...bor.disk.ind.map(i => i + b)); return [new T.Mesh(ag(e), mat('uzoq', muhit))] }
+  // Uzoqdagi disk yaqindagidek to‘q: model almashganda g‘ildirak oqarib ketmasin.
+  if (uzoq) { const e = bor.shina, b = e.p.length / 3; bor.disk.c = bor.disk.c.map(k => k * .5); for (const k of ['p', 'n', 'c']) e[k].push(...bor.disk[k]); e.ind.push(...bor.disk.ind.map(i => i + b)); return [new T.Mesh(ag(e), mat('uzoq', muhit))] }
   chiq.push(new T.Mesh(ag(bor.shina), mat('shina', muhit)), new T.Mesh(ag(bor.disk), mat('disk', muhit)));
   if (q.support && D.tur !== 'temir') { const e = yangi(), g = new T.TorusGeometry(R * .66, R * .14, 8, 10, .95).scale(1, 1, .42 * .03 / .03).rotateZ(2.65).translate(0, 0, h * .02); qosh(e, g, q.support); chiq.push(new T.Mesh(ag(e), mat('support', muhit))) }
   return chiq;

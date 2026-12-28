@@ -85,6 +85,10 @@ export function gt(asos,envMap) {
   for(let i=1;i<=9;i++) { const e=.16*Math.sin(i/9*Math.PI/2); xlar.push(2.2+e); xlar.unshift(-2.2-e) }
   // Kuzov yonining (x, y) nuqtadagi tashqi yuzasi.
   const yon=(x,y)=>{ const q=ring(x,1); let i=1; while(i<12&&q[i][1]<y) i++; const [,y0,z0]=q[i-1],[,y1,z1]=q[i]; return z0+(z1-z0)*Math.max(0,Math.min(1,(y-y0)/(y1-y0||1))) };
+  // Kuzov tepasining (x, z) nuqtadagi balandligi.
+  const tepa=(x,z)=>{ const q=ring(x,1); let i=q.length-2; while(i>13&&q[i][2]<z) i--; const [,y0,z0]=q[i],[,y1,z1]=q[i+1]; return y0+(y1-y0)*Math.max(0,Math.min(1,(z0-z)/(z0-z1||1))) };
+  // Eshik va qopqoq choklari: P nuqtalar bo‘ylab w enli ingichka tasma, f nuqtani yuzaga qo‘yadi.
+  const chok=(P,w,f)=>strip(trim,silliq(P,5).map(([a,b],i,q)=>{ const [c,d]=q[Math.max(0,i-1)],[e,h]=q[Math.min(q.length-1,i+1)],l=Math.hypot(e-c,h-d)||1; return [-1,1].map(s=>f(a-(h-d)/l*w*s,b+(e-c)/l*w*s)) }));
   for(const t of [-1,1]) {
     const rows=xlar.map(x=>ring(x,t)),yig=(row,k)=>row.map(([x,y,z])=>[x,.4+(y-.4)*k,z*k]),K=[.94,.86,.74,.6,.45,.3,.15,0];
     // Old va orqa yuza shu to‘rning davomi: hamma nuqta asta o‘rtaga yig‘iladi.
@@ -107,6 +111,12 @@ export function gt(asos,envMap) {
     strip(paint,windows.slice(0,A+1),t<0); strip(glass,windows.slice(A,L+1),t<0);
     // Tom chetidagi ingichka ustun.
     strip(paint,cabin.map(([x,h,w])=>Array.from({length:5},(_,i)=>{ const a=i/4*Math.PI; return [x,h-.056+.017*Math.sin(a),t*(w+.004+.024*Math.cos(a))] })),t>0);
+    const yonda=(x,y)=>[x,y,t*(yon(x,y)+.004)],ustda=(x,z)=>[x,tepa(x,z)+.005,t*z];
+    chok([[.79,.7],[.83,.55],[.79,.38],[.7,.225]],.0045,yonda); chok([[.7,.225],[.2,.215],[-.42,.225]],.0045,yonda); chok([[-.5,.705],[-.53,.6],[-.52,.52]],.0045,yonda);
+    chok([[1.13,.7],[1.5,.6],[1.85,.52],[2.06,.4],[2.1,.2],[2.1,0]],.0045,ustda);
+    // Kapotdagi issiq havo tirqishlari.
+    for(let i=0;i<3;i++) chok([[1.42+.12*i,.17],[1.4+.12*i,.3],[1.34+.12*i,.43]],.021,ustda);
+    box(trim,.14,.625,t*1.003,.17,.026,.012);
     // Ko‘zgular, havo yo‘li, yon yubka.
     box(trim,.55,.865,t*.96,.05,.043,.24,.05);
     part(paint,new T.SphereGeometry(1,14,9).scale(.127,.063,.143).translate(.55,.91,t*1.109));
