@@ -178,8 +178,9 @@ void main(){
 const gumbazFrag = SHOVQIN + `
 uniform float f,kuch;uniform vec3 c;varying vec3 n,e,p;
 void main(){ if(p.y<-.02) discard; float r=1.-abs(dot(n,e)), s=1.-f, y=p.y, b=atan(p.z,p.x);
+  float yaq=smoothstep(3.,11.,1./gl_FragCoord.w);// qobiq kameradan o‘tayotganda butun ekran oqarib ketmasin
   float v=tola(vec2(b*.32,y*.6-vaqt*.5),.014); if(gl_FrontFacing) v+=tola(vec2(b*.64+.3,y*1.1+vaqt*.35),.01)*.6;
-  float a=(dar(r,3.)*1.7+v*.55*(.25+r)+exp(-max(y,0.)*9.)*.8)*(gl_FrontFacing?1.:.6); gl_FragColor=vec4(mix(c,vec3(3.),dar(r,8.)*.7+clamp(v-.8,0.,.6))*a*s*s*kuch,0.);${OXIR}}`;
+  float a=(dar(r,3.)*1.7+v*.55*(.25+r)+exp(-max(y,0.)*9.)*.8)*(gl_FrontFacing?1.:.6); gl_FragColor=vec4(mix(c,vec3(3.),dar(r,8.)*.7+clamp(v-.8,0.,.6))*a*s*s*kuch*yaq,0.);${OXIR}}`;
 const yadroFrag = SHOVQIN + `
 uniform vec3 c;varying vec3 n,e,p;
 void main(){ float r=abs(dot(n,e)), b=atan(p.z,p.x)*.318, w=p.y*.5; vec2 u=vec2(b+w*.8-vaqt*.9,w-vaqt*.35);
