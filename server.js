@@ -52,7 +52,7 @@ const xonalar = new Map();
 const yubor = (ws, m) => { if (ws?.readyState === 1) ws.send(typeof m === 'string' ? m : JSON.stringify(m)) };
 const hammaga = (X, m) => { const s = JSON.stringify(m); for (const o of X.oy) yubor(o.ws, s) };
 const xato = (ws, m) => yubor(ws, { t: 'xato', m });
-const ismTozala = s => String(s ?? '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+const ismTozala = s => (typeof s === 'string' ? s : '').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 function royxat(X) {
   if (X.holat !== 'poyga') botMosla(X);
   X.vaqt = hozir(); hammaga(X, { t: 'xona', kod: X.kod, daraja: X.daraja, bosh: X.bosh, holat: X.holat, aylana: X.aylana, zona: X.zona, klass: X.klass, oy: X.oy.map(o => ({ id: o.id, ism: o.ism, mashina: o.mashina, gt: o.gt, rang: o.rang, tayyor: o.tayyor, aloqa: !!o.ws || o.bot, bot: o.bot, ping: o.ping, poygada: o.poygada })) });

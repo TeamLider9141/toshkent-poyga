@@ -1,6 +1,6 @@
 // Bir necha haqiqiy odam: uzilish, sahifani yangilash, egasi ketishi, tayyor bo‘lmagan mehmon, kutish vaqti va buzuq xabarlar.
 import { describe, test } from 'node:test'; import assert from 'node:assert/strict'; import WebSocket from 'ws';
-import { yoq, Mijoz, kut, hozir } from './mijoz.mjs'; import { nuqta, startJoy, UZUNLIK } from '../umumiy/yol.js'; import { BUYUMLAR } from '../umumiy/qurol.js'; import { yoz } from '../umumiy/tarmoq.js';
+import { yoq, Mijoz, kut, hozir } from './mijoz.mjs'; import { YOL, nuqta, startJoy, UZUNLIK } from '../umumiy/yol.js'; import { BUYUMLAR } from '../umumiy/qurol.js'; import { yoz, oqi, Uzoq, Soat } from '../umumiy/tarmoq.js'; import { Mashina } from '../umumiy/fizika.js'; import { haydovchi } from './avtopilot.mjs'; import { urug } from './bot-poyga.mjs';
 
 const muhit = async (t, e = {}) => { Object.assign(process.env, e); const s = await yoq(); for (const k in e) delete process.env[k]; s.mij = []; t.after(() => { for (const m of s.mij) { clearInterval(m.yurish); m.ws.terminate() } s.p.kill() }); return s };
 const kir = async (s, m, k) => { const c = new Mijoz(s.port, k); s.mij.push(c); await c.ochiq; const q = c.kutish(x => x.t === 'kirdi' || x.t === 'yopiq' || x.t === 'xato'); c.yubor(m); c.javob = await q; await c.vaqt(4); return c };
@@ -73,6 +73,16 @@ test('buzuq xabarlar: server yiqilmaydi, jurnalga xato to‘lmaydi, boshqalar o�
     for (let i = 0; i < 90; i++) { const r = i % 3; w.send(r === 0 ? Buffer.from(Array.from({ length: Math.floor(Math.random() * 40) }, (_, j) => j ? Math.random() * 256 : tas([1, 2, 3, 9]))) : r === 1 ? tas(['', '{', 'null', '[]', '"', '1e9', '\0']) : JSON.stringify({ t: tas(A), kod: tas(Q), kalit: tas(Q), ism: tas(Q), mashina: tas(Q), rang: tas(Q), klass: tas(Q), zona: tas(Q), botlar: tas(Q), aylana: tas(Q), daraja: tas(Q), i: tas(Q), nish: tas(Q), v: tas(Q), gt: tas(Q) })) }
     if (k === 5) w.send(Buffer.alloc(5000)); await kut(40); w.terminate();
   }
-  const w = await kir(s, { t: 'kir', kod: { toString: 1 } }); assert.match(w.javob.m, /yo‘q/); await kut(1000); assert.equal(s.p.exitCode, null); assert.doesNotMatch(s.jurnal(), /Error/); assert.ok(c[1].bosib.get(c[0].id) > 60); assert.equal(c[0].ws.readyState, 1);
+  const w = await kir(s, { t: 'kir', kod: { toString: 1 } }); assert.match(w.javob.m, /yo‘q/); const w2 = await kir(s, { t: 'yarat', ism: { toString: 1 } }); assert.equal(w2.xona.oy[0].ism, 'Haydovchi'); await kut(1000); assert.equal(s.p.exitCode, null); assert.doesNotMatch(s.jurnal(), /Error/); assert.ok(c[1].bosib.get(c[0].id) > 60); assert.equal(c[0].ws.readyState, 1);
 });
+});
+
+// Tarmoqsiz, sun’iy vaqtda: bir xil yo‘l, bir xil yo‘qotishlar.
+test('sekin va yo‘qotishli Wi-Fi: raqib mashina sakramaydi, soat silliq tuzatiladi', () => {
+  const tas = urug(7), m = new Mashina('aventador', YOL), n = nuqta(-6, -3), h = haydovchi(m.p, .85), iz = [], pk = [], u = new Uzoq(), farq = [], tit = []; m.qoy(n.x, n.z, n.yaw); let bor = 0, e = null;
+  for (let i = 0; i < 8000; i++) { const k = h(m); m.kadr(k, .005); const q = m.korinish(); iz.push(q); if (i % 7 === 0) { bor = Math.max(bor, i * 5 + 110 + tas() * 60 + (tas() < .03 ? 200 + tas() * 200 : 0)); pk.push([bor, oqi(new DataView(yoz(m, k, i * 5, 0)), 1)]) } }
+  for (let i = 0, j = 0; i < iz.length; i += 2) { while (pk[j]?.[0] <= i * 5) u.qabul(pk[j++][1], i * 5); if (i < 600) continue; const k = u.korinish(i * 5), q = iz[i]; farq.push(Math.hypot(k.x - q.x, k.z - q.z)); if (e) tit.push(Math.hypot(k.x - e.k.x - q.x + e.q.x, k.z - e.k.z - q.z + e.q.z)); e = { k, q } }
+  const f = (a, p) => a.sort((x, y) => x - y)[Math.floor(a.length * p)]; assert.ok(f(farq, .95) < 1, `farq ${f(farq, .95)} m`); assert.ok(f(tit, .99) < .08, `sakrash ${f(tit, .99)} m`);
+  const s = new Soat(); for (let i = 0; i < 12; i++) s.qosh(i * 100, i * 100 + 5030, i * 100 + 60); assert.equal(Math.round(s.hozir(1200)), 6200); s.qosh(1300, 6320, 1320);// aniqroq o‘lchov 10 ms farq topdi
+  const a = s.hozir(1320), b = s.hozir(1336); assert.ok(b - a > 15 && b - a < 17, `soat bir kadrda ${b - a} ms yurdi`); s.qosh(2000, 95e3, 2010); assert.ok(Math.abs(s.hozir(2010) - 95005) < 30, 'uxlab turgan telefon soati darrov tuzaladi');
 });

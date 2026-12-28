@@ -28,10 +28,11 @@ export function oqiJism(d) {
 const bur = a => Math.atan2(Math.sin(a), Math.cos(a));
 // Raqib mashina. Paket kelganda u allaqachon eski, shuning uchun holat hozirgi vaqtgacha davom ettiriladi
 // (tezlik, tezlanish va burilish bilan). Yangi paket farq qilsa, farq birdan emas, 0,1 s ichida yo‘qoladi.
+// Wi-Fi to‘xtab qolgandan keyin farq bir necha metr bo‘ladi: u sekinroq (0,5 s gacha) yopiladi, aks holda mashina otilib ketgandek ko‘rinadi.
 export class Uzoq {
-  constructor() { this.s = null; this.xx = this.xz = this.xy = 0; this.tx = 0; this.a = 0; this.vx = this.vz = this.r = 0 }
+  constructor() { this.s = null; this.xx = this.xz = this.xy = 0; this.tx = 0; this.tau = 100; this.a = 0; this.vx = this.vz = this.r = 0 }
   _bash(t) {
-    const s = this.s; let T = Math.max(0, (t - s.t) / 1000); if (T > 0.4) T = 0.4 + 0.25 * (1 - Math.exp(-(T - 0.4) / 0.25));// uzoq jim qolsa, sekin to‘xtaydi
+    const s = this.s; let T = Math.max(0, (t - s.t) / 1000); if (T > 0.7) T = 0.7 + 0.3 * (1 - Math.exp(-(T - 0.7) / 0.3));// uzoq jim qolsa, sekin to‘xtaydi. 0,7 s: yo‘qolgan bitta paketni TCP qayta yuborguncha yetadi
     const v0 = Math.hypot(s.vx, s.vz), f0 = Math.atan2(-s.vz, s.vx), v = Math.max(0, v0 + this.a * T), o = (v0 + v) / 2, w = v0 > 2 ? this.w : 0, f = f0 + w * T / 2;
     const q = Math.abs(w * T) > 1e-3 ? Math.sin(w * T / 2) / (w * T / 2) : 1;
     return { x: s.x + Math.cos(f) * o * T * q, z: s.z - Math.sin(f) * o * T * q, yaw: s.yaw + (Math.abs(s.r) < 3 ? s.r : 0) * T, vx: Math.cos(f0 + w * T) * v, vz: -Math.sin(f0 + w * T) * v };
@@ -44,14 +45,19 @@ export class Uzoq {
       this.a = Math.max(-16, Math.min(12, (v2 - v1) / d)); this.w = v1 > 2 && v2 > 2 ? Math.max(-2.5, Math.min(2.5, bur(Math.atan2(-s.vz, s.vx) - Math.atan2(-e.vz, e.vx)) / d)) : 0;
     } else { this.a = 0; this.w = 0 }
     this.s = s; const p = this._bash(t);
-    if (kor && s.sakrash === e.sakrash && Math.hypot(kor.x - p.x, kor.z - p.z) < 12) { this.xx = kor.x - p.x; this.xz = kor.z - p.z; this.xy = bur(kor.yaw - p.yaw); this.tx = t } else this.xx = this.xz = this.xy = 0;
+    if (kor && s.sakrash === e.sakrash && Math.hypot(kor.x - p.x, kor.z - p.z) < 12) { this.xx = kor.x - p.x; this.xz = kor.z - p.z; this.xy = bur(kor.yaw - p.yaw); this.tx = t; this.tau = 100 + Math.min(400, 150 * Math.max(0, Math.hypot(this.xx, this.xz) - .2)) } else this.xx = this.xz = this.xy = 0;
   }
-  korinish(t) { const p = this._bash(t), f = Math.exp(-(t - this.tx) / 100); p.x += this.xx * f; p.z += this.xz * f; p.yaw += this.xy * f; return p }
+  korinish(t) { const p = this._bash(t), f = Math.exp(-(t - this.tx) / this.tau); p.x += this.xx * f; p.z += this.xz * f; p.yaw += this.xy * f; return p }
 }
 
-// Server soatini topish: eng tez javob kelgan o‘lchov eng ishonchlisi.
+// Server soatini topish: eng tez javob kelgan o‘lchov eng ishonchlisi. Farq keyin asta tuzatiladi, aks holda hamma raqib birdan sakraydi.
 export class Soat {
-  constructor() { this.o = []; this.farq = 0; this.ping = 0 }
-  qosh(ketdi, server, keldi) { this.o.push({ r: keldi - ketdi, f: server - (ketdi + keldi) / 2 }); if (this.o.length > 12) this.o.shift(); const b = this.o.reduce((a, c) => c.r < a.r ? c : a); this.farq = b.f; const l = this.o.slice(-4).map(x => x.r).sort((a, c) => a - c); this.ping = l[l.length >> 1] }
-  hozir(t) { return t + this.farq }
+  constructor() { this.o = []; this.farq = 0; this.nish = 0; this.ping = 0; this.t = null }
+  qosh(ketdi, server, keldi) {
+    const y = { r: keldi - ketdi, f: server - (ketdi + keldi) / 2 };
+    if (this.o.some(a => Math.abs(a.f - y.f) > (a.r + y.r) / 2 + 20)) this.o = [];// bunday farq mumkin emas: qurilma uxlab qolgan, soati to‘xtagan
+    this.o.push(y); if (this.o.length > 30) this.o.shift(); this.nish = this.o.reduce((a, c) => c.r < a.r ? c : a).f; if (this.o.length < 8 || Math.abs(this.nish - this.farq) > 200) this.farq = this.nish;
+    const l = this.o.slice(-4).map(x => x.r).sort((a, c) => a - c); this.ping = l[l.length >> 1];
+  }
+  hozir(t) { if (this.t != null && t > this.t) { const q = (t - this.t) * .05; this.farq += Math.max(-q, Math.min(q, this.nish - this.farq)) } if (this.t == null || t > this.t) this.t = t; return t + this.farq }
 }

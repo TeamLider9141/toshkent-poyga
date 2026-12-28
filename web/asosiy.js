@@ -18,7 +18,7 @@ const yubor = m => { if (ws?.readyState === 1 && !(m instanceof ArrayBuffer && w
 function vaqtSora() { const v = new DataView(new ArrayBuffer(9)); v.setUint8(0, VAQT); v.setFloat64(1, performance.now(), true); yubor(v.buffer) }
 function aloqa(m) { if (m) $('aloqa').textContent = m; $('aloqa').classList.toggle('bor', !!m) }
 function ulan(birinchi) {
-  const w = ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`); w.binaryType = 'arraybuffer'; const farq = soat.farq; soat = new Soat(); soat.farq = farq; jimlik = 0;// qayta ulanganda birinchi javobgacha eski soat yuradi
+  const w = ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`); w.binaryType = 'arraybuffer'; const farq = soat.farq; soat = new Soat(); soat.farq = soat.nish = farq; jimlik = 0;// qayta ulanganda birinchi javobgacha eski soat yuradi
   w.onopen = () => { if (ws !== w) return; qaytish = 0; yubor(birinchi); for (let i = 0; i < 8; i++) setTimeout(vaqtSora, i * 60) };
   w.onmessage = e => { jimlik = 0; if (ws === w) typeof e.data === 'string' ? xabar(JSON.parse(e.data)) : ikkilik(e.data) };
   w.onclose = () => uzildi(w);

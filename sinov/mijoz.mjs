@@ -4,9 +4,10 @@ import { Mashina } from '../umumiy/fizika.js'; import { YOL, nuqta, startJoy } f
 export const kut = ms => new Promise(r => setTimeout(r, ms)), hozir = () => performance.now();
 export const yoq = () => new Promise((ok, no) => { const p = spawn(process.execPath, [fileURLToPath(new URL('../server.js', import.meta.url))], { env: { ...process.env, PORT: '0' } }); let s = ''; p.stdout.on('data', d => { s += d; const m = s.match(/localhost:(\d+)/); if (m) ok({ port: +m[1], p, jurnal: () => s }) }); p.stderr.on('data', d => { s += d; process.stderr.write(d) }); p.on('exit', c => no(new Error('server to‘xtadi: ' + c + s))) });
 export class Mijoz {
-  constructor(port, { ping = 0, tebr = 0 } = {}) {
-    this.k = { ping, tebr }; this.soat = new Soat(); this.uzoq = new Map(); this.kel = []; this.kutuv = []; this.bosib = new Map(); this.bayt = 0; this.paket = 0;
-    const nav = () => { let oxir = 0; return f => { const t = Math.max(oxir, hozir() + ping / 2 + Math.random() * tebr); oxir = t; t - hozir() < 0.5 ? f() : setTimeout(f, t - hozir()) } };
+  constructor(port, { ping = 0, tebr = 0, yoqot = 0 } = {}) {
+    this.k = { ping, tebr, yoqot }; this.soat = new Soat(); this.uzoq = new Map(); this.kel = []; this.kutuv = []; this.bosib = new Map(); this.bayt = 0; this.paket = 0;
+    // yo‘qolgan paket TCP da qayta yuborilguncha hammasini to‘xtatib turadi
+    const nav = () => { let oxir = 0; const q = []; return f => { const t = Math.max(oxir, hozir() + ping / 2 + Math.random() * tebr + (Math.random() < yoqot ? 200 + Math.random() * 200 : 0)); oxir = t; q.push(f); setTimeout(() => q.shift()(), t - hozir()) } };
     this.ket = nav(); const kirish = nav(); this.ws = new WebSocket(`ws://127.0.0.1:${port}/ws`); this.ws.binaryType = 'arraybuffer';
     this.ochiq = new Promise((ok, no) => { this.ws.on('open', ok); this.ws.on('error', no) }); this.ws.on('message', (d, b) => kirish(() => this.qabul(d, b)));
   }
