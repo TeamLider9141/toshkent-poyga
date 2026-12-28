@@ -37,8 +37,9 @@ export class Sahna {
       g.fillStyle=q; g.fillRect(-1,-1,2,2);
     });
     this.tomchi=yomgir();
-    this.soyaT=rasm(128,64,(g,w,h)=>{
-      g.fillStyle='white'; g.filter='blur(5px)'; g.fillRect(11,8,w-22,h-16);
+    this.soyaT=rasm(256,128,(g,w,h)=>{
+      g.fillStyle='white'; // keng yumshoq soya va kuzov tagidagi zich soya: mashina yo‘lda suzib turgandek ko‘rinmaydi
+      g.filter='blur(10px)'; g.globalAlpha=.6; g.fillRect(15,13,w-30,h-26); g.filter='blur(4px)'; g.globalAlpha=1; g.fillRect(29,24,w-58,h-48);
     });
     this.r.shadowMap.autoUpdate = false; this.r.shadowMap.type = T.PCFShadowMap;
     this.osmon(); this.effekt(); this.kam.layers.enable(1);
@@ -165,7 +166,7 @@ export class Sahna {
     const p = MASHINALAR[tur], g = (maxsus ? this.gtModel : this._model(f)).clone(), kuz = new T.Group(), gil = []; let boyoq = null; g.updateMatrixWorld(true);
     for (const o of [...g.children]) {
       const nm = o.name; o.traverse(q => { if (q.material?.name === 'boyoq') { if (!boyoq) {
-        boyoq=f===tur?boyash(q.material,this,tur==='aventador'&&!maxsus):q.material.clone();
+        boyoq=f===tur||maxsus?boyash(q.material,this,tur==='aventador'&&!maxsus):q.material.clone();
       }
       q.material=boyoq } });
       if (nm.startsWith('gild')) {
@@ -202,7 +203,7 @@ export class Sahna {
     const maxsus=!!gt && tur==='aventador';
     const e = this.mash.get(id); if (e && e.maxsus===maxsus && e.tur === tur && e.rang === rang && e.ism === ism) return e; if (e) this.ol(id); const p = MASHINALAR[tur], g = new T.Group(), yaqinM = this._nusxa(tur, tur, rang,maxsus), uzoqM = this._nusxa(tur + '-uzoq', tur, rang, maxsus); g.add(yaqinM.G, uzoqM.G); uzoqM.G.visible = false;
     const tekis = (w, h, m, x, y) => { const q = new T.Mesh(new T.PlaneGeometry(w, h).rotateX(-Math.PI / 2), m); q.position.set(x, y, 0); q.layers.set(1); g.add(q); return q }, qo = (r, o) => new T.MeshBasicMaterial({ map: this.nurT, color: r, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, fog: false });
-    const soya = tekis(p.uzun * 1.22, p.en * 1.41, new T.MeshBasicMaterial({ map: this.soyaT, color: 0x030312, transparent: true, opacity: .96, depthWrite: false }), p.mx, .03); soya.renderOrder = 1;
+    const soya = tekis(p.uzun * 1.24, p.en * 1.46, new T.MeshBasicMaterial({ map: this.soyaT, color: 0x030312, transparent: true, opacity: .96, depthWrite: false }), p.mx, .03); soya.renderOrder = 1;
     const nur = tekis(p.uzun * 1.75, p.en * 2.5, qo(rang, .065), p.mx, .045); nur.renderOrder = 2; const fara = tekis(19, 8, qo(0xfff0cf, .3), p.mx + p.uzun / 2 + 7.5, .05); fara.renderOrder = 2;
     let yor = null; if (ism) { const mt = new T.SpriteMaterial({ depthTest: false, transparent: true, map: rasm(512, 96, (c, w, h) => { c.font = '600 54px Barlow, sans-serif'; const L = Math.min(w - 20, c.measureText(ism).width + 56), x = (w - L) / 2; c.fillStyle = 'rgba(14,20,44,.78)'; c.beginPath(); c.roundRect(x, 8, L, 78, 14); c.fill(); c.fillStyle = rang; c.fillRect(x + 14, 22, 9, 50); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ism, w / 2 + 10, 50, w - 90) }) }); yor = new T.Sprite(mt); yor.scale.set(4.2, .79, 1); yor.position.set(0, 2.35, 0); yor.renderOrder = 9; g.add(yor) }
     const lampalar=new T.Group();
