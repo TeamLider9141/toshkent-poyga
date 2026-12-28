@@ -207,3 +207,4 @@ body:not([data-tegish]) #aslahaIzoh { font-size:14px; padding:3px 10px }
 .botlar .tanlov { gap:5px } .botlar .tn { padding:7px 2px }
 em.bot { font-style:normal; font-weight:600; font-size:12px; line-height:1; margin-left:6px; padding:2px 5px 3px; border-radius:4px; background:#ffffff2e; color:var(--och) } #jadval em.bot { margin-left:0 }
 @media(max-width:640px),(max-height:740px) { #botBilan { padding:8px 12px; font-size:16px } }
+@media(max-width:640px) and (min-height:561px) { #kirish { max-height:71% } [data-ekran=kirish] #model { bottom:72.5% } }
