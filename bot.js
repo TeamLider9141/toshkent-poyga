@@ -8,10 +8,10 @@ import { BUYUMLAR, SUMKA, NITRO, TORMOZ, tasir, devorZarari, qaytishTezligi, mag
 // xato: burilishga ortiqcha tez kirish ehtimoli. silk: chiziqdan og‘ish, m. fikr: aslaha haqida necha soniyada bir o‘ylaydi. ong: aslahani o‘rinli ishlatish ehtimoli.
 // tanla: yo‘ldagi aslahalardan Nitro va Magnitni ajratib olishi, 0..1. nitro, magnit: kamida necha metr yutuq bersa ishlatadi. Darajani tezlashtirish yoki sekinlatish uchun jas va tor yetadi.
 export const MIYA = {
-  oson: { jas: .54, tor: .59, chiz: .4, reak: .70, xato: .14, silk: 1, fikr: 2.2, ong: .35, uzoq: 60, buyum: .5, tanla: 0, nitro: 22, magnit: 26 },
-  orta: { jas: .67, tor: .7, chiz: .65, reak: .45, xato: .08, silk: .6, fikr: 1.3, ong: .6, uzoq: 90, buyum: .8, tanla: .3, nitro: 18, magnit: 20 },
-  qiyin: { jas: .8, tor: .81, chiz: .88, reak: .28, xato: .04, silk: .25, fikr: .8, ong: .82, uzoq: 130, buyum: 1, tanla: .7, nitro: 14, magnit: 15 },
-  usta: { jas: .95, tor: .95, chiz: 1, reak: .16, xato: .015, silk: .1, fikr: .4, ong: .97, uzoq: 170, buyum: 1, tanla: 1, nitro: 10, magnit: 10 },
+  oson: { jas: .58, tor: .63, chiz: .4, reak: .70, xato: .14, silk: 1, fikr: 2.2, ong: .35, uzoq: 60, buyum: .5, tanla: 0, nitro: 22, magnit: 26 },
+  orta: { jas: .71, tor: .73, chiz: .65, reak: .45, xato: .08, silk: .6, fikr: 1.3, ong: .6, uzoq: 90, buyum: .8, tanla: .3, nitro: 18, magnit: 20 },
+  qiyin: { jas: .85, tor: .85, chiz: .75, reak: .28, xato: .04, silk: .25, fikr: 1.1, ong: .72, uzoq: 130, buyum: 1, tanla: .5, nitro: 14, magnit: 15 },
+  usta: { jas: 1.02, tor: .95, chiz: 1, reak: .16, xato: .015, silk: .1, fikr: .4, ong: .97, uzoq: 170, buyum: 1, tanla: 1, nitro: 10, magnit: 10 },
 };
 const QIMMAT = { nitro: 1.5, magnit: 2 };// tezlik beradigan aslahalar: tajribali haydovchi yo‘ldagi belgiga qarab shularni tanlaydi
 const G = 9.81, YOP = 1 + SHINA.magnit, MAG = YOP * .8, DOIRA = .8, CHET = 6.2, cheg = (x, a, b) => x < a ? a : x > b ? b : x, bur = a => Math.atan2(Math.sin(a), Math.cos(a)), mod = i => ((i % N) + N) % N;
