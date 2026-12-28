@@ -29,13 +29,14 @@ export class JangSahna {
     }
     const shadow=new T.MeshBasicMaterial({map:nur,color:0x07090b,transparent:true,depthWrite:false,opacity:.82});
     const ground=new T.PlaneGeometry(2.45,1.76).rotateX(-Math.PI/2);
-    this.buyum=BUYUMLAR.map((b,i)=>{
+    this.buyum=BUYUMLAR.map((_,i)=>{
       const g=new T.Group(),s=new T.Mesh(this.modellar.nitro,mat),y=new T.Mesh(ground,shadow);
       y.layers.set(1); y.position.y=.042;
-      g.add(s,y); g.position.set(b.x,0,b.z); g.rotation.y=b.yaw-Math.PI/2;
+      g.add(s,y);
       g.visible=false; this.s.add(g);
       return {g,s,y,tur:null,o:0,f:i*1.7};
     });
+    this.buyumJoyla();
     // Snaryad shakllari.
 
     const minaG=model("xavf"),minaM=mat, sharG = new T.IcosahedronGeometry(.55, 2), sharM = new T.MeshBasicMaterial({ color: 0xffd9ec, toneMapped: false, fog: false }), oqG = new T.CylinderGeometry(.09, .16, 4.2, 6).rotateZ(-Math.PI / 2), oqM = new T.MeshBasicMaterial({ color: 0xf3dcff, toneMapped: false, fog: false });
@@ -61,6 +62,8 @@ export class JangSahna {
     // Shaderlar oldindan tayyorlanadi, aks holda birinchi otishda ekran qotib olardi.
     const hid = new T.Group(); for (const t in this.yasa) hid.add(this.yasa[t]({ yurar: false })); const bel = this.buyum[0].g; bel.visible = true; hid.add(this._aura().g); hid.children.forEach(q => { q.visible = true }); this.s.add(hid); S.r.compile(this.s, S.kam); this.s.remove(hid); bel.visible = false;
   }
+  // Zona almashganda belgilar yangi trassaning qatorlariga ko‘chadi: hamma zonada soni bir xil.
+  buyumJoyla() { this.buyum.forEach(({ g }, i) => { const b = BUYUMLAR[i]; g.position.set(b.x, 0, b.z); g.rotation.y = b.yaw - Math.PI / 2 }) }
   _aura() {
     const g = new T.Group(), q = new T.Mesh(this.qalqonG, this.qalqonM), o = new T.Group(), m = new T.Group(); for (const z of [-.5, .5]) for (const [M, k] of [[this.olovM, 1.5], [this.olovM2, .7]]) { const s = new T.Sprite(M); s.position.z = z; s.scale.setScalar(k); o.add(s) }
     const h = new T.Mesh(this.halqaG, this.magM), y = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), this.magY); h.position.y = y.position.y = .06; m.add(h, y); q.renderOrder = 3; g.add(q, o, m); return { g, q, o, m };

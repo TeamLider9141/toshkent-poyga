@@ -183,3 +183,16 @@ body:not([data-tegish]) #aslahaIzoh { font-size:14px; padding:3px 10px }
 #nishon span { position: absolute; top: calc(var(--n) * .5 + 5px); translate: -50% 0; white-space: nowrap; font-weight: 700; font-size: 15px; color: #fff; text-shadow: 0 0 3px #000, 0 1px 2px #000 }
 @keyframes nishon { from { opacity: 0; transform: rotate(calc(var(--b) + 45deg)) scale(2.1) } }
 @media (prefers-reduced-motion: reduce) { #nishon i { animation: none } }
+
+/* Zona tanlash: har kartada zona osmoni ustida trassa shakli. */
+#zonalar { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-top:7px; transition:opacity .15s }
+#zonalar.kutish { opacity:.55 }
+.zn { display:grid; grid-template-rows:auto auto; padding:0 0 5px; border-radius:8px; overflow:hidden; background:#ffffff0f; border:1px solid #eefaff24; text-align:center }
+.zn svg { display:block; width:100%; height:auto }
+.zn b { font-size:13px; line-height:1.15; font-weight:700; padding:5px 2px 0; text-wrap:balance }
+.zn[aria-pressed=true] { border-color:var(--sariq); box-shadow:inset 0 0 0 1px var(--sariq); color:var(--sariq); background:#ffc52a1c }
+.zn:hover:not(:disabled) { background-color:#374962 }
+.zn:disabled { cursor:default } .zn:disabled:not([aria-pressed=true]) { opacity:.5 }
+.zona legend small { font-size:14px; font-weight:500; color:var(--och); margin-left:6px }
+#zonaIzoh { min-height:1.35em; margin-top:5px; font-size:14px; color:var(--och) }
+@media(max-width:640px),(max-width:940px) { .zn b { font-size:11px } #zonalar { gap:4px } #zonaIzoh { font-size:13px } }
