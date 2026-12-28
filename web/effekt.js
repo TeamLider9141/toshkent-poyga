@@ -79,6 +79,10 @@ void main(){
   float density = smoothstep(.12,.88,a*.66+b*.34);
   float edge = 1.-smoothstep(.02,.65+.33*density,r2);
   vec3 shade = mix(vec3(.36,.37,.46),vec3(.86,.84,.83),clamp(.54+.25*v.y+.42*(a-.5),0.,1.));
+  if (q.w>5.) {
+    vec3 hot=q.w>15.?vec3(.055,.52,2.6):vec3(2.8,.28,.023);
+    shade=mix(hot,vec3(3.2,2.8,2.),(1.-q.y)*density);
+  }
   gl_FragColor = vec4(shade,q.x*edge*(.26+1.21*density)*smoothstep(-.08,.13,height));
 }`;
 
@@ -123,6 +127,14 @@ export class Tutun {
     p.opacity = gaz ? .21*k : .61*k;
     p.angle = 6.28*Math.random();
     p.rotation = 2.4*(Math.random()-.5);
+    if (gaz===2||gaz===3) {
+      p.max=.085+t*.07; p.growth=.12; p.size=.124; p.opacity=k;
+      p.vy=.31+t*.77; p.rotation=gaz===2?9:18;
+    }
+    if (gaz===4) {
+      p.max=.24+t*.22; p.growth=.94; p.size=.29; p.opacity=.135*k;
+      p.vy=.46+t*1.27;
+    }
   }
 
   chiz(dt) {
@@ -185,16 +197,18 @@ function yoritish(tur, p) {
   g.setAttribute('kind',new T.Float32BufferAttribute(kind,1));
   const mat=new T.ShaderMaterial({
     transparent:true, depthWrite:false, side:T.DoubleSide, blending:T.AdditiveBlending,
-    uniforms:{brake:{value:0},fire:{value:0},clock:{value:0},tilt:{value:new T.Matrix3()}},
+    uniforms:{nitro:{value:0},brake:{value:0},fire:{value:0},clock:{value:0},tilt:{value:new T.Matrix3()}},
     vertexShader:`
       attribute float kind, phase;
       uniform mat3 tilt;
+      uniform float nitro;
       varying float typeId, seed;
       varying vec3 world;
       varying vec2 v;
       void main(){
         v=uv; typeId=kind; seed=phase;
         vec3 a=position;
+        if(kind==3.) a.x-=nitro*(1.-uv.x)*.68;
         if(kind==0.||kind==2.||kind==3.) a=tilt*a;
         world=(modelMatrix*vec4(a,1.)).xyz;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(a,1.);
@@ -203,17 +217,17 @@ function yoritish(tur, p) {
       varying vec2 v;
       varying float typeId, seed;
       varying vec3 world;
-      uniform float brake, fire, clock;
+      uniform float brake, fire, clock, nitro;
       void main(){
         float d=dot(v,v);
         vec3 light;
         if(typeId<.5){
           float glow=exp(-6.*d)*.68+exp(-32.*d)*.5;
-          light=vec3(1.,.075,.034)*glow*(.055+.6*brake);
+          light=vec3(1.,.075,.034)*glow*(.16+.62*brake);
         }else if(typeId<1.5){
           float pool=exp(-4.1*d)*.74+exp(-19.*v.y*v.y-2.8*v.x*v.x)*.26;
           pool*=.91+.25*v.x;
-          light=vec3(.46,.036,.021)*pool*brake;
+          light=vec3(.46,.036,.021)*pool*(.11+brake);
         }else if(typeId<2.5){
           light=fire*(vec3(1.,.25,.035)*exp(-5.*d)+vec3(.44,.57,1.)*exp(-23.*d));
         }else if(typeId<3.5){
@@ -227,6 +241,7 @@ function yoritish(tur, p) {
         }else{
           light=vec3(.52,.17,.042)*fire*exp(-4.6*d);
         }
+        if (typeId>1.5) light=mix(light,vec3(.07,.74,1.6)*length(light)*1.5,nitro);
         if(typeId==1. || typeId==4.){
           vec2 cell=floor(world.xz*39.);
           vec3 p=fract(cell.xyx*vec3(.1031,.1030,.0973));
@@ -247,7 +262,8 @@ function yoritish(tur, p) {
 export class MashinaEffekti {
   constructor(o) {
     this.m = yoritish(o.tur,o.p);
-    this.quvur = joylar[o.tur].quvur;
+    this.quvur = o.maxsus?juft(-2.52,.294,.096):joylar[o.tur].quvur;
+    this.fireTime=this.sprayTime=0;
     this.sport = ['chiron','aventador','italia','bmw'].includes(o.tur);
     this.lights=[];
     // Har bir nusxa o‘z stop materialiga ega, raqiblarniki birga yonmaydi.
@@ -273,7 +289,7 @@ export class MashinaEffekti {
     const v=Math.abs(h.tez), gaz=h.gaz||0, rpm=(h.ayl||0)/o.p.aylMax;
     const target=h.tormoz ? .6+.4*Number(h.tormoz) : h.qulf ? .68 : 0;
     this.brake=lerp(this.brake,target,1-Math.exp(-dt*(target?42:17)));
-    for (const m of this.lights) m.emissiveIntensity=.64+this.brake*4.2;
+    for (const m of this.lights) m.emissiveIntensity=1.38+this.brake*4.2;
     const shift=h.uz>this.gear && this.gaz>.64 && this.rpm>.76;
     const lift=gaz<.15 && this.gaz>.7 && this.rpm>.73;
     const launch=v>1 && v<5 && this.prevSpeed<=1 && gaz>.65;
@@ -282,15 +298,36 @@ export class MashinaEffekti {
     if (this.sport && near && h.tez>9 && (shift||lift)) this.flash=shift ? .146 : .1;
     const fire=Math.sin(Math.PI*clamp(this.flash/.16,0,1))*(.92+.08*Math.sin(scene.vaqt*129));
     const u=this.m.material.uniforms;
-    this.m.visible=near && (this.brake>.012||fire>0);
+    this.m.visible=near && (h.oz || this.brake>.012||fire>0||h.nitro>0);
     if (this.m.visible) {
       u.brake.value=this.brake;
-      u.fire.value=fire;
+      u.nitro.value=h.nitro||0;
+      u.fire.value=Math.max(fire,(h.nitro||0)*1.48);
       u.clock.value=scene.vaqt%60;
       M.og.updateMatrix();
       u.tilt.value.setFromMatrix4(M.og.matrix);
     }
     const c=Math.cos(h.yaw),s=Math.sin(h.yaw);
+    if (near && !past && (fire>.1 || h.nitro)) {
+      this.fireTime+=dt*67;
+      const n=Math.min(4,Math.floor(this.fireTime));
+      this.fireTime%=1;
+      for(let j=0;j<n;j++) for(const [x,y,z] of this.quvur) {
+        const d=x+o.p.mx-.07-Math.random()*.24;
+        scene.tutun.chiqar(h.x+d*c+z*s,y,h.z-d*s+z*c,
+          (h.vx||0)*.84-6*c,(h.vz||0)*.84+6*s,h.nitro||fire,h.nitro?3:2);
+      }
+    }
+    if (scene.obHavo && v>11 && near && !past) {
+      this.sprayTime+=dt*(scene.past?14:36);
+      const n=Math.min(3,Math.floor(this.sprayTime));
+      this.sprayTime%=1;
+      for(let j=0;j<n;j++) for(const sign of [-1,1]) {
+        const a=sign*o.p.iz*.54,d=-o.p.b-.56-v*dt*j/n;
+        scene.tutun.chiqar(h.x+d*c+a*s,.12,h.z-d*s+a*c,
+          (h.vx||0)*.41+s*sign*2.35,(h.vz||0)*.41+c*sign*2.35,smooth(v,9,45),4);
+      }
+    }
     if (near && !past && (launch||shift||lift||(gaz>.32 && v<5 && rpm>.25))) {
       this.puff+=launch||shift||lift ? 1 : dt*10;
       if (this.puff>=1) {

@@ -1,6 +1,6 @@
 // Aslahalarning brauzer tomoni: server xabarlari -> mashinaga ta’sir, ekrandagi sumka va jon, ovoz va 3D ko‘rinish.
-import { QUROL, SUMKA, JON, NITRO, TORMOZ, tasir, devorZarari, qaytishTezligi } from '/umumiy/qurol.js'; import { oqiJism } from '/umumiy/tarmoq.js'; import { yangiTegish, yaqin } from '/umumiy/yol.js'; import { belgiSvg } from '/web/belgilar.js'; import { JangSahna } from '/web/jangsahna.js';
-const $ = id => document.getElementById(id), svg = {}; for (const t in QUROL) svg[t] = belgiSvg(t);
+import { QUROL, SUMKA, JON, NITRO, TORMOZ, tasir, devorZarari, qaytishTezligi } from '/umumiy/qurol.js'; import { oqiJism } from '/umumiy/tarmoq.js'; import { yangiTegish, yaqin } from '/umumiy/yol.js'; import { JangSahna } from '/web/jangsahna.js';
+const $ = id => document.getElementById(id);
 
 export class JangMijoz {
   // o: { sahna, ovoz, yubor, ismi, xabarYoz, mashina: () => o‘z mashinam, joyla: tez => trassaga shu tezlikda qaytarish, titra: kuch => geympad }
@@ -62,6 +62,6 @@ export class JangMijoz {
   }
   nur() { const e = $('zarbaNur'); e.className = ''; void e.offsetWidth; e.className = 'bor' }
   izoh(tur = this.sumka[this.tan], bosh = '') { if (!tur) return; const yangi = !this.korgan.has(tur); $('aslahaIzoh').textContent = yangi ? `${QUROL[tur].nom}: ${QUROL[tur].izoh}` : bosh + QUROL[tur].nom; this.izT = performance.now() + (yangi ? 4500 : 1300); if (yangi) { this.korgan.add(tur); try { localStorage.setItem('tp_aslaha', JSON.stringify([...this.korgan])) } catch { } } }
-  sumkaChiz() { [...$('sumka').children].forEach((li, i) => { const b = li.firstChild, t = this.sumka[i]; if (b.dataset.t !== (t ?? '')) { b.dataset.t = t ?? ''; b.innerHTML = t ? svg[t] : ''; if (t && b.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) b.animate([{ scale: 1.35 }, { scale: 1 }], 180) } b.disabled = !t; b.setAttribute('aria-label', t ? QUROL[t].nom : `${i + 1}-joy bo‘sh`); b.setAttribute('aria-pressed', !!t && i === this.tan) }) }
+  sumkaChiz() { [...$('sumka').children].forEach((li, i) => { const b = li.firstChild, t = this.sumka[i]; if (b.dataset.t !== (t ?? '')) { b.dataset.t = t ?? ''; b.innerHTML = t ? `<img alt="" src="${this.js.rasmlar[t]}">` : ""; if (t && b.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) b.animate([{ scale: 1.35 }, { scale: 1 }], 180) } b.disabled = !t; b.setAttribute('aria-label', t ? QUROL[t].nom : `${i + 1}-joy bo‘sh`); b.setAttribute('aria-pressed', !!t && i === this.tan) }) }
   jonChiz() { const j = this.men()?.jon ?? JON, e = $('jon'); e.style.transform = `scaleX(${j / JON})`; e.className = j <= 25 ? 'kam' : j <= 55 ? 'orta' : ''; e.parentElement.setAttribute('aria-valuenow', j) }
 }
