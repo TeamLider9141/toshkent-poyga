@@ -1,6 +1,7 @@
 import { surat } from './rasm.js';
 import { yomgir, lak, boyash, disklar, orqa } from './lak.js';
 import { gt } from './gt.js';
+import { kuzov } from './kuzov.js'; import { SHAKLLAR } from './shakllar.js';
 import { ObHavo } from './ob-havo.js';
 import { dunyoQur, tozala } from './dunyo.js';
 import { shamol } from './daraxt.js';
@@ -116,7 +117,7 @@ export class Sahna {
     this.s.add(iz);
   }
   async yukla(foiz) {
-    const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); let n = 0; const nom = Object.keys(MASHINALAR).flatMap(t => [t, t + '-uzoq']);
+    const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); let n = 0; const nom = Object.keys(MASHINALAR).filter(t => !(t in SHAKLLAR)).flatMap(t => [t, t + '-uzoq']);
     await Promise.all(nom.map(async f => {
       const g=await l.loadAsync(`/modellar/${f}.glb`);
       g.scene.traverse(o=>{
@@ -144,6 +145,11 @@ export class Sahna {
       this.model[f]=g.scene; foiz?.(++n/nom.length);
     }));
   }
+  // Kodda yasaladigan mashina birinchi kerak bo‘lganda quriladi: ochilish vaqti uzaymaydi.
+  _model(f) {
+    if (this.model[f]) return this.model[f]; const uzoq = f.endsWith('-uzoq'), g = kuzov(SHAKLLAR[uzoq ? f.slice(0, -5) : f], this.muhit, uzoq);
+    if (!uzoq) g.traverse(o => { if (o.material?.name === 'oyna') o.material = this.oynaM ??= lak(o.material.clone(), this, true) }); return this.model[f] = g;
+  }
   _nusxa(f, tur, rang, maxsus=false) {
     if (maxsus && !this.gtModel) {
       this.gtModel=gt(this.model.aventador,this.muhit);
@@ -151,7 +157,7 @@ export class Sahna {
         if(o.material?.name==='oyna') lak(o.material,this,true);
       });
     }
-    const p = MASHINALAR[tur], g = (maxsus ? this.gtModel : this.model[f]).clone(), kuz = new T.Group(), gil = []; let boyoq = null; g.updateMatrixWorld(true);
+    const p = MASHINALAR[tur], g = (maxsus ? this.gtModel : this._model(f)).clone(), kuz = new T.Group(), gil = []; let boyoq = null; g.updateMatrixWorld(true);
     for (const o of [...g.children]) {
       const nm = o.name; o.traverse(q => { if (q.material?.name === 'boyoq') { if (!boyoq) {
         boyoq=f===tur?boyash(q.material,this,tur==='aventador'&&!maxsus):q.material.clone();
@@ -198,7 +204,7 @@ export class Sahna {
     const lens=new T.SpriteMaterial({color:new T.Color(1.18,1.46,1.62),map:this.faraNur,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
     for (const side of [-1,1]) {
       const flare=new T.Sprite(lens);
-      const bal={jiguli:.62,bmw:.67,batmobil:.39,aventador:.48,chiron:.55,italia:.55};
+      const bal={jiguli:.62,bmw:.67,batmobil:.39,aventador:.48,chiron:.55,italia:.55,porsche:.69,nexia:.65,matiz:.7,damas:.75,supra:.62,skyline:.64,impreza:.66,r8:.6,p1:.6,agera:.56};
       flare.position.set(p.mx+p.uzun*.51,bal[tur],side*p.en*.34);
       flare.scale.set(2.55,.48,1); lampalar.add(flare);
     }

@@ -1,5 +1,6 @@
 ﻿// Mashina effektlari. Masofalar metrda, +X oldinga, +Y yuqoriga.
 import * as T from 'three';
+import { SHAKLLAR } from './shakllar.js';
 
 const clamp = T.MathUtils.clamp;
 const smooth = T.MathUtils.smoothstep;
@@ -22,6 +23,7 @@ const joylar = {
   jiguli: { stop: juft(-2.08, .643, .603), quvur: [[-2.106, .223, -.46]] },
   batmobil: { stop: juft(-2.83, .692, .75), quvur: [[-2.84, .52, 0]] },
 };
+for (const [tur, q] of Object.entries(SHAKLLAR)) joylar[tur] = { stop: q.stop.flatMap(a => juft(...a)), quvur: q.quvur.flatMap(a => a[2] && !q.birQuvur ? juft(...a) : [a]) };
 
 // Bir marta yaratiladigan, chetlari tutashuvchi shovqin. Ikki qatlam
 // har xil tezlikda siljiydi, shuning uchun tutun shakli tarqalib o‘zgaradi.
@@ -264,7 +266,7 @@ export class MashinaEffekti {
     this.m = yoritish(o.tur,o.p);
     this.quvur = o.maxsus?juft(-2.52,.294,.096):joylar[o.tur].quvur;
     this.fireTime=this.sprayTime=0;
-    this.sport = ['chiron','aventador','italia','bmw'].includes(o.tur);
+    this.sport = !['jiguli','batmobil','nexia','matiz','damas'].includes(o.tur);
     this.lights=[];
     // Har bir nusxa o‘z stop materialiga ega, raqiblarniki birga yonmaydi.
     o.yaqinM.og.traverse(q=>{
@@ -289,7 +291,7 @@ export class MashinaEffekti {
     const v=Math.abs(h.tez), gaz=h.gaz||0, rpm=(h.ayl||0)/o.p.aylMax;
     const target=h.tormoz ? .6+.4*Number(h.tormoz) : h.qulf ? .68 : 0;
     this.brake=lerp(this.brake,target,1-Math.exp(-dt*(target?42:17)));
-    for (const m of this.lights) m.emissiveIntensity=1.38+this.brake*4.2;
+    for (const m of this.lights) m.emissiveIntensity=(1.38+this.brake*4.2)*(m.userData.kuch ?? 1);
     const shift=h.uz>this.gear && this.gaz>.64 && this.rpm>.76;
     const lift=gaz<.15 && this.gaz>.7 && this.rpm>.73;
     const launch=v>1 && v<5 && this.prevSpeed<=1 && gaz>.65;
