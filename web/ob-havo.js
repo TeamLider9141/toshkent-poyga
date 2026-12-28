@@ -355,7 +355,7 @@ export class ObHavo {
     u.buzN.value=past?0:Math.min(3,B.length);
     for(let i=0;i<u.buzN.value;i++) { const q=B[B.length-1-i]; u.buz.value[i].set(q.x,q.y,q.z,q.r); u.buzK.value[i]=q.k; }
     u.vaqt.value=t;
-    u.steam.value=h?Math.max(h.nitro||0,z.nam*T.MathUtils.smoothstep(h.tez,39,69)) : 0;// quruq yo‘lda suv changi ko‘tarilmaydi
+    u.steam.value=h?Math.max((h.nitro||0)*(q&&!z.nam?.2:1),z.nam*T.MathUtils.smoothstep(h.tez,39,69)) : 0;// quruq yo‘lda suv changi ko‘tarilmaydi
     if(h) {
       u.car.value.set(h.x,.74,h.z);
       u.axis.value.set(Math.cos(h.yaw),-Math.sin(h.yaw));
