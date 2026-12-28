@@ -11,7 +11,7 @@ export const ZONALAR = {
     yorug: { osmon: 0xdcecff, yer: 0xa58f6a, kuch: 1.5, nurRang: 0xfff0d0, nurKuch: 2.6, nur: [62, 55, 56] }, yomgir: 0, nam: 0 },
   qizilqum: { nom: 'Qizilqum', izoh: 'Sahro, qumtepalar va qadimiy qal’a', osmon: { tepa: 0x3d6b9a, orta: 0xc09a72, past: 0xffc98a, tuman: 0xd0a26c }, zichlik: .0034, quyosh: [-.72, .26, .64],
     yorug: { osmon: 0xffe6c4, yer: 0xb07b45, kuch: 1.35, nurRang: 0xffd09a, nurKuch: 2.4, nur: [-72, 30, 64] }, yomgir: 0, nam: 0 },
-  tungi: { nom: 'Toshkent City', izoh: 'Tun, neon minoralar va yomg‘ir', osmon: { tepa: 0x04060d, orta: 0x0d1424, past: 0x2b2a4a, tuman: 0x171c30 }, zichlik: .0056, quyosh: null,
-    yorug: { osmon: 0x8fa6d8, yer: 0x2a2c3c, kuch: .8, nurRang: 0x9fb4e6, nurKuch: .5, nur: [-30, 80, 40] }, yomgir: .8, nam: 1 },
+  tungi: { nom: 'Toshkent City', izoh: 'Tun, neon minoralar va yomg‘ir', osmon: { tepa: 0x04060d, orta: 0x141c34, past: 0x3b3560, tuman: 0x20263f }, zichlik: .0056, quyosh: null,
+    yorug: { osmon: 0x8fa6d8, yer: 0x3a3c50, kuch: 1.25, nurRang: 0x9fb4e6, nurKuch: .7, nur: [-30, 80, 40] }, yomgir: .8, nam: 1 },
 };
 export const ASOSIY_ZONA = 'shahar';

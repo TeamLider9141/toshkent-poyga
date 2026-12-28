@@ -79,12 +79,12 @@ export class Yigma {
   }
   // Ravoqli peshtoq: w x h devor, ichida aw x ah o‘tkir ravoq, chuq metr chuqurlik. Old yuzi z da, tashqariga qaragan (+z).
   ravoq(m, x, y, z, w, h, aw, ah, chuq, { ich = m, orqa = m, r = OQ, ichR = kop(r, .62), orqaR = kop(r, .5), uv = [w, h], qad = 7 } = {}) {
-    const U = p => [(p[0] - x + w / 2) / uv[0], (p[1] - y) / uv[1]], T4 = (a, b, c, d, q = m, k = r) => this.tort(q, a, b, c, d, [U(a), U(b), U(c), U(d)], k), a = aw / 2, prujina = ah * .58, egri = [];
+    const U = p => [(p[0] - x + w / 2) / uv[0], (p[1] - y) / uv[1]], I4 = p => [(p[2] - z) / uv[0], (p[1] - y + Math.abs(p[0] - x)) / uv[1]], T4 = (a, b, c, d, q = m, k = r, u = U) => this.tort(q, a, b, c, d, [u(a), u(b), u(c), u(d)], k), a = aw / 2, prujina = ah * .58, egri = [];
     for (let i = 0; i <= qad; i++) { const t = i / qad; egri.push([a * (1 - Math.pow(t, 1.75)), prujina + (ah - prujina) * Math.pow(t, .78)]) }
     for (const t of [-1, 1]) {
-      const P = (px, py, pz = z) => [x + t * px, y + py, pz], F = (a, b, c, d, q, k) => t > 0 ? T4(a, b, c, d, q, k) : T4(b, a, d, c, q, k);
-      F(P(a, 0), P(w / 2, 0), P(w / 2, prujina), P(a, prujina)); F(P(a, prujina), P(w / 2, prujina), P(w / 2, h), P(a, h)); F(P(a, 0, z - chuq), P(a, 0), P(a, prujina), P(a, prujina, z - chuq), ich, ichR);
-      for (let i = 0; i < qad; i++) { const [x0, y0] = egri[i], [x1, y1] = egri[i + 1]; F(P(x1, y1), P(x0, y0), P(x0, h), P(x1, h)); F(P(x0, y0, z - chuq), P(x0, y0), P(x1, y1), P(x1, y1, z - chuq), ich, ichR); F(P(x1, 0, z - chuq), P(x0, 0, z - chuq), P(x0, y0, z - chuq), P(x1, y1, z - chuq), orqa, orqaR) }
+      const P = (px, py, pz = z) => [x + t * px, y + py, pz], F = (a, b, c, d, q, k, u) => t > 0 ? T4(a, b, c, d, q, k, u) : T4(b, a, d, c, q, k, u);
+      F(P(a, 0), P(w / 2, 0), P(w / 2, prujina), P(a, prujina)); F(P(a, prujina), P(w / 2, prujina), P(w / 2, h), P(a, h)); F(P(a, 0, z - chuq), P(a, 0), P(a, prujina), P(a, prujina, z - chuq), ich, ichR, I4);
+      for (let i = 0; i < qad; i++) { const [x0, y0] = egri[i], [x1, y1] = egri[i + 1]; F(P(x1, y1), P(x0, y0), P(x0, h), P(x1, h)); F(P(x0, y0, z - chuq), P(x0, y0), P(x1, y1), P(x1, y1, z - chuq), ich, ichR, I4); F(P(x1, 0, z - chuq), P(x0, 0, z - chuq), P(x0, y0, z - chuq), P(x1, y1, z - chuq), orqa, orqaR) }
     }
   }
   // Tayyor to‘rlar. mat: { nom: material }, sozla(mesh, nom): qatlam va soya uchun.
@@ -127,7 +127,7 @@ export const yerRasm = (tur = 'tuproq') => rasm(512, 512, (g, w, h) => {
 }, true, 2);
 
 // Uzoqdagi manzara halqasi: f(burchak) -> balandlik, tuman rangiga singib turadi.
-export function ufq(guruh, R, f, pastR, tepaR, { y0 = -12, markaz = [0, 130], n = 180, qor = null } = {}) {
-  const P = [], C = [], I = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, h = f(a), c = Math.cos(a), s = Math.sin(a); for (const [j, t] of [0, .35, .7, 1].entries()) { const y = y0 + (h - y0) * t; P.push(markaz[0] + c * R, y, markaz[1] + s * R); let r = pastR.map((k, q) => aralash(k, tepaR[q], t)); if (qor && y > qor.bal) { const k = tekis(y + 30 * Math.sin(a * 57) + 14 * Math.sin(a * 131), qor.bal, qor.bal + 40); r = r.map((e, q) => aralash(e, qor.rang[q], k)) } C.push(...r); if (i < n && j < 3) { const e = i * 4 + j; I.push(e, e + 4, e + 1, e + 1, e + 4, e + 5) } } }
+export function ufq(guruh, R, f, pastR, tepaR, { y0 = -12, markaz = [0, 130], n = 420, qor = null } = {}) {
+  const P = [], C = [], I = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, h = f(a), c = Math.cos(a), s = Math.sin(a); for (const [j, t] of [0, .3, .5, .65, .78, .9, 1].entries()) { const y = y0 + (h - y0) * t; P.push(markaz[0] + c * R, y, markaz[1] + s * R); let r = pastR.map((k, q) => aralash(k, tepaR[q], t)); const so = 1 - .2 * t * tekis(f(a + .012) - h, -9, 9); r = r.map(k => k * so); if (qor) { const k = .8 * tekis(y + 110 * (fbm(c * 26 + 9, s * 26 + y * .02 + 9, 3) - .5), qor.bal, qor.bal + 75); r = r.map((e, q) => aralash(e, qor.rang[q], k)) } C.push(...r); if (i < n && j < 6) { const e = i * 7 + j; I.push(e, e + 7, e + 1, e + 1, e + 7, e + 8) } } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); const o = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide, toneMapped: true })); o.renderOrder = 8; o.frustumCulled = false; guruh.add(o); return o;
 }

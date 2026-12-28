@@ -31,6 +31,9 @@ export function qur(D, S) {
   const fog = rgb(S.zona.osmon.tuman); ufq(s, 690, a => 110 + 150 * Math.pow(1 - Math.abs(2 * fbm(Math.cos(a) * 3 + 5, Math.sin(a) * 3 + 5, 5) - 1), 1.4), fog, fog.map(c => c * .8), { qor: { bal: 170, rang: [.8, .86, .9] } });
   const yerda = (x, z) => { yaqin(x, z, -1, y); return bal(x, z, Math.abs(y.d)) };
 
+  // Qiyalikda narsaning pastki cheti ham yerga tegishi uchun iz ostidagi eng past nuqta.
+  const tag = (x, z, r) => { let m = 1e9; for (let i = 0; i < 6; i++) m = Math.min(m, yerda(x + r * Math.cos(i * 1.047), z + r * Math.sin(i * 1.047))); return m };
+
   const Y = new Yigma(260); for (const u of uylar) { Y.joy(u.x, -.1, u.z, u.a); dacha(Y, { ...u, t }) }
   // Osma yo‘l: ustunlar, arqon va kabinalar yo‘l ustidan toqqa ko‘tariladi.
   { const A = nuqta(1030, DEVOR + 40), B = nuqta(1030, -190), n = 7, U = []; Y.joy(0, 0, 0, 0); for (let i = 0; i < n; i++) { const f = i / (n - 1), x = aralash(A.x, B.x, f), z = aralash(A.z, B.z, f), g = yerda(x, z); if (Math.abs(y.d) < DEVOR + 3) continue; U.push([x, g + 15 + (i === 0 ? -4 : 0), z, g]) }
@@ -41,13 +44,13 @@ export function qur(D, S) {
   // ---------- O‘rmon, xarsanglar, o‘t ----------
   const turlar = { archa: daraxtTuri('archa'), qayin: daraxtTuri('qayin') }, dar = [], ot = [], tosh1 = [];
   for (let i = 0; i < 5200 && dar.length < 1500; i++) {
-    const n = nuqta(t(0, UZUNLIK), (t() < .5 ? 1 : -1) * (DEVOR + 4.5 + 100 * Math.pow(t(), 1.55))), e = yaqin(n.x, n.z, -1, y), d = Math.abs(e.d); if (d < DEVOR + 4.4 || J.band(n.x, n.z, 3.5)) continue; const zich = fbm(n.x * .02 + 40, n.z * .02, 3); if (d > 22 && zich < .4) continue;
+    const n = nuqta(t(0, UZUNLIK), (t() < .5 ? 1 : -1) * (DEVOR + 4.5 + 100 * Math.pow(t(), 1.55))), e = yaqin(n.x, n.z, -1, y), d = Math.abs(e.d); if (d < DEVOR + 4.4 || J.band(n.x, n.z, 5.5)) continue; const zich = fbm(n.x * .02 + 40, n.z * .02, 3); if (d > 22 && zich < .4) continue;
     const h = bal(n.x, n.z, d), q = bal(n.x + 1.5, n.z, d + .01), w = bal(n.x, n.z + 1.5, d + .01); if (Math.hypot(q - h, w - h) > 2.1) continue; const qay = d < 34 && t() < .2, k = qay ? t(.75, 1.1) : t(.6, 1.15), c = t(.8, 1.15), f = t(-.06, .06); if (d < 17 && !qay && k > .9) continue;
-    dar.push({ tur: qay ? 'qayin' : 'archa', v: t(0, turlar[qay ? 'qayin' : 'archa'].shakl.length) | 0, x: n.x, y: h - .15, z: n.z, k, ky: k * t(.9, 1.2), a: t(0, 6.28), r: [c + f, c, c - f] });
+    dar.push({ tur: qay ? 'qayin' : 'archa', v: t(0, turlar[qay ? 'qayin' : 'archa'].shakl.length) | 0, x: n.x, y: Math.min(h, tag(n.x, n.z, .35)) - .12, z: n.z, k, ky: k * t(.9, 1.2), a: t(0, 6.28), r: [c + f, c, c - f] });
   }
   for (let i = 0; i < 3000; i++) { const n = nuqta(t(0, UZUNLIK), (t() < .5 ? 1 : -1) * (DEVOR + t(.9, 9))), e = yaqin(n.x, n.z, -1, y), d = Math.abs(e.d); if (d < DEVOR + .8 || J.band(n.x, n.z)) continue; const g = bal(n.x, n.z, d), q = nuqta(e.s, Math.sign(e.d) * (d + 1)); if (Math.abs(bal(q.x, q.z, d + 1) - g) > .55) continue; const k = t(.7, 1.15); ot.push({ tur: 'ot', v: 0, x: n.x, y: g, z: n.z, k: t(.8, 1.9), a: t(0, 6.3), r: [k, k, k] }) }
   // Xarsang: notekis sharsimon tosh.
-  const xg = xarsang(5), xm = new T.MeshLambertMaterial({ color: 0x8f8a80 }); for (let i = 0; i < 420; i++) { const n = nuqta(t(0, UZUNLIK), (t() < .5 ? 1 : -1) * (DEVOR + t(2.6, 16))), e = yaqin(n.x, n.z, -1, y), d = Math.abs(e.d); if (d < DEVOR + 2.4 || J.band(n.x, n.z, 1)) continue; const c = t(.6, 1), k = .3 + 1.3 * Math.pow(t(), 3) * (d > 14 ? 1.5 : .7); if (d - k * 1.3 < DEVOR + .7) continue; tosh1.push({ tur: 'xarsang', v: t(0, 2) | 0, x: n.x, y: bal(n.x, n.z, d) + k * .12, z: n.z, k, ky: k * t(.55, .95), a: t(0, 6.3), r: [c, c * .98, c * .94] }) }
+  const xg = xarsang(5), xm = new T.MeshLambertMaterial({ color: 0x8f8a80 }); for (let i = 0; i < 420; i++) { const n = nuqta(t(0, UZUNLIK), (t() < .5 ? 1 : -1) * (DEVOR + t(2.6, 16))), e = yaqin(n.x, n.z, -1, y), d = Math.abs(e.d); if (d < DEVOR + 2.4 || J.band(n.x, n.z, 1)) continue; const c = t(.6, 1), k = .3 + 1.3 * Math.pow(t(), 3) * (d > 14 ? 1.5 : .7); if (d - k * 1.3 < DEVOR + .7) continue; tosh1.push({ tur: 'xarsang', v: t(0, 2) | 0, x: n.x, y: tag(n.x, n.z, k * .75) + k * .2, z: n.z, k, ky: k * t(.55, .95), a: t(0, 6.3), r: [c, c * .98, c * .94] }) }
   D.todalar.push(new Toda(s, turlar, dar, { d1: 42, d2: 190 }), new Toda(s, { ot: otTuri([96, 112, 56], [58, 78, 38]) }, ot, { d2: 46, qatlam: 1 }), new Toda(s, { xarsang: { mat: xm, shakl: [{ yaqin: xg }, { yaqin: xarsang(9) }] } }, tosh1, { d2: 130 }));
 }
 export function xarsang(urug) {

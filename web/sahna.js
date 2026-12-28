@@ -14,6 +14,11 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MASHINALAR } from '/umumiy/mashinalar.js';
 import { yaqin, nuqta, yolTanla } from '/umumiy/yol.js';
 import { ZONALAR, ASOSIY_ZONA } from '/umumiy/zonalar.js';
+// Soya: three odatda har pikselga 17 marta o‘qiydi. Xarita bir marta chizilgani uchun bilinear 4 nuqta yetadi, o‘rnatilgan videokartada 1-2 ms tejaydi.
+T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.replace(/(#if defined\( SHADOWMAP_TYPE_PCF \))[\s\S]*?(#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \))/, `$1
+      vec2 tk = 1. / shadowMapSize, uk = shadowCoord.xy * shadowMapSize - .5, fk = fract( uk ), bk = ( floor( uk ) + .5 ) * tk;
+      shadow = mix( mix( texture2DCompare( shadowMap, bk, shadowCoord.z ), texture2DCompare( shadowMap, bk + vec2( tk.x, 0. ), shadowCoord.z ), fk.x ), mix( texture2DCompare( shadowMap, bk + vec2( 0., tk.y ), shadowCoord.z ), texture2DCompare( shadowMap, bk + tk, shadowCoord.z ), fk.x ), fk.y );
+    $2`);
 
 const nurRasm = () => rasm(64, 64, (g, w) => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.3, 'rgba(255,255,255,.45)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w) });
 

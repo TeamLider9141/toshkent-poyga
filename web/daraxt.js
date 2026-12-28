@@ -115,7 +115,7 @@ function bargli(urug, { tana: [tb, tr], toj: [tx, ty, my], lob, lobR, karta, kam
 // Ignabargli: qavat-qavat osilgan shoxlar.
 function ignali(urug, { boy, tr, keng, qavat, shox, past = .1 }, sodda) {
   const t = tasodif(urug), S = new Shakl(), oq = () => [1, 1, 1], tepa = () => V(0, 1, 0); S.nay([V(0, -.8, 0), V(t(-.1, .1), boy * .5, t(-.1, .1)), V(0, boy * .97, 0)], tr, tr * .12, sodda ? 4 : 7, .25);
-  const q = sodda ? Math.ceil(qavat * .5) : qavat, m = sodda ? Math.max(4, shox - 2) : shox;
+  const q = sodda ? Math.ceil(qavat * .72) : qavat, m = sodda ? Math.max(5, shox - 1) : shox;
   for (let i = 0; i < q; i++) {
     const f = i / (q - 1), y = boy * (past + (.955 - past) * Math.pow(f, .92)), l = keng * Math.pow(1 - f, .82) * t(.86, 1.12) + .34;
     for (let j = 0; j < m; j++) {

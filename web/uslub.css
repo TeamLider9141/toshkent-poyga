@@ -187,4 +187,4 @@ body:not([data-tegish]) #aslahaIzoh { font-size:14px; padding:3px 10px }
 .zn:disabled { cursor:default } .zn:disabled:not([aria-pressed=true]) { opacity:.5 }
 .zona legend small { font-size:14px; font-weight:500; color:var(--och); margin-left:6px }
 #zonaIzoh { min-height:1.35em; margin-top:5px; font-size:14px; color:var(--och) }
-@media(max-width:640px),(max-width:940px) { .zn b { font-size:11.5px } #zonalar { gap:4px } #zonaIzoh { font-size:13px } }
+@media(max-width:640px),(max-width:940px) { .zn b { font-size:11px } #zonalar { gap:4px } #zonaIzoh { font-size:13px } }
