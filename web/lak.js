@@ -76,14 +76,19 @@ const sirt=`
 const metall=`
   vec3 coat=diffuseColor.rgb;
   float facing=smoothstep(-.46,.95,N.y);
-  float grain=(bead.a-.5)*.085;
+  // Lak ostidagi metall zarralar: har biri o‘z burchagida yaltiraydi, uzoqda mayda bo‘lib yo‘qoladi, shuning uchun miltillamaydi.
+  vec3 cell=bodyP*olchov*190.;// modellar har xil masshtabda, zarra esa hammasida bir xil
+  float yaqinlik=1.-smoothstep(.7,2.1,length(fwidth(cell)));
+  vec3 pr=fract(floor(cell)*vec3(.1031,.11369,.13787)); pr+=dot(pr,pr.yzx+19.19);
+  vec3 tilt=fract((pr.xxy+pr.yzz)*pr.zyx)-.5;
+  float zarra=yaqinlik*pow(max(0.,dot(normalize(N+tilt*.75),normalize(V+vec3(0.,.55,0.)))),22.);
   vec3 specular=max(outgoingLight-totalDiffuse,vec3(0.));
   // Yorqin joylarda lak akslarini yumshatib, pigmentni saqlaymiz.
   specular=specular/(1.+1.34*specular);
   float top=smoothstep(.55,1.,N.y);
   vec3 base=totalDiffuse*.87+coat*(.099+.17*facing-.068*top);
   base*=mix(.69,1.,ao);
-  base*=.82+.11*skyline+grain+.26*illumination-.17*valley;
+  base*=.82+.11*skyline+.26*illumination-.17*valley;
   #ifdef MOTOR
     vec2 deck=vec2(bodyP.x+2.18,abs(bodyP.z));
     if (bodyP.y>.72 && deck.x<.5){
@@ -93,7 +98,10 @@ const metall=`
       base*=1.-.48*min(1.,shade);
     }
   #endif
-  vec3 spec=env*(.146+.47*rim+coat*.34)+specular*(.73-.28*valley);
+  base+=(coat*.62+.02)*zarra*(.35+.65*ao);
+  // Lakning yuza qatlami: qirraga yaqin joyda aks tiniqlashadi, tepadan qaraganda bo‘yoq rangi ustun.
+  float qatlam=.04+.96*pow(1.-clamp(dot(N,V),0.,1.),5.);
+  vec3 spec=env*(.25+.3*rim+.6*qatlam+coat*.42)+specular*(.73-.28*valley);
   outgoingLight=base+spec*(.63+.37*ao)+dropSpec*(.23+env*.54);
 `;
 
@@ -129,9 +137,9 @@ export function lak(m,world,glass=false,motor=false){
     s.uniforms.rainAmount=world.nam;
     s.uniforms.lamps={value:world.lamps};
     s.uniforms.drops={value:world.tomchi};
-    s.vertexShader='varying vec3 bodyP;\n'+s.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nbodyP=position;');
-    s.fragmentShader='varying vec3 bodyP; uniform sampler2D drops; uniform samplerCube street,cliff; uniform vec3 lamps[4]; uniform float valley,rainAmount;\n'
+    s.vertexShader='varying vec3 bodyP; varying float olchov;\n'+s.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nbodyP=position; olchov=length(modelMatrix[0].xyz);');
+    s.fragmentShader='varying vec3 bodyP; varying float olchov; uniform sampler2D drops; uniform samplerCube street,cliff; uniform vec3 lamps[4]; uniform float valley,rainAmount;\n'
       +(motor?'#define MOTOR\n':'')+(glass==='combined'?'#define COMBINED_GLASS\n':'')+s.fragmentShader.replace('#include <opaque_fragment>',
         sirt+(glass?oyna:metall)+'\n#include <opaque_fragment>');
   };
