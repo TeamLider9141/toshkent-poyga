@@ -146,16 +146,20 @@ function holat(ws, b) {
   }
 }
 // Sekundiga 30 marta: yangi kelgan holatlar bitta paketda hammaga ketadi.
+// Bitta xonadagi kutilmagan xato serverni to‘xtatmasin: o‘sha xonaning poygasi yopiladi, qolganlari davom etadi.
 function tarqat() {
-  for (const X of xonalar.values()) {
-    if (X.holat !== 'poyga') continue; yolTanla(X.zona); if (X.muddat && hozir() > X.muddat) { tugadimi(X); continue }
-    if (X.botlar.bor && (hozir() > X.tugash || hozir() - X.jonli > JIM)) { X.muddat = 1; tugadimi(X); continue }// egasi ketib qolgan yoki to‘xtab turibdi: botlar bekorga yurmasin
-    X.botlar.yur(hozir(), X.oy, (id, b) => { holat({ x: X, o: X.oy.find(o => o.id === id) }, Buffer.from(b)); return X.holat === 'poyga' }); if (X.holat !== 'poyga') continue;
-    X.jang.qadam(hozir()); const J = X.jang.paket(hozir()); if (J) for (const o of X.oy) if (o.ws?.readyState === 1 && o.ws.bufferedAmount < 32768) o.ws.send(J, { binary: true });
-    const q = X.oy.filter(o => o.yangi); if (!q.length) continue;
-    const b = Buffer.allocUnsafe(2 + q.length * HAMMA); b[0] = HOLAT; b[1] = q.length; q.forEach((o, i) => { const j = 2 + i * HAMMA; b[j] = o.id; b.set(o.yangi, j + 1); b.writeFloatLE(o.bosib, j + 1 + BIR); o.yangi = null });
-    for (const o of X.oy) if (o.ws?.readyState === 1 && o.ws.bufferedAmount < 32768) o.ws.send(b, { binary: true });// tarmog‘i tiqilgan qurilma eski holatlarni emas, keyingisini oladi
+  for (const X of [...xonalar.values()]) try { xonaTarqat(X) } catch (e) {
+    console.error(`xona ${X.kod}:`, e); X.jang = X.botlar = null; X.holat = 'lobbi'; hammaga(X, { t: 'yopiq' }); for (const o of X.oy) if (o.ws) o.ws.x = o.ws.o = null; xonalar.delete(X.kod);
   }
+}
+function xonaTarqat(X) {
+  if (X.holat !== 'poyga') return; yolTanla(X.zona); if (X.muddat && hozir() > X.muddat) { tugadimi(X); return }
+  if (X.botlar.bor && (hozir() > X.tugash || hozir() - X.jonli > JIM)) { X.muddat = 1; tugadimi(X); return }// egasi ketib qolgan yoki to‘xtab turibdi: botlar bekorga yurmasin
+  X.botlar.yur(hozir(), X.oy, (id, b) => { holat({ x: X, o: X.oy.find(o => o.id === id) }, Buffer.from(b)); return X.holat === 'poyga' }); if (X.holat !== 'poyga') return;
+  X.jang.qadam(hozir()); const J = X.jang.paket(hozir()); if (J) for (const o of X.oy) if (o.ws?.readyState === 1 && o.ws.bufferedAmount < 32768) o.ws.send(J, { binary: true });
+  const q = X.oy.filter(o => o.yangi); if (!q.length) return;
+  const b = Buffer.allocUnsafe(2 + q.length * HAMMA); b[0] = HOLAT; b[1] = q.length; q.forEach((o, i) => { const j = 2 + i * HAMMA; b[j] = o.id; b.set(o.yangi, j + 1); b.writeFloatLE(o.bosib, j + 1 + BIR); o.yangi = null });
+  for (const o of X.oy) if (o.ws?.readyState === 1 && o.ws.bufferedAmount < 32768) o.ws.send(b, { binary: true });// tarmog‘i tiqilgan qurilma eski holatlarni emas, keyingisini oladi
 }
 
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1024, perMessageDeflate: false }); wss.on('error', () => {});
