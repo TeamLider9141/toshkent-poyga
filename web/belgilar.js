@@ -15,12 +15,12 @@ const CHIZMA = {
 const TOQ = '#14161c';
 export function belgiSvg(tur) {
   const s = CHIZMA[tur].map(([d, q]) => q ? `<path d="${d}" fill="none" stroke="${TOQ}" stroke-width="${q}" stroke-linecap="round"/>` : `<path d="${d}" fill="${TOQ}"/>`).join('');
-  return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="${QUROL[tur].rang}"/><g transform="translate(24 24) scale(.66) translate(-24 -24)">${s}${tur === 'magnit' ? `<path d="M8 8H18V14H8zM30 8H40V14H30z" fill="#ff4133"/>` : ''}</g></svg>`;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="${QUROL[tur].rang}"/><g transform="translate(24 24) scale(.66) translate(-24 -24)">${s}${tur === 'magnit' ? `<path d="M8 8H18V14H8zM30 8H40V14H30z" fill="#fff"/>` : ''}</g></svg>`;
 }
 // Yo‘ldagi belgi: rangli doira, atrofida yorug‘ halqa.
 export function belgiChiz(g, w, tur) {
   const k = w / 48, r = QUROL[tur].rang; g.clearRect(0, 0, w, w); const q = g.createRadialGradient(w / 2, w / 2, w * .3, w / 2, w / 2, w / 2); q.addColorStop(0, r); q.addColorStop(1, r + '00'); g.fillStyle = q; g.fillRect(0, 0, w, w);
   g.beginPath(); g.arc(w / 2, w / 2, w * .37, 0, 7); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(w / 2, w / 2, w * .335, 0, 7); g.fillStyle = r; g.fill();
   g.translate(w / 2, w / 2); g.scale(k * .46, k * .46); g.translate(-24, -24); g.lineCap = 'round'; g.fillStyle = g.strokeStyle = TOQ; for (const [d, c] of CHIZMA[tur]) { const p = new Path2D(d); if (c) { g.lineWidth = c; g.stroke(p) } else g.fill(p) }
-  if (tur === 'magnit') { g.fillStyle = '#ff4133'; g.fill(new Path2D('M8 8H18V14H8zM30 8H40V14H30z')) } g.setTransform(1, 0, 0, 1, 0, 0);
+  if (tur === 'magnit') { g.fillStyle = '#fff'; g.fill(new Path2D('M8 8H18V14H8zM30 8H40V14H30z')) } g.setTransform(1, 0, 0, 1, 0, 0);
 }

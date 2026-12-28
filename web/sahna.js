@@ -32,7 +32,7 @@ export class Sahna {
     this.r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); this.r.toneMapping = T.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.12;
     this.s = new T.Scene(); this.s.fog = new T.Fog(OSMON.tuman, 90, 620); this.kam = new T.PerspectiveCamera(62, 1, 0.1, 1500);
     this.mash = new Map(); this.model = {}; this.vaqt = 0; this.silk = 0; this.kp = V(0, 6, 20); this.kq = V(0, 1, 0); this.kv = V(0, 0, 0); this.olcham = 1; this.nurT = nurRasm();
-    this.osmon(); this.yol(); this.shahar(); this.belgi(); this.effekt();
+    this.osmon(); this.yol(); this.shahar(); this.belgi(); this.effekt(); this.oynaYasa();
   }
   osmon() {
     const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new T.Color(OSMON.tepa) }, b: { value: new T.Color(OSMON.orta) }, c: { value: new T.Color(OSMON.past) }, d: { value: new T.Color(OSMON.tuman) } },
@@ -156,7 +156,7 @@ export class Sahna {
   ol(id) { const e = this.mash.get(id); if (!e) return; this.s.remove(e.g); e.fx.yop(); for (const m of e.g.children) if (m.isMesh) { m.geometry.dispose(); m.material.dispose() } e.yor?.material.map.dispose(); e.yor?.material.dispose(); e.yaqinM.boyoq?.dispose(); e.uzoqM.boyoq?.dispose(); this.mash.delete(id) }
   // h: { x, z, yaw, og, eg, rul, tez (m/s), tormoz, iz 0..1 }
   joyla(id, h, dt) {
-    const o = this.mash.get(id); if (!o) return; o.g.position.set(h.x, 0, h.z); o.g.rotation.y = h.yaw;  const uz = o.g.position.distanceToSquared(this.kam.position), past = !h.oz && uz > (this.past ? 500 : 2500); o.yaqinM.G.visible = !past; o.uzoqM.G.visible = past; const M = past ? o.uzoqM : o.yaqinM;
+    const o = this.mash.get(id); if (!o) return; o.oz = !!h.oz; o.g.position.set(h.x, 0, h.z); o.g.rotation.y = h.yaw;  const uz = o.g.position.distanceToSquared(this.kam.position), past = !h.oz && uz > (this.past ? 500 : 2500); o.yaqinM.G.visible = !past; o.uzoqM.G.visible = past; const M = past ? o.uzoqM : o.yaqinM;
     M.og.rotation.set(h.og || 0, 0, h.eg || 0);
     for (let i=0; i<4; i++) {
       const omega = h.w?.[i] ?? (h.qulf && i>=2 ? 0 : h.tez / o.p.gildirak);
@@ -165,7 +165,7 @@ export class Sahna {
     for (const w of M.gil) w.rotation.set(0, w.old ? h.rul || 0 : 0, o.ayl[w.indeks]);
     o.fx.yangila(o, h, Math.min(.1, dt), this, uz, past, M);
     // Raketa yoki mina zarbasi: mashina havoda bir marta ag‘darilib tushadi. Faqat ko‘rinish, fizika tekislikda qoladi.
-    if (o.hop) { o.hop.t += dt; const u = Math.min(1, o.hop.t / .85), a = u < 1 ? u * u * (3 - 2 * u) * Math.PI * 2 * o.hop.ish : 0; for (const G of [o.yaqinM.G, o.uzoqM.G]) { G.rotation.x = a; G.position.set(0, 7.2 * u * (1 - u) + .6 * (1 - Math.cos(a)), -.6 * Math.sin(a)) } if (u >= 1) o.hop = null }
+    if (o.hop) { o.hop.t += dt; const u = Math.min(1, o.hop.t / .6), a = u < 1 ? u * u * (3 - 2 * u) * Math.PI * 2 * o.hop.ish : 0; for (const G of [o.yaqinM.G, o.uzoqM.G]) { G.rotation.x = a; G.position.set(0, 7.2 * u * (1 - u) + .6 * (1 - Math.cos(a)), -.6 * Math.sin(a)) } if (u >= 1) o.hop = null }
     o.g.visible = !o.yoq && !o.mil && (!!h.oz || uz > 18);// kamera ichiga kirib qolgan mashina ekranni to‘smasin
     if (o.yor) { o.yor.visible = uz < 14000 && uz > 45; const k = Math.max(.32, Math.sqrt(uz) / 27); o.yor.scale.set(4.2 * k, .79 * k, 1); o.yor.position.y = 1.75 + .55 * k }
     // Shina izi faqat sirpanishda qoladi.
@@ -205,17 +205,48 @@ export class Sahna {
   izTozala() { this.tutun.tozala(); for(const o of this.mash.values()) o.izE=null; this.izG.attributes.position.array.fill(0); this.izG.attributes.position.clearUpdateRanges(); this.izG.attributes.position.needsUpdate = true }
   svetofor(n) { this.svet.forEach((q, i) => q.material.color.setHex(n === 'yashil' ? 0x2dff6a : i < n ? 0xff2b2b : 0x2a1115)) }
 
+  // Mashina ichidan qarash nuqtasi: oldinga kapot ustidan, orqaga esa orqa bamper tepasidan, o‘z mashinasi ko‘rinishni to‘smaydi.
+  _orqaJoy(h, orqaga) { const p = this.mash.get(h.id)?.p, d = orqaga ? (p ? p.mx - p.uzun / 2 : -2) : .35; return [h.x + Math.cos(h.yaw) * d, h.z - Math.sin(h.yaw) * d, orqaga ? 1.55 : 1.32] }
   // Orqadan quvuvchi kamera: prujina bilan ergashadi, tezlikda kengayadi, tormozda engashadi.
-  kamera(h, dt, tur) {
+  // orqaga: Shift bosilgan. Kamera bir zumda mashinaning old tomoniga o‘tib, to‘liq orqaga qaraydi; balandroq turadi, o‘z mashinasi ortidagini to‘smasin.
+  kamera(h, dt, tur, orqaga = false) {
+    const o = orqaga ? -1 : 1, sakra = this.kOrqa !== undefined && this.kOrqa !== orqaga; this.kOrqa = orqaga;
     const v = h.tez, u = Math.min(1, v / 60), yon = h.v > 0 || h.v < 0 ? Math.atan2(h.v, Math.max(6, Math.abs(h.u))) : 0, a = h.yaw + yon * .55, c = Math.cos(a), s = Math.sin(a), k = this.kam;
-    if (tur === 1) { k.position.set(h.x + Math.cos(h.yaw) * .35, 1.32, h.z - Math.sin(h.yaw) * .35); k.up.set(0, 1, 0); k.lookAt(h.x + Math.cos(h.yaw) * 30, 1.05, h.z - Math.sin(h.yaw) * 30); k.fov = 68 + 20 * u * u; this.kp.copy(k.position) } else {
-      const uzoq = 5.9 + u * 1.1 + Math.max(-.5, Math.min(1, (h.ax || 0) * .08)), nx = h.x - c * uzoq, nz = h.z + s * uzoq, ny = 2.25 + u * .25, f = 1 - Math.exp(-dt * 11), g = 1 - Math.exp(-dt * 16);
+    if (tur === 1) { const [x, z, by] = this._orqaJoy(h, orqaga); k.position.set(x, by, z); k.up.set(0, 1, 0); k.lookAt(x + Math.cos(h.yaw) * 30 * o, by - .27, z - Math.sin(h.yaw) * 30 * o); k.fov = 68 + 20 * u * u; this.kp.copy(k.position) } else {
+      const uzoq = 5.9 + u * 1.1 + Math.max(-.5, Math.min(1, (h.ax || 0) * .08)), nx = h.x - c * uzoq * o, nz = h.z + s * uzoq * o, ny = (orqaga ? 3.3 : 2.25) + u * .25, f = sakra ? 1 : 1 - Math.exp(-dt * 11), g = sakra ? 1 : 1 - Math.exp(-dt * 16);
       // Kamera mashina bilan birga siljiydi, prujina faqat farqqa ishlaydi: katta tezlikda orqada qolib ketmaydi.
-      this.kp.x += (h.vx || 0) * dt; this.kp.z += (h.vz || 0) * dt; this.kp.lerp(V(nx, ny, nz), f); this.kq.x += (h.vx || 0) * dt; this.kq.z += (h.vz || 0) * dt; this.kq.lerp(V(h.x + c * 5, 1.05 + Math.min(0, (h.ax || 0) * .02), h.z - s * 5), g);
-      k.position.copy(this.kp); k.up.set(0, 1, 0); k.lookAt(this.kq); k.rotateZ(Math.max(-.045, Math.min(.045, -(h.ay || 0) * .0032))); k.fov = 60 + 26 * u * u;
+      this.kp.x += (h.vx || 0) * dt; this.kp.z += (h.vz || 0) * dt; this.kp.lerp(V(nx, ny, nz), f); this.kq.x += (h.vx || 0) * dt; this.kq.z += (h.vz || 0) * dt; this.kq.lerp(V(h.x + c * 5 * o, 1.05 + Math.min(0, (h.ax || 0) * .02), h.z - s * 5 * o), g);
+      k.position.copy(this.kp); k.up.set(0, 1, 0); k.lookAt(this.kq); k.rotateZ(o * Math.max(-.045, Math.min(.045, -(h.ay || 0) * .0032))); k.fov = 60 + 26 * u * u;
     }
     this.silk = Math.max(this.silk * Math.exp(-dt * 7), 0); const t = this.vaqt * 40, m = this.silk * .16 + (u > .75 ? (u - .75) * .035 : 0); if (this.kamSilk !== false) { k.position.x += Math.sin(t * 1.3) * m; k.position.y += Math.sin(t * 1.7 + 1) * m * .7 } k.updateProjectionMatrix();
   }
+
+  // ---------- Orqa oyna ----------
+  // Orqa ko‘rinish kadr boshida ekranning bir burchagiga chiziladi, nusxasi olinadi, keyin ustidan asosiy kadr chiziladi va nusxa oyna joyiga
+  // o‘ngi chapiga almashtirib qo‘yiladi. Alohida render target ishlatilmaydi: unda three.js har kadrda hamma materialning shaderini almashtirardi.
+  oynaYasa() {
+    const m = new T.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, uniforms: { t: { value: null }, o: { value: new T.Vector2(1, 1) }, r: { value: 1 } },
+      vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: 'varying vec2 q;uniform sampler2D t;uniform vec2 o;uniform float r;void main(){vec2 d=abs(q-.5)*o-o*.5+r;gl_FragColor=vec4(texture2D(t,vec2(1.-q.x,q.y)).rgb,clamp(r-length(max(d,0.))+.5,0.,1.));}' });
+    const k = new T.Mesh(new T.PlaneGeometry(2, 2), m), s = new T.Scene(); k.frustumCulled = false; s.add(k); this.oy = { m, s, kam: new T.PerspectiveCamera(19, 3.5, .2, 1500), joy: null, bor: false, n: 0 };
+  }
+  // joy: oynaning ekrandagi o‘rni { x, y, w, h, r } CSS pikselda (r: burchak radiusi), null: oyna yo‘q.
+  oynaJoyi(joy) { this.oy.joy = joy; this.oy.n = 0; if (joy) { this.oy.kam.aspect = joy.w / joy.h; this.oy.kam.updateProjectionMatrix() } }
+  // h: o‘z mashinam, null: hozir oyna ko‘rinmaydi.
+  oynaQara(h) {
+    const o = this.oy; o.bor = !!(h && o.joy); if (!o.bor) { o.n = 0; return } const [x, z, y] = this._orqaJoy(h, true), k = o.kam;
+    k.position.set(x, y + .25, z); k.lookAt(x - Math.cos(h.yaw) * 30, .75, z + Math.sin(h.yaw) * 30);
+  }
+  _oynaOl() {
+    const { joy, kam, m } = this.oy, r = this.r, pr = r.getPixelRatio(), w = Math.round(joy.w * pr), h = Math.round(joy.h * pr); let t = m.uniforms.t.value;
+    if (!t || t.image.width !== w || t.image.height !== h) { t?.dispose(); t = m.uniforms.t.value = new T.FramebufferTexture(w, h); t.minFilter = t.magFilter = T.LinearFilter; m.uniforms.o.value.set(w, h); m.uniforms.r.value = joy.r * pr }
+    // O‘z mashinam oynani to‘smasin. Asosiy kameraga juda yaqin bo‘lgani uchun yashirilgan raqib esa oynada ko‘rinishi shart: u aynan orqamda.
+    const eski = []; for (const o of this.mash.values()) { eski.push([o, o.g.visible, o.yor?.visible]); o.g.visible = !o.oz && !o.yoq && !o.mil; if (o.yor) o.yor.visible = false }
+    const p = this.nuqtaO.value; this.nuqtaO.value = h / (2 * Math.tan(kam.fov * Math.PI / 360));
+    r.setViewport(0, 0, joy.w, joy.h); r.setScissor(0, 0, joy.w, joy.h); r.setScissorTest(true); r.render(this.s, kam); r.copyFramebufferToTexture(t); r.setScissorTest(false); r.setViewport(0, 0, innerWidth, innerHeight);
+    this.nuqtaO.value = p; for (const [o, g, y] of eski) { o.g.visible = g; if (o.yor) o.yor.visible = y }
+  }
+  _oynaQoy() { const { joy, s, kam } = this.oy, r = this.r; r.autoClear = false; r.setViewport(joy.x, innerHeight - joy.y - joy.h, joy.w, joy.h); r.render(s, kam); r.setViewport(0, 0, innerWidth, innerHeight); r.autoClear = true }
   // Lobbi: start chizig‘i atrofida sekin aylanish. siljish: panel ostida qolmasligi uchun markazni suradi.
   lobbi(joy, dt, qisqa) {
     const t = this.vaqt * .11, R = qisqa ? 9.5 : 7.6, a = joy.yaw + .62 + Math.sin(t) * .42, n = V(joy.x + Math.cos(a) * R, 1.75 + Math.sin(t * .7) * .35, joy.z - Math.sin(a) * R), f = 1 - Math.exp(-dt * 2.6); this.kp.lerp(n, f); this.kq.lerp(V(joy.x - Math.cos(joy.yaw) * 1.2, .75, joy.z + Math.sin(joy.yaw) * 1.2), f);
@@ -228,6 +259,8 @@ export class Sahna {
   chiz(dt) {
     this.vaqt += dt; this.gumbazOsmon.position.copy(this.kam.position);
     this.tutun.chiz(dt);
-    this.r.render(this.s, this.kam); for (const a of Object.values(this.izG.attributes)) a.clearUpdateRanges();
+    // Past sifatda oyna har ikkinchi kadrda yangilanadi. Matritsalar bir kadrda bir marta hisoblanadi.
+    const oyna = this.oy.bor, yangi = oyna && this.oy.n++ % (this.past ? 2 : 1) === 0; if (yangi) this._oynaOl();
+    this.s.matrixWorldAutoUpdate = !yangi; this.r.render(this.s, this.kam); this.s.matrixWorldAutoUpdate = true; if (oyna) this._oynaQoy(); for (const a of Object.values(this.izG.attributes)) a.clearUpdateRanges();
   }
 }

@@ -22,19 +22,22 @@ Boshqa qurilmada ochilmasa, odatda kompyuterning xavfsizlik devori 3200-portni t
 | Klaviatura | Vazifasi |
 |---|---|
 | W S | gaz, tormoz va orqaga |
-| A D yoki ← → | burilish |
+| A D | burilish |
 | Bo‘sh joy | qo‘l tormozi, sirpanish |
 | ↑ | aslahani oldinga ishlatish |
 | ↓ | aslahani orqaga ishlatish |
-| F | aslahani almashtirish |
+| ← → | aslahani almashtirish |
 | 1 2 3 | aslahani raqami bilan tanlash |
+| Shift (bosib turilsa) | orqaga qarash |
 | R | trassaga qaytish |
 | C | kamera |
 | Esc | sozlama |
 
 Telefonda ekran tugmalari chiqadi. Geympad ham ulanadi: RT gaz, LT tormoz, A qo‘l tormozi, RB aslaha oldinga, LB orqaga, X keyingi aslaha, Y trassaga qaytish.
 
-Sozlamada kadr tezligi 50 dan 100 gacha tanlanadi. Brauzer monitor tezligidan oshira olmaydi: 60 Hz ekranda 100 tanlansa ham 60 chiqadi. Fizika har doim sekundiga 120 marta hisoblanadi, shuning uchun FPS mashinaning yurishiga ta’sir qilmaydi.
+Tepadagi orqa oynada ortingizdagilar ko‘rinib turadi, sozlamada o‘chirsa bo‘ladi. Teskari yo‘nalishda 1,2 soniyadan ko‘p yursangiz, mashina o‘zi oldinga qaratib qo‘yiladi, xuddi R bosilgandek.
+
+FPS va ping poygada o‘ng yuqori burchakda turadi. Sozlamada kadr tezligi 30 dan 240 gacha tanlanadi. Brauzer monitor tezligidan oshira olmaydi: 60 Hz ekranda 144 tanlansa ham 60 chiqadi. Fizika har doim sekundiga 120 marta hisoblanadi, shuning uchun FPS mashinaning yurishiga ta’sir qilmaydi.
 
 ## Aslahalar
 
@@ -44,7 +47,7 @@ Yo‘ldagi belgilar ustidan o‘tsangiz, aslaha olasiz. Bir vaqtda 3 tagacha saq
 |---|---|---|---|
 | Shunt | oldindagi eng yaqin raqibni quvib uradi | yo‘lda to‘siq bo‘lib qoladi | 35 |
 | Bolt | ketma-ket 3 ta o‘q; mina va Shunt’ni ham yo‘q qiladi | orqaga 3 ta o‘q | 9 × 3 |
-| Shock | birinchi ketayotganning oldiga 3 ta chaqmoq maydoni | xuddi shu | 16 |
+| Shock | birinchi ketayotganning oldiga 3 ta chaqmoq maydoni; siz birinchi bo‘lsangiz, o‘zingizning oldingizga tushadi, lekin sizga tegmaydi | xuddi shu | 16 |
 | Barge | 13 metr ichidagilarni itaradi, minalarni yo‘q qiladi | xuddi shu | 12 |
 | Mine | oldinga uloqtiriladi | orqaga qo‘yiladi | 30 |
 | Shield | 5 soniya hech narsa tegmaydi | xuddi shu | |
@@ -52,7 +55,9 @@ Yo‘ldagi belgilar ustidan o‘tsangiz, aslaha olasiz. Bir vaqtda 3 tagacha saq
 | Repair | jonni to‘liq tiklaydi | xuddi shu | |
 | Magnit | 7 soniya yo‘lga yopishadi, burilish oldidan o‘zi sekinlaydi, rulni silliqlaydi | xuddi shu | |
 
-Jon 100. Devorga qattiq urilish ham jonni oladi, lekin o‘zi portlatmaydi. Jon tugasa mashina portlaydi va 2,6 soniyadan keyin to‘la jon bilan qaytadi. Sizni Shunt quvlayotgan bo‘lsa, ekranda masofasi chiqadi: keskin chetga qoching, qalqon yoqing yoki orqaga Bolt oting.
+Shunt yoki Mine tekkan mashina bir ag‘darilib, oldinga qarab tushadi va 0,4 soniyada yana boshqariladi.
+
+Jon 100. Devorga qattiq urilish ham jonni oladi (bir urilishda ko‘pi bilan 5), lekin o‘zi portlatmaydi. Jon tugasa mashina portlaydi va 2,6 soniyadan keyin to‘la jon bilan qaytadi. Qaytganda oldingi tezligining 70% i bilan yuradi: kamida 54, ko‘pi bilan 150 km/soat, burilish oldida esa unga mos sekinroq. Sizni Shunt quvlayotgan bo‘lsa, ekranda masofasi chiqadi: keskin chetga qoching, qalqon yoqing yoki orqaga Bolt oting.
 
 ## Fayllar
 

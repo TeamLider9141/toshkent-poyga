@@ -1,7 +1,7 @@
 // Aslahalar hakami. Bitta poyga uchun bitta Jang: kim nimani oldi, nima qayerda uchyapti, kimga tegdi, jon qancha qoldi.
 // Vaqt va tasodif tashqaridan beriladi, shuning uchun sinovlar uni serversiz va kutmasdan yurita oladi.
 // yubor(xabar, id): id berilsa faqat o‘sha o‘yinchiga, berilmasa hammaga.
-import { QUROL, BUYUMLAR, SUMKA, JON, MUDDAT, turTanla } from './umumiy/qurol.js';
+import { QUROL, BUYUMLAR, SUMKA, JON, MUDDAT, turTanla, devorZarari } from './umumiy/qurol.js';
 import { MASHINALAR } from './umumiy/mashinalar.js'; import { DEVOR, UZUNLIK, nuqta, yaqin } from './umumiy/yol.js'; import { yozJism } from './umumiy/tarmoq.js';
 
 const cheg = (x, a, b) => x < a ? a : x > b ? b : x, UZOQ = Math.hypot;
@@ -74,9 +74,9 @@ export class Jang {
     this._qoy({ tur: 'mine', ega: o.id, x: n.x, z: n.z, yurar: false, dan: orqa ? undefined : { x: o.j.x, z: o.j.z }, tayyor: hozir + (orqa ? 200 : 500), ozi: hozir + 1500, tugash: hozir + 60e3 });
   }
   _shock(o, _, hozir) {
-    // Birinchi ketayotganning oldiga uchta maydon. Otgan odamning o‘zi birinchi bo‘lsa, ortidan kelayotganlar uchun orqasiga tushadi.
-    const b = [...this.oy.values()].filter(q => q !== o && this._tirik(q) && q.bosib > o.bosib).sort((p, q) => q.bosib - p.bosib)[0], j = b && this._joy(b, hozir), yon = [4.2, 0, -4.2].sort(() => this.tas() - 0.5);
-    yon.forEach((d, k) => { const n = nuqta(b ? j.s + Math.max(22, j.v * 0.85) + k * 15 : o.j.s - 12 - k * 13, d); this._qoy({ tur: 'shock', ega: o.id, x: n.x, z: n.z, yurar: false, tayyor: hozir + 350, tugash: hozir + 6000 }) });// har maydon bitta mashinani uradi va yo‘qoladi
+    // Birinchi ketayotganning oldiga uchta maydon. Otgan odamning o‘zi birinchi bo‘lsa ham oldiga tushadi: unga tegmaydi (ozi berilmagan), ortidan kelayotganlarga to‘siq bo‘ladi.
+    const b = [...this.oy.values()].filter(q => this._tirik(q)).sort((p, q) => q.bosib - p.bosib)[0], j = this._joy(b, hozir), yon = [4.2, 0, -4.2].sort(() => this.tas() - 0.5);
+    yon.forEach((d, k) => { const n = nuqta(j.s + Math.max(22, j.v * 0.85) + k * 15, d); this._qoy({ tur: 'shock', ega: o.id, x: n.x, z: n.z, yurar: false, tayyor: hozir + 350, tugash: hozir + 6000 }) });// har maydon bitta mashinani uradi va yo‘qoladi
   }
   _barge(o, _, hozir) {
     this.yubor({ t: 'barge', id: o.id }); for (const j of [...this.jism.values()]) if (j.ega !== o.id && j.tur !== 'shock' && UZOQ(j.x - o.j.x, j.z - o.j.z) < BARGE) this._yoq(j, 'otildi');
@@ -101,8 +101,8 @@ export class Jang {
   }
   // Devorga qattiq urilish ham jonni oladi, lekin o‘zi hech qachon portlatmaydi.
   devor(id, v, hozir) {
-    const o = this.oy.get(id); if (!this._tirik(o) || !(v > 9) || hozir - o.oxDevor < 600 || hozir < o.shield || hozir < o.himoya || hozir < o.dam) return;
-    o.oxDevor = hozir; const j = Math.max(Math.min(o.jon, 15), o.jon - Math.min(14, (v - 9) * 1.2)); if (j < o.jon) { o.jon = Math.round(j); this.yubor({ t: 'jon', id, jon: o.jon }) }
+    const o = this.oy.get(id); if (!this._tirik(o) || !devorZarari(v) || hozir - o.oxDevor < 1000 || hozir < o.shield || hozir < o.himoya || hozir < o.dam) return;
+    o.oxDevor = hozir; const j = Math.max(Math.min(o.jon, 15), o.jon - devorZarari(v)); if (j < o.jon) { o.jon = Math.round(j); this.yubor({ t: 'jon', id, jon: o.jon }) }
   }
 
   // ---------- Vaqt ----------

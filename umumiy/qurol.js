@@ -8,12 +8,12 @@ export const QUROL = {
   shunt: { nom: 'Shunt', izoh: 'Oldindagi raqibni o‘zi topib uradi. Orqaga: yo‘lda to‘siq bo‘ladi', rang: '#ff2d8a', zarar: 35, vazn: 1 },
   bolt: { nom: 'Bolt', izoh: 'Ketma-ket 3 ta tez o‘q. Mina va Shunt’ni ham yo‘q qiladi', rang: '#b65cff', zarar: 9, vazn: 1.2 },
   shock: { nom: 'Shock', izoh: 'Birinchi ketayotganning oldiga chaqmoq tashlaydi', rang: '#45d3ff', zarar: 16, vazn: 0.6 },
-  barge: { nom: 'Barge', izoh: 'Yoningizdagilarni to‘lqin bilan itarib yuboradi', rang: '#ff962b', zarar: 12, vazn: 0.9 },
+  barge: { nom: 'Barge', izoh: 'Yoningizdagilarni to‘lqin bilan itarib yuboradi', rang: '#3f7dff', zarar: 12, vazn: 0.9 },
   mine: { nom: 'Mine', izoh: 'Orqangizga mina qo‘yadi. Oldinga ham otsa bo‘ladi', rang: '#ff4133', zarar: 30, vazn: 1 },
-  shield: { nom: 'Shield', izoh: 'Bir necha soniya hech narsa tegmaydi', rang: '#3f7dff', zarar: 0, vazn: 1 },
-  nitro: { nom: 'Nitro', izoh: 'Keskin tezlanish. Orqaga: keskin tormoz', rang: '#ffe03a', zarar: 0, vazn: 1.3 },
-  repair: { nom: 'Repair', izoh: 'Jonni to‘liq tiklaydi', rang: '#3ede72', zarar: 0, vazn: 0.7 },
-  magnit: { nom: 'Magnit', izoh: 'Yo‘lga yopishadi: burilish oson, o‘zi sekinlaydi', rang: '#f1f4ff', zarar: 0, vazn: 1.1 },
+  shield: { nom: 'Shield', izoh: 'Bir necha soniya hech narsa tegmaydi', rang: '#f1f4ff', zarar: 0, vazn: 1 },
+  nitro: { nom: 'Nitro', izoh: 'Keskin tezlanish. Orqaga: keskin tormoz', rang: '#3ede72', zarar: 0, vazn: 1.3 },
+  repair: { nom: 'Repair', izoh: 'Jonni to‘liq tiklaydi', rang: '#ffe03a', zarar: 0, vazn: 0.7 },
+  magnit: { nom: 'Magnit', izoh: 'Yo‘lga yopishadi: burilish oson, o‘zi sekinlaydi', rang: '#ff962b', zarar: 0, vazn: 1.1 },
 };
 export const TURLAR = Object.keys(QUROL);
 // Hammasi ms. himoya: portlab qaytgandan keyin tegmaslik vaqti, dam: kuchli zarbadan keyingi nafas.
@@ -31,8 +31,8 @@ export function turTanla(b, tas, band = []) {
 
 // Zarba mashinaga nima qiladi. tez: tezlikning qolgan qismi, itar: turtki m/s, bur: aylanib ketish rad/s, karaxt: boshqaruvsiz vaqt, s.
 export const TASIR = {
-  shunt: { tez: 0.3, itar: 3, bur: 5, karaxt: 0.8 },
-  mine: { tez: 0.35, itar: 2, bur: 5, karaxt: 0.7 },
+  shunt: { tez: 0.65, itar: 2, bur: 1.6, karaxt: 0.4 },
+  mine: { tez: 0.65, itar: 2, bur: 1.6, karaxt: 0.4 },
   bolt: { tez: 0.86, itar: 0, bur: 0.5, karaxt: 0 },
   shock: { tez: 0.5, itar: 0, bur: 1.2, karaxt: 0.25 },
   barge: { tez: 0.96, itar: 9, bur: 0.8, karaxt: 0.15 },
@@ -43,6 +43,14 @@ export function tasir(m, tur, nx = 0, nz = 0, ish = 1) {
   for (let g = 0; g < 4; g++) m.w[g] *= T.tez;
   m.dunyoTezlik(m.vx * T.tez + nx * T.itar, m.vz * T.tez + nz * T.itar); m.r += ish * T.bur; m.karaxt = Math.max(m.karaxt, T.karaxt);
 }
+// Devorga urilish qancha jon oladi. v: devorga tik yo‘nalgan tezlik, m/s. Yengil tegish bepul, eng qattig‘i ham 5 dan oshmaydi.
+export const devorZarari = v => v > 14 ? Math.min(5, (v - 14) * 0.3) : 0;
+// Portlagandan keyin qaysi tezlikda qaytadi, m/s. Qoida hammaga bitta: oldingi tezligining 70%, 54 dan 150 km/soatgacha.
+// Oldinda burilish bo‘lsa, unga sig‘adigan tezlik beriladi, aks holda qaytgan zahoti devorga uchardi. s: yo‘ldagi joyi.
+export function qaytishTezligi(oldingi, s) {
+  let v = Math.max(15, Math.min(42, oldingi * 0.7)); for (let q = 0; q < 90; q += H) v = Math.min(v, Math.sqrt(8 / Math.max(Math.abs(K[Math.floor(((s + q) % UZUNLIK) / H) % N]), 1e-4) + 2 * 7 * q)); return v;
+}
+
 // Nitro kuchi, m/s². Orqaga ishlatilsa manfiy: havo tormozi.
 export const NITRO = 10, TORMOZ = -20;
 

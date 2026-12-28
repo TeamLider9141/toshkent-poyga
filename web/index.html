@@ -35,6 +35,7 @@
 </section>
 
 <section id="hud" aria-label="Poyga">
+  <div id="oyna" aria-hidden="true"></div>
   <div class="orin"><b id="orin">1</b><span id="orinJami">/ 1</span></div>
   <div class="aylana"><span id="aylana">1/3 aylana</span><span id="soat">0:00.0</span></div>
   <ol id="jadval"></ol>
@@ -43,10 +44,9 @@
   <p id="xabar" role="status"></p>
   <div id="zarbaNur"></div>
   <p id="xavf"></p>
-  <div id="aslaha"><p id="aslahaIzoh" role="status"></p><ol id="sumka" aria-label="Aslahalar"></ol><div class="jon" role="meter" aria-label="Jon" aria-valuemin="0" aria-valuemax="100"><div id="jon"></div></div><p class="kalit"><kbd>↑</kbd> oldinga <kbd>↓</kbd> orqaga <kbd>F</kbd> almashtirish</p></div>
+  <div id="aslaha"><p id="aslahaIzoh" role="status"></p><ol id="sumka" aria-label="Aslahalar"></ol><div class="jon" role="meter" aria-label="Jon" aria-valuemin="0" aria-valuemax="100"><div id="jon"></div></div><p class="kalit"><kbd>↑</kbd> oldinga <kbd>↓</kbd> orqaga <kbd>←</kbd><kbd>→</kbd> almashtirish <kbd>Shift</kbd> orqaga qarash</p></div>
   <div id="sanoq"><i></i><i></i><i></i></div>
-  <p id="olchov"></p>
-  <button id="sozBtn" aria-label="Sozlamalar">Sozlama</button>
+  <div class="tepa"><p id="olchov"><span><b id="fpsK">0</b> FPS</span><span>ping <b id="pingK">0</b> ms</span></p><button id="sozBtn" aria-label="Sozlamalar">Sozlama</button></div>
   <div class="tegish" aria-hidden="true"><button data-k="chap">‹</button><button data-k="ong">›</button><button data-k="qol">Drift</button><button data-k="tormoz">Tormoz</button><button data-k="gaz">Gaz</button><button data-k="qayt">↺</button><button data-k="otOld">Otish</button><button data-k="otOrqa">Orqaga</button></div>
 </section>
 
@@ -54,11 +54,12 @@
 
 <button id="sozOch" class="sozOch">Sozlama</button>
 <dialog id="sozlama"><form method="dialog"><h2>Sozlama</h2>
-  <label class="maydon">Kadr tezligi: <output id="fpsQ">60</output> FPS<input id="fps" type="range" min="50" max="100" step="5"></label><p id="fpsIzoh" class="izoh"></p>
+  <label class="maydon">Kadr tezligi: <output id="fpsQ">60</output> FPS<input id="fps" type="range" min="30" max="240" step="5"></label><p id="fpsIzoh" class="izoh"></p>
   <fieldset><legend>Tasvir sifati</legend><div id="sifat" class="tanlov"></div></fieldset>
   <label class="maydon">Ovoz<input id="ovoz" type="range" min="0" max="1" step="0.05"></label>
   <label class="belgi"><input id="silk" type="checkbox"> Kamera silkinishi</label>
-  <table class="tugmalar"><tr><td>W S</td><td>gaz, tormoz va orqaga</td></tr><tr><td>A D yoki ← →</td><td>burilish</td></tr><tr><td>Bo‘sh joy</td><td>qo‘l tormozi, sirpanish</td></tr><tr><td>↑</td><td>aslahani oldinga ishlatish</td></tr><tr><td>↓</td><td>aslahani orqaga ishlatish</td></tr><tr><td>F</td><td>aslahani almashtirish</td></tr><tr><td>1 2 3</td><td>aslahani raqami bilan tanlash</td></tr><tr><td>R</td><td>trassaga qaytish</td></tr><tr><td>C</td><td>kamera</td></tr></table>
+  <label class="belgi"><input id="oynaSoz" type="checkbox"> Orqa oyna</label>
+  <table class="tugmalar"><tr><td>W S</td><td>gaz, tormoz va orqaga</td></tr><tr><td>A D</td><td>burilish</td></tr><tr><td>Bo‘sh joy</td><td>qo‘l tormozi, sirpanish</td></tr><tr><td>↑</td><td>aslahani oldinga ishlatish</td></tr><tr><td>↓</td><td>aslahani orqaga ishlatish</td></tr><tr><td>← →</td><td>aslahani almashtirish</td></tr><tr><td>1 2 3</td><td>aslahani raqami bilan tanlash</td></tr><tr><td>Shift</td><td>bosib turilsa, orqaga qarash</td></tr><tr><td>R</td><td>trassaga qaytish</td></tr><tr><td>C</td><td>kamera</td></tr></table>
   <div class="qator"><button class="asosiy" value="yop">Yopish</button><button id="tark" class="yengil" type="button">Poygadan chiqish</button></div>
   <p class="izoh">Modellar: Abram, Mpgs Studios, kulonee (Sketchfab, CC BY 4.0), o‘zgartirilgan.</p>
 </form></dialog>

@@ -150,7 +150,7 @@ wss.on('connection', (ws, q) => {
 const soat = [setInterval(tarqat, 1000 / HZ),
   setInterval(() => { for (const ws of wss.clients) ws.soni = 0 }, 1000), setInterval(() => { for (const ws of wss.clients) ws.xatoKod = 0 }, 60e3),
   setInterval(() => { for (const ws of wss.clients) { if (++ws.jim > 5) { ws.terminate(); continue } ws.pingT = hozir(); ws.ping() } }, 2000),
-  setInterval(() => { const n = hozir(); for (const X of [...xonalar.values()]) { for (const o of [...X.oy]) if (!o.ws && n - o.uzildi > (X.holat === 'poyga' ? JOY_SAQLASH : 10e3)) chiqar(X, o); if (X.oy.length && X.holat !== 'poyga') hammaga(X, { t: 'ping', p: X.oy.map(o => [o.id, o.ping]) }); if (n - X.vaqt > BOSH_XONA && X.holat !== 'poyga') { hammaga(X, { t: 'yopiq' }); for (const o of X.oy) if (o.ws) o.ws.x = o.ws.o = null; xonalar.delete(X.kod) } } }, 2000)];
+  setInterval(() => { const n = hozir(); for (const X of [...xonalar.values()]) { for (const o of [...X.oy]) if (!o.ws && n - o.uzildi > (X.holat === 'poyga' ? JOY_SAQLASH : 10e3)) chiqar(X, o); if (X.oy.length) hammaga(X, { t: 'ping', p: X.oy.map(o => [o.id, o.ping]) }); if (n - X.vaqt > BOSH_XONA && X.holat !== 'poyga') { hammaga(X, { t: 'yopiq' }); for (const o of X.oy) if (o.ws) o.ws.x = o.ws.o = null; xonalar.delete(X.kod) } } }, 2000)];
 export const yop = () => { soat.forEach(clearInterval); for (const w of wss.clients) w.terminate(); server.close() };
 server.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `${PORT}-port band. Boshqasini tanlang: PORT=3201 npm start` : e); process.exit(1) });
 export const tayyor = new Promise(ok => server.listen(PORT, () => {

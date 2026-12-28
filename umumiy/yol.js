@@ -82,6 +82,13 @@ export const YOL = {
   },
 };
 
+// Teskari ketayotganda soniya sanaydi, to‘g‘ri yo‘nalishga qaytishi bilan nolga tushadi. gaz: joyidan qo‘zg‘alayotganda ham sanash uchun.
+// Orqaga yurish (R uzatma) va sirpanib aylanish teskari yurish emas: burun orqaga qarab, mashina o‘sha tomonga ketishi kerak.
+export const TESKARI = 1.2;
+export function teskariVaqt(m, y, gaz, oldingi, dt) {
+  const old = Math.cos(m.yaw) * y.tx - Math.sin(m.yaw) * y.tz; return old < -.4 && !m.orqaga && (m.u > 4 || (gaz && m.u > -1)) ? oldingi + dt : 0;
+}
+
 // Devorga yangi tegish kuchi, m/s. Devorga suyanib ketayotganda yoki darrov qayta tekkanda 0: ovoz bir marta chiqadi, taqirlamaydi.
 export function yangiTegish(m, d, t) {
   if (!m.devorTomon && !d) return 0;

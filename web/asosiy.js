@@ -1,15 +1,15 @@
 import { Tugmalar } from '/web/tugma.js';
 // O‘yin mantig‘i: ekranlar, tarmoq, boshqaruv, poyga sikli.
-import { MASHINALAR, RANGLAR } from '/umumiy/mashinalar.js'; import { Mashina, toqnash } from '/umumiy/fizika.js'; import { YOL, UZUNLIK, N, X, Z, nuqta, yaqin, startJoy } from '/umumiy/yol.js'; import { HOLAT, VAQT, SNARYAD, BIR, HAMMA, HZ, KOD, yoz, oqi, Uzoq, Soat } from '/umumiy/tarmoq.js'; import { Sahna } from '/web/sahna.js'; import { Ovoz } from '/web/ovoz.js'; import { JangMijoz } from '/web/jang.js'; import { magnitYordam } from '/umumiy/qurol.js';
+import { MASHINALAR, RANGLAR } from '/umumiy/mashinalar.js'; import { Mashina, toqnash } from '/umumiy/fizika.js'; import { YOL, UZUNLIK, N, X, Z, nuqta, yaqin, startJoy, teskariVaqt, TESKARI } from '/umumiy/yol.js'; import { HOLAT, VAQT, SNARYAD, BIR, HAMMA, HZ, KOD, yoz, oqi, Uzoq, Soat } from '/umumiy/tarmoq.js'; import { Sahna } from '/web/sahna.js'; import { Ovoz } from '/web/ovoz.js'; import { JangMijoz } from '/web/jang.js'; import { magnitYordam } from '/umumiy/qurol.js';
 const $ = id => document.getElementById(id), B = document.body, el = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e };
 const xotira = { ol(k, a) { try { return JSON.parse(localStorage.getItem('tp_' + k)) ?? a } catch { return a } }, qoy(k, v) { try { localStorage.setItem('tp_' + k, JSON.stringify(v)) } catch { } } };
 const vaqtM = ms => ms == null ? 'yetib kelmadi' : `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${String(Math.floor(ms % 1000)).padStart(3, '0')}`;
 
 const men = { ism: xotira.ol('ism', ''), mashina: xotira.ol('mashina', 'jiguli'), rang: xotira.ol('rang', RANGLAR[0]) }; if (!MASHINALAR[men.mashina]) men.mashina = 'jiguli'; if (!RANGLAR.includes(men.rang)) men.rang = RANGLAR[0];
-const soz = { fps: 60, sifat: 'avto', ovoz: .6, silk: !matchMedia('(prefers-reduced-motion: reduce)').matches, ...xotira.ol('soz', {}) };
+const soz = { fps: 60, sifat: 'avto', ovoz: .6, silk: !matchMedia('(prefers-reduced-motion: reduce)').matches, oyna: true, ...xotira.ol('soz', {}) };
 let ekran = 'yuklash', sahna, jang, ws, xona = null, id = null, kalit = null, soat = new Soat(), poyga = null, natija = null, manzil = [], xatoT, qaytish = 0, ekranHz = 60;
 const ovoz = new Ovoz(), uzoq = new Map(), rasmlar = {};
-function ekranga(e) { if (ekran !== e) tugmalar.tozala(); if (ekran === 'poyga' && e !== ekran) sahna.izTozala(); ekran = B.dataset.ekran = e; joylashuv() }
+function ekranga(e) { if (ekran !== e) { tugmalar.tozala(); orqaga = false } if (ekran === 'poyga' && e !== ekran) sahna.izTozala(); ekran = B.dataset.ekran = e; joylashuv() }
 function xato(m) { $('xato').textContent = m; $('xato').classList.add('bor'); clearTimeout(xatoT); xatoT = setTimeout(() => $('xato').classList.remove('bor'), 4200) }
 
 // ---------- Tarmoq ----------
@@ -56,12 +56,15 @@ function lobbiChiz() {
 }
 function saf() { const bor = new Set(xona.oy.map(o => o.id)); for (const k of [...sahna.mash.keys()]) if (!bor.has(k)) sahna.ol(k); xona.oy.forEach((o, i) => { sahna.qoy(o.id, o.mashina, o.rang, o.id === id ? null : o.ism); o.joy = i }) }
 function natijaChiz() { const j = natija.j, o = j.findIndex(n => n.id === id); $('natijaSar').textContent = j.length === 1 ? 'Poyga tugadi' : o < 0 ? 'Natija' : j[o].vaqt == null ? 'Marraga yetmadingiz' : o === 0 ? 'Siz yutdingiz' : `Siz ${o + 1}-o‘rindasiz`; $('natijaJ').replaceChildren(...j.map((n, i) => { const r = el('tr', n.id === id ? 'men' : ''); r.style.setProperty('--r', n.rang); const a = el('td'); a.append(el('i'), n.ism); r.append(el('td', '', n.vaqt == null ? '' : i + 1), a, el('td', '', vaqtM(n.vaqt)), el('td', '', n.eng == null ? '' : vaqtM(n.eng))); return r })); const b = xona?.bosh === id; $('yana').textContent = b ? 'Xonaga qaytish' : 'Xona egasi kutilmoqda'; $('yana').disabled = !b }
-function joylashuv() { if (!sahna) return; sahna.olchov(); const panel = ekran === 'kirish' || ekran === 'lobbi'; if (!panel) sahna.siljit(0, 0); else if (innerWidth <= 640) sahna.siljit(0, .3); else sahna.siljit(-Math.min(.24, 220 / innerWidth), 0) }
+function joylashuv() { if (!sahna) return; sahna.olchov(); const panel = ekran === 'kirish' || ekran === 'lobbi'; if (!panel) sahna.siljit(0, 0); else if (innerWidth <= 640) sahna.siljit(0, .3); else sahna.siljit(-Math.min(.24, 220 / innerWidth), 0); oynaJoy() }
+// Oynaning o‘rni va o‘lchamini CSS hal qiladi, 3D sahna o‘sha joyga chizadi.
+function oynaJoy() { const e = $('oyna'); e.hidden = !soz.oyna; const q = e.getBoundingClientRect(); sahna.oynaJoyi(q.width ? { x: q.x, y: q.y, w: q.width, h: q.height, r: parseFloat(getComputedStyle(e).borderRadius) || 0 } : null) }
 
 // ---------- Boshqaruv ----------
-const tugmalar = new Tugmalar(), TUGMA = { KeyW: 'gaz', KeyS: 'tormoz', KeyA: 'chap', ArrowLeft: 'chap', KeyD: 'ong', ArrowRight: 'ong', Space: 'qol' };
-addEventListener('keydown', e => { if (ekran !== 'poyga' || $('sozlama').open) return; const k = TUGMA[e.code]; if (k) { if (!e.repeat) tugmalar.yoz(e.timeStamp, e.code, k); e.preventDefault() } if (/^(ArrowUp|ArrowDown|Tab)$/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (e.code === 'ArrowUp') jang.ot(false); if (e.code === 'ArrowDown') jang.ot(true); if (e.code === 'KeyF') jang.keyingi(); if (/^Digit[123]$/.test(e.code)) jang.tanla(+e.code[5] - 1); if (e.code === 'KeyR') qaytar(); if (e.code === 'KeyC') poyga.kam = 1 - (poyga.kam || 0); if (e.code === 'Escape') { e.preventDefault(); sozOch() } });
-addEventListener('keyup', e => { if (TUGMA[e.code] && ekran === 'poyga') tugmalar.yoz(e.timeStamp, e.code, null) }); addEventListener('blur', () => { tugmalar.tozala() });
+const tugmalar = new Tugmalar(), TUGMA = { KeyW: 'gaz', KeyS: 'tormoz', KeyA: 'chap', KeyD: 'ong', Space: 'qol' };
+let orqaga = false;// Shift bosib turilganda kamera orqaga qaraydi
+addEventListener('keydown', e => { if (ekran !== 'poyga' || $('sozlama').open) return; const k = TUGMA[e.code]; if (k) { if (!e.repeat) tugmalar.yoz(e.timeStamp, e.code, k); e.preventDefault() } if (/^(Arrow(Up|Down|Left|Right)|Tab)$/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (e.key === 'Shift') orqaga = true; if (e.code === 'ArrowUp') jang.ot(false); if (e.code === 'ArrowDown') jang.ot(true); if (e.code === 'ArrowRight') jang.keyingi(1); if (e.code === 'ArrowLeft') jang.keyingi(-1); if (/^Digit[123]$/.test(e.code)) jang.tanla(+e.code[5] - 1); if (e.code === 'KeyR') qaytar(); if (e.code === 'KeyC') poyga.kam = 1 - (poyga.kam || 0); if (e.code === 'Escape') { e.preventDefault(); sozOch() } });
+addEventListener('keyup', e => { if (e.key === 'Shift') orqaga = false; if (TUGMA[e.code] && ekran === 'poyga') tugmalar.yoz(e.timeStamp, e.code, null) }); addEventListener('blur', () => { tugmalar.tozala(); orqaga = false });
 if (matchMedia('(pointer: coarse)').matches) B.dataset.tegish = ''; addEventListener('touchstart', () => { B.dataset.tegish = '' }, { once: true, passive: true });
 for (const b of document.querySelectorAll('.tegish button')) { const k = b.dataset.k, off = e => { tugmalar.yoz(e.timeStamp, 'touch' + e.pointerId, null); b.classList.remove('bos') }; b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); if (k === 'qayt') return qaytar(); if (k === 'otOld' || k === 'otOrqa') { b.classList.add('bos'); return jang.ot(k === 'otOrqa') } tugmalar.yoz(e.timeStamp, 'touch' + e.pointerId, k); b.classList.add('bos') }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = off; b.oncontextmenu = e => e.preventDefault() }
 function gamepad() {
@@ -69,12 +72,12 @@ function gamepad() {
   for (const g of navigator.getGamepads?.() ?? []) { if (!g || g.mapping !== 'standard') continue; const x = g.axes[0], m = Math.max(0, (Math.abs(x) - .1) / .9); if (m && !k.rul) k.rul = -Math.sign(x) * Math.min(1, m) ** 1.18; k.gaz = Math.max(k.gaz, g.buttons[7].value); k.tormoz = Math.max(k.tormoz, g.buttons[6].value); if (g.buttons[0].pressed) k.qol = 1; if (g.buttons[3].pressed && !poyga.gpR) qaytar(); poyga.gpR = g.buttons[3].pressed; const q = [5, 4, 2].map(i => g.buttons[i].pressed), e = poyga.gpQ ?? q; if (q[0] && !e[0]) jang.ot(false); if (q[1] && !e[1]) jang.ot(true); if (q[2] && !e[2]) jang.keyingi(); poyga.gpQ = q; poyga.gp = g }
   return k;
 }
-const markazga = () => { const p = poyga; if (!p?.m) return; const y = yaqin(p.m.x, p.m.z), n = nuqta(y.s, 0); p.m.qoy(n.x, n.z, n.yaw); p.sak = (p.sak + 1) & 65535; p.qotdi = 0 };
-function qaytar() { const p = poyga; if (!p?.m || p.tugadi || jang.olik(soat.hozir(performance.now())) || soat.hozir(performance.now()) < p.start || performance.now() - (p.qayT || 0) < 1200) return; p.qayT = performance.now(); markazga() }
+const markazga = (tez = 0) => { const p = poyga; if (!p?.m) return; const y = yaqin(p.m.x, p.m.z), n = nuqta(y.s, 0); p.m.qoy(n.x, n.z, n.yaw, tez); p.sak = (p.sak + 1) & 65535; p.qotdi = p.teskari = 0 };
+function qaytar() { const p = poyga; if (!p?.m || p.tugadi || jang.olik(soat.hozir(performance.now())) || soat.hozir(performance.now()) < p.start || performance.now() - (p.qayT || 0) < 1200) return false; p.qayT = performance.now(); markazga(); return true }
 
 // ---------- Poyga ----------
 function boshla(m) {
-  const o = oz(), i = m.joy.indexOf(id); uzoq.clear(); sahna.izTozala(); poyga = { start: m.vaqt, aylana: m.aylana, joy: m.joy, marra: new Map(), kam: 0, sak: Math.random() * 65535 | 0, oxY: 0, bosib: 0, n: 0, sanoq: -1, tugadi: !!m.davom?.marra, k: {}, xT: 0, qotdi: 0 };
+  const o = oz(), i = m.joy.indexOf(id); uzoq.clear(); sahna.izTozala(); poyga = { start: m.vaqt, aylana: m.aylana, joy: m.joy, marra: new Map(), kam: 0, sak: Math.random() * 65535 | 0, oxY: 0, bosib: 0, n: 0, sanoq: -1, tugadi: !!m.davom?.marra, k: {}, xT: 0, qotdi: 0, teskari: 0 };
   for (const k of [...sahna.mash.keys()]) if (!m.joy.includes(k)) sahna.ol(k); for (const k of m.joy) { const p = xona.oy.find(p => p.id === k); if (p) sahna.qoy(k, p.mashina, p.rang, k === id ? null : p.ism) }
   if (i >= 0) { const j = m.davom ? { s: m.davom.bosib, d: 0 } : startJoy(i), n = nuqta(j.s, j.d); poyga.m = new Mashina(o.mashina, YOL); poyga.m.qoy(n.x, n.z, n.yaw); poyga.bosib = j.s; poyga.s = (j.s % UZUNLIK + UZUNLIK) % UZUNLIK; poyga.n = m.davom?.n ?? 0 }
   jang.boshla(id); xabarYoz('', 0); $('sozlama').close(); xaritaTayyor(); ekranga('poyga');
@@ -89,8 +92,8 @@ let hudT = 0, xarT = 0;
 function hud(t, n) {
   const p = poyga, q = p.joy.map(k => { const mr = p.marra.get(k), b = k === id ? p.bosib : uzoq.get(k)?.bosib ?? startJoy(p.joy.indexOf(k)).s; return { k, b: mr ? 1e9 - mr.orin * 1e6 : b, x: b } }).filter(e => xona.oy.some(o => o.id === e.k)).sort((a, b) => b.b - a.b), j = q.findIndex(e => e.k === id);
   if (j >= 0) { $('orin').textContent = j + 1; $('orinJami').textContent = `/ ${q.length}` } $('aylana').textContent = `${Math.min(p.aylana, Math.max(1, p.n + 1))}/${p.aylana} aylana`; $('soat').textContent = t < p.start ? '' : p.tugadi ? vaqtM(p.marra.get(id)?.vaqt ?? 0) : vaqtM(t - p.start).slice(0, -2);
-  if (q.length > 1) $('jadval').replaceChildren(...q.map(e => { const li = el('li', e.k === id ? 'men' : ''), i = el('i'); i.style.setProperty('--r', xona.oy.find(o => o.id === e.k).rang); i.style.setProperty('--j', (jang.H.get(e.k)?.jon ?? 100) / 100); li.append(i, ismi(e.k)); if (e.k !== id && !p.marra.has(e.k) && p.m) { const f = Math.round(e.x - p.bosib); li.append(el('span', '', `${f > 0 ? '+' : ''}${f} m`)) } return li })); else $('jadval').replaceChildren();
-  $('olchov').textContent = `${fpsQ} FPS, ping ${Math.round(soat.ping)} ms`; if (p.xT && n > p.xT) { p.xT = 0; $('xabar').textContent = '' }
+  if (q.length > 1) $('jadval').replaceChildren(...q.map(e => { const li = el('li', e.k === id ? 'men' : ''), i = el('i'); i.style.setProperty('--r', xona.oy.find(o => o.id === e.k).rang); i.style.setProperty('--j', (jang.H.get(e.k)?.jon ?? 100) / 100); li.append(i, ismi(e.k)); if (e.k !== id && !p.marra.has(e.k) && p.m) { const f = Math.round(e.x - p.bosib); li.append(el('span', '', `${f > 0 ? '+' : ''}${f} m`)) } const pg = e.k === id ? Math.round(soat.ping) : xona.oy.find(o => o.id === e.k).ping; if (pg != null && Number.isFinite(pg)) li.append(el('small', '', `${pg} ms`)); return li })); else $('jadval').replaceChildren();
+  $('fpsK').textContent = fpsQ; $('pingK').textContent = Number.isFinite(soat.ping) ? Math.round(soat.ping) : '…'; if (p.xT && n > p.xT) { p.xT = 0; $('xabar').textContent = '' }
 }
 function xarita(kor) { const g = $('xarita').getContext('2d'); g.clearRect(0, 0, 300, 140); g.drawImage(xarFon, 0, 0); for (const [k, h] of kor) { const [x, y] = XAR(h.x, h.z); g.beginPath(); g.arc(x, y, k === id ? 8 : 6, 0, 7); g.fillStyle = xona.oy.find(o => o.id === k)?.rang ?? '#fff'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#15171c'; g.stroke() } }
 const zarbaBer = v => { ovoz.zarba(v); sahna.silk = Math.min(2, sahna.silk + v * .12); poyga.gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 160, strongMagnitude: Math.min(1, v / 10), weakMagnitude: .4 }).catch(() => { }) };
@@ -111,18 +114,21 @@ function poygaKadr(n, dt) {
     if (olik) m.ayl = 900; else if (q <= 0) m.kadr(k, dt, c => { for (const [, h] of kor) if (!(Math.abs(h.x - c.x) > 8 || Math.abs(h.z - c.z) > 8)) toqnash(c, h); if (c.zarba > z0 + 1) zarbaBer(c.zarba); z0 = c.zarba }, qoldiq => kirit(n - qoldiq * 1000));
     m.gazi = q > 0 ? (k.gaz ? .8 : 0) : (k.gaz || 0) * (1 - (k.tormoz || 0));
     if (q > 0) m.ayl = m.gazi ? Math.min(5200, m.ayl + dt * 9000) : Math.max(900, m.ayl - dt * 5000);
-    const h = { ...m.korinish(), w: m.w, u: m.u, v: m.v, vx: m.vx, vz: m.vz, ax: m.ax, ay: m.ay, rul: m.rul, tez: m.tezlik * (m.orqaga ? -1 : 1), gaz: m.gazi, ayl: m.ayl, uz: m.uz, tormoz: m.orqaga ? 0 : k.tormoz, qulf: k.qol, iz: m.iz, oz: true }; kor.push([id, h]); sahna.joyla(id, h, dt); p.h = h;
+    const h = { ...m.korinish(), w: m.w, u: m.u, v: m.v, vx: m.vx, vz: m.vz, ax: m.ax, ay: m.ay, rul: m.rul, tez: m.tezlik * (m.orqaga ? -1 : 1), gaz: m.gazi, ayl: m.ayl, uz: m.uz, tormoz: m.orqaga ? 0 : k.tormoz, qulf: k.qol, iz: m.iz, oz: true, id }; kor.push([id, h]); sahna.joyla(id, h, dt); p.h = h;
     const y = yaqin(m.x, m.z, m._y?.i ?? -1), ds = ((y.s - p.s + UZUNLIK * 1.5) % UZUNLIK) - UZUNLIK / 2; p.s = y.s; p.bosib += ds; while (p.bosib >= UZUNLIK * (p.n + 1)) p.n++;
     if (q <= 0 && n - p.oxY >= 1000 / HZ - 3) { p.oxY = n; yubor(yoz(m, k, t, p.sak)) }
     // Teskari yurish va tiqilib qolish.
-    const old = Math.cos(m.yaw) * y.tx - Math.sin(m.yaw) * y.tz; p.qotdi = !p.tugadi && q < 0 && ((m.tezlik < 1.5 && k.gaz) || (old < -.4 && m.u > 4)) ? p.qotdi + dt : 0; if (p.qotdi > 1.4 && !p.xT) xabarYoz(old < -.4 ? 'Teskari yo‘nalish' : 'tegish' in B.dataset ? 'Trassaga qaytish: ↺' : 'Trassaga qaytish: R', 1200);
+    p.teskari = !p.tugadi && !olik && q < 0 ? teskariVaqt(m, y, k.gaz, p.teskari, dt) : 0; if (p.teskari > TESKARI && qaytar()) xabarYoz('Teskari yo‘nalish: oldinga qaratildi', 1500);
+    p.qotdi = !p.tugadi && q < 0 && m.tezlik < 1.5 && k.gaz ? p.qotdi + dt : 0; if (p.qotdi > 1.4 && !p.xT) xabarYoz('tegish' in B.dataset ? 'Trassaga qaytish: ↺' : 'Trassaga qaytish: R', 1200);
     const yaq = kor.filter(e => e[0] !== id).map(([, r]) => ({ r, d: Math.hypot(r.x - m.x, r.z - m.z) })).sort((a, b) => a.d - b.d)[0]; let r = null; if (yaq && yaq.d < 60 && q < 0) { const dx = (yaq.r.x - m.x) / (yaq.d || 1), dz = (yaq.r.z - m.z) / (yaq.d || 1), nis = (yaq.r.vx - m.vx) * dx + (yaq.r.vz - m.vz) * dz; r = { tur: yaq.r.tur, ayl: yaq.r.s.ayl, gaz: yaq.r.s.bay & 4 ? 1 : 0, uzoq: yaq.d, pan: Math.max(-1, Math.min(1, dx * Math.sin(m.yaw) + dz * Math.cos(m.yaw))), dop: Math.max(.7, Math.min(1.4, 340 / (340 + nis))) } } ovoz.yangila(m, r);
     jang.yangila(t, dt, kor, n);
-    if (q > 1.2) sahna.lobbi({ x: h.x, z: h.z, yaw: h.yaw }, dt, false); else sahna.kamera(h, dt, p.kam);
+    if (q > 1.2) sahna.lobbi({ x: h.x, z: h.z, yaw: h.yaw }, dt, false); else sahna.kamera(h, dt, p.kam, orqaga);
+    oynaYoq(q <= 1.2 && !orqaga ? h : null);
     $('tezlik').textContent = Math.round(m.tezlik * 3.6); $('uzatma').textContent = m.orqaga ? 'R' : m.uz; const a = m.ayl / m.p.aylMax, e = $('ayl'); e.style.transform = `scaleX(${Math.min(1, a).toFixed(3)})`; e.classList.toggle('qizil', a > .9);
   } else if (kor[0]) { const h = kor[0][1]; jang.yangila(t, dt, kor, n); sahna.kamera({ ...h, u: 20, v: 0, tez: Math.hypot(h.vx, h.vz) }, dt, 0) } void men2;
   if (n - hudT > 200) { hudT = n; hud(t, n) } if (n - xarT > 66) { xarT = n; xarita(kor) }
 }
+function oynaYoq(h) { sahna.oynaQara(h); const e = $('oyna'); if (e.classList.contains('bor') !== !!h) e.classList.toggle('bor', !!h) }
 const avto = m => { const y = yaqin(m.x, m.z), a = nuqta(y.s + 14, 0); let f = Math.atan2(-(a.z - m.z), a.x - m.x) - m.yaw; f = Math.atan2(Math.sin(f), Math.cos(f)); return Math.max(-1, Math.min(1, f * 3)) };
 
 // ---------- Kadrlar ----------
@@ -138,17 +144,17 @@ function kadr(n) {
 }
 function yur(n, dt) { if (!sahna || ekran === 'yuklash') return; if (poyga && ekran === 'poyga') poygaKadr(n, dt); else lobbiKadr(dt); if (!document.hidden) sahna.chiz(Math.min(dt, .1)) }
 function lobbiKadr(dt) {
-  ovoz.yangila(null); const q = xona?.oy.length ? xona.oy.map((o, i) => [o.id, i]) : [['ozim', 0]]; let men1 = null; for (const [k, i] of q) { const j = startJoy(i), a = nuqta(j.s, j.d); sahna.joyla(k, { ...a, oz: true, tez: 0, iz: 0, rul: k === (id ?? 'ozim') ? .35 : 0 }, dt); if (k === (id ?? 'ozim')) men1 = a } sahna.lobbi(men1 ?? nuqta(-6, 3), dt, innerWidth <= 640);
+  oynaYoq(null);  ovoz.yangila(null); const q = xona?.oy.length ? xona.oy.map((o, i) => [o.id, i]) : [['ozim', 0]]; let men1 = null; for (const [k, i] of q) { const j = startJoy(i), a = nuqta(j.s, j.d); sahna.joyla(k, { ...a, oz: true, tez: 0, iz: 0, rul: k === (id ?? 'ozim') ? .35 : 0 }, dt); if (k === (id ?? 'ozim')) men1 = a } sahna.lobbi(men1 ?? nuqta(-6, 3), dt, innerWidth <= 640);
 }
 // Avto sifat: tanlangan FPS chiqmayotgan bo‘lsa, tasvir aniqligi asta pasayadi, zaxira bo‘lsa qaytadi.
 function sozla() { if (soz.sifat !== 'avto' || document.hidden || ekran === 'yuklash') return; const nish = Math.min(soz.fps, ekranHz); if (fpsQ < nish * .92) sekin++; else sekin = Math.min(0, sekin - .25); if (sekin >= 2 && sahna.olcham > .5) { sahna.olchov(Math.max(.5, sahna.olcham - .12)); sekin = 0; if (sahna.olcham < .7) sahna.past = true } else if (sekin <= -6 && sahna.olcham < 1) { sahna.olchov(Math.min(1, sahna.olcham + .08)); sekin = 0 } }
 setInterval(() => { if (document.hidden && poyga) { const n = performance.now(); poygaKadr(n, Math.min((n - raf) / 1000, 1)); raf = n } }, 250);// yashirin oynada ham mashina to‘xtab, holat yuborib turadi
 
 // ---------- Sozlama ----------
-function fpsIzoh() { $('fpsIzoh').textContent = soz.fps > ekranHz + 2 ? `Ekraningiz ${ekranHz} Hz, shuning uchun brauzer ${ekranHz} FPS dan oshira olmaydi.` : `Ekraningiz ${ekranHz} Hz. Kamroq FPS batareyani tejaydi.` }
-function sozQoy() { xotira.qoy('soz', soz); $('fps').value = soz.fps; $('fpsQ').value = soz.fps; $('ovoz').value = soz.ovoz; $('silk').checked = soz.silk; belgila($('sifat'), soz.sifat); ovoz.ovozi(soz.ovoz); if (sahna) { sahna.kamSilk = soz.silk; sahna.past = soz.sifat === 'past'; const q = { past: .6, orta: .8, yuqori: 1, avto: sahna.olcham }[soz.sifat]; if (q !== sahna.olcham) sahna.olchov(q) } fpsIzoh() }
-function sozOch() { tugmalar.tozala(); $('tark').hidden = !poyga; $('sozlama').showModal() }
-$('sozOch').onclick = $('sozBtn').onclick = sozOch; $('fps').oninput = e => { soz.fps = +e.target.value; sozQoy() }; $('ovoz').oninput = e => { soz.ovoz = +e.target.value; sozQoy() }; $('silk').onchange = e => { soz.silk = e.target.checked; sozQoy() };
+function fpsIzoh() { $('fpsIzoh').textContent = soz.fps > ekranHz + 2 ? `Ekraningiz ${ekranHz} Hz, shuning uchun brauzer ${ekranHz} FPS dan oshira olmaydi. Ko‘prog‘i uchun tezroq ekran kerak.` : `Ekraningiz ${ekranHz} Hz: ${ekranHz} FPS gacha chiqadi. FPS yetmasa, tasvir sifatini pasaytiring.` }
+function sozQoy() { xotira.qoy('soz', soz); $('fps').value = soz.fps; $('fpsQ').value = soz.fps; $('ovoz').value = soz.ovoz; $('silk').checked = soz.silk; $('oynaSoz').checked = soz.oyna; if (sahna) oynaJoy(); belgila($('sifat'), soz.sifat); ovoz.ovozi(soz.ovoz); if (sahna) { sahna.kamSilk = soz.silk; sahna.past = soz.sifat === 'past'; const q = { past: .6, orta: .8, yuqori: 1, avto: sahna.olcham }[soz.sifat]; if (q !== sahna.olcham) sahna.olchov(q) } fpsIzoh() }
+function sozOch() { tugmalar.tozala(); orqaga = false; $('tark').hidden = !poyga; $('sozlama').showModal() }
+$('sozOch').onclick = $('sozBtn').onclick = sozOch; $('fps').oninput = e => { soz.fps = +e.target.value; sozQoy() }; $('ovoz').oninput = e => { soz.ovoz = +e.target.value; sozQoy() }; $('silk').onchange = e => { soz.silk = e.target.checked; sozQoy() }; $('oynaSoz').onchange = e => { soz.oyna = e.target.checked; sozQoy() };
 $('tark').onclick = () => { $('sozlama').close(); yubor({ t: 'chiq' }); ketdi() };
 $('sifat').replaceChildren(...[['avto', 'Avto'], ['past', 'Past'], ['orta', 'O‘rta'], ['yuqori', 'Yuqori']].map(([k, m]) => { const b = tugma('tn', m, () => { soz.sifat = k; sozQoy() }); b.dataset.k = k; return b }));
 $('aylanalar').replaceChildren(...[1, 2, 3, 5].map(k => { const b = tugma('tn', k, () => yubor({ t: 'sozla', aylana: k })); b.dataset.k = k; return b }));

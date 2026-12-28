@@ -61,7 +61,7 @@ export class Mashina {
 
   qadam(k) {
     const { p, S } = this, L = p.a + p.b, h = QADAM / BOLAK, yop = 1 + 1.2 * this.magnit;
-    if (this.karaxt > 0) { this.karaxt -= QADAM; k = BOSH }
+    const karaxt = this.karaxt > 0; if (karaxt) { this.karaxt -= QADAM; k = BOSH }
     let gaz = cheg(k.gaz || 0, 0, 1), tor = cheg(k.tormoz || 0, 0, 1);
     // To‘xtab turib tormoz 0,25 s bosilsa, orqaga yuradi.
     if (tor > 0.1 && !gaz && this.tezlik < 0.6) { this.tur0 += QADAM; if (this.tur0 > 0.25) this.orqaga = true } else if (!this.orqaga) this.tur0 = 0;
@@ -107,7 +107,14 @@ export class Mashina {
     const dvTor = gaz || this.almash > 0 ? 0 : 0.09 * p.kuch * i * p.bosh * n * (this.u > 2 ? 1 : 0);
 
     // Yo‘l ostidagi qoplama va devor uchun joy.
-    const y = this.yol?.joy(this); let sK = 0, sF = 0, sR = 0, tash = 0;
+    const y = this.yol?.joy(this);
+    // Zarbadan karaxt paytda mashina bir silkinib, o‘zi yo‘l bo‘ylab oldinga to‘g‘rilanadi: boshqaruv qaytganda orqaga qarab qolmasin.
+    // Tezligi ham yo‘lga buriladi, aks holda burilishda tekkan zarba uni devorga uchirib yuborardi.
+    if (karaxt && y) {
+      const f = Math.atan2(-y.tz, y.tx) - this.yaw; this.r += (cheg(Math.atan2(Math.sin(f), Math.cos(f)) * 6, -4, 4) - this.r) * (1 - Math.exp(-QADAM * 8));
+      const vx = this.vx, vz = this.vz, n = (vx * y.nx + vz * y.nz) * (1 - Math.exp(-QADAM * 7)); this.dunyoTezlik(vx - n * y.nx, vz - n * y.nz);
+    }
+    let sK = 0, sF = 0, sR = 0, tash = 0;
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
 
     for (let q = 0; q < BOLAK; q++) {

@@ -1,8 +1,8 @@
 // Aslahalar sinovi. Vaqt qo‘lda yuritiladi, shuning uchun hammasi bir zumda tugaydi; oxirgi sinov haqiqiy serverda.
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { Jang } from '../jang.js'; import { QUROL, TURLAR, BUYUMLAR, JON, MUDDAT, SUMKA, tasir, magnitYordam, NITRO, TORMOZ } from '../umumiy/qurol.js';
+import { Jang } from '../jang.js'; import { QUROL, TURLAR, BUYUMLAR, JON, MUDDAT, SUMKA, tasir, magnitYordam, NITRO, TORMOZ, devorZarari, qaytishTezligi } from '../umumiy/qurol.js';
 import { Mashina, toqnash, QADAM } from '../umumiy/fizika.js'; import { MASHINALAR } from '../umumiy/mashinalar.js'; import { YOL, K, N, H, UZUNLIK, nuqta, yaqin } from '../umumiy/yol.js'; import { yozJism, oqiJism, yoz } from '../umumiy/tarmoq.js';
-import { yoq, xonaOch, kut, hozir } from './mijoz.mjs';
+import { yoq, xonaOch, kut, hozir } from './mijoz.mjs'; import { haydovchi } from './avtopilot.mjs';
 
 const DT = 1000 / 30;
 // O‘yinchilar: [s, d, tezlik]. Har biri o‘z qatorida bir tekis yuradi.
@@ -40,6 +40,10 @@ test('Mina: orqaga tushadi, oldinga otiladi, tez mashinani ham o‘tkazib yuborm
   const O = maydon([[30, 0, 20], [72, 0, 0]], { 0: ['mine'] }); O.ot(0); assert.ok(O.bor('jism')[0].dan, 'uchib boradi'); O.yur(400); assert.equal(O.bor('zarba').length, 0); O.yur(400); assert.equal(O.bor('zarba', m => m.id === 1).length, 1);
 });
 test('Shock birinchi ketayotganning oldiga tushadi', () => { const M = maydon([[20, 0, 30], [180, 0, 40], [60, 0, 30]], { 0: ['shock'] }); M.ot(0); const q = M.bor('jism'); assert.equal(q.length, 3); for (const j of q) { const s = yaqin(j.x, j.z).s; assert.ok(s > 195 && s < 260, `s=${s}`) } M.yur(2500); assert.equal(M.bor('zarba', m => m.id === 1 && m.tur === 'shock').length, 1); assert.equal(M.jon(2), JON) });
+test('Shock: birinchining o‘zi otsa ham oldiga tushadi, unga tegmaydi, ortidagiga tegadi', () => {
+  for (const orqa of [false, true]) { const M = maydon([[120, 0, 40], [90, 0, 45], [20, 0, 40]], { 0: ['shock'] }); M.ot(0, 0, orqa); const q = M.bor('jism'); assert.equal(q.length, 3); for (const j of q) { const s = yaqin(j.x, j.z).s; assert.ok(s > 135 && s < 200, `s=${s}`) } M.yur(4000); assert.equal(M.jon(0), JON); assert.equal(M.bor('zarba', m => m.id === 1 && m.tur === 'shock').length, 1) }
+  const O = maydon([[120, 0, 40], [90, 0, 40]], { 1: ['shock'] }); O.ot(1, 0, true); for (const j of O.bor('jism')) assert.ok(yaqin(j.x, j.z).s > 135, 'orqaga otilsa ham birinchining oldida');
+});
 test('Shock maydoni bitta mashinani uradi: butun guruhni emas', () => { const M = maydon([[20, 0, 0], ...[0, 1, 2, 3, 4].map(i => [180 - i * 12, 0, 40])], { 0: ['shock'] }); M.ot(0); M.yur(5000); const n = M.bor('zarba', m => m.tur === 'shock').length; assert.ok(n >= 1 && n <= 3, `${n}`) });
 test('Barge faqat yaqindagini itaradi va minani yo‘q qiladi', () => { const M = maydon([[60, 0], [61, 4], [90, 0]], { 0: ['barge'], 2: ['mine'] }); M.j.oy.get(2).h && M.ot(2, 0, true); M.j.jism.forEach(j => { const n = nuqta(66, 0); j.x = n.x; j.z = n.z }); M.ot(0); const z = M.bor('zarba'); assert.deepEqual(z.map(m => m.id), [1]); assert.equal(M.j.jism.size, 0); const y = yaqin(nuqta(61, 4).x, nuqta(61, 4).z); assert.ok(z[0].nx * y.nx + z[0].nz * y.nz > 0.9, 'chetga itaradi') });
 test('Shield hamma narsani to‘sadi, muddati tugaydi', () => { const M = maydon([[20, 0, 40], [60, 0, 40]], { 0: ['bolt', 'bolt'], 1: ['shield'] }); M.ot(1); M.ot(0); M.yur(1500); M.j.devor(1, 30, M.t); assert.equal(M.jon(1), JON); assert.equal(M.bor('tosdi').length, 3); M.yur(MUDDAT.shield); M.o.forEach((o, i) => { o.s = 20 + i * 40; o.sak++ }); M.yur(100); M.ot(0, 0); M.yur(1500); assert.ok(M.jon(1) < JON) });
@@ -47,6 +51,11 @@ test('jon tugasa portlaydi, qaytadi, darrov yana urib bo‘lmaydi', () => {
   const M = maydon([[20, 0, 0], [60, 0, 0]], { 0: ['bolt', 'bolt'] }); M.j.oy.get(1).jon = 10; M.ot(0); M.yur(700); const p = M.bor('portladi'); assert.equal(p.length, 1); assert.deepEqual([p[0].id, p[0].ega], [1, 0]); M.yur(MUDDAT.olik); assert.equal(M.bor('tirildi').length, 1); assert.equal(M.jon(1), JON); M.ot(0); M.yur(700); assert.equal(M.jon(1), JON, 'himoya vaqti');
 });
 test('Repair jonni to‘ldiradi, to‘la bo‘lsa sarflanmaydi', () => { const M = maydon([[20]], { 0: ['repair'] }); M.ot(0); assert.equal(M.j.oy.get(0).sumka.length, 1); M.j.devor(0, 18, M.t); assert.ok(M.jon(0) < JON); M.yur(200); M.ot(0); assert.equal(M.jon(0), JON); assert.equal(M.j.oy.get(0).sumka.length, 0) });
+test('devor zarari kichik: yengil tegish bepul, eng qattig‘i 5', () => { assert.equal(devorZarari(12), 0); assert.ok(devorZarari(25) < 4); assert.equal(devorZarari(60), 5); const M = maydon([[20]]); M.j.devor(0, 60, M.t); M.yur(500); M.j.devor(0, 60, M.t); assert.equal(M.jon(0), JON - 5, 'bir soniya ichida ikkinchi marta olmaydi') });
+test('portlagandan keyin yurib turgan holda qaytadi va burilishda devorga uchmaydi', () => {
+  assert.ok(qaytishTezligi(0, 60) >= 15 && qaytishTezligi(40, 60) > 27 && qaytishTezligi(90, 60) <= 42);
+  for (const tur of ['jiguli', 'chiron']) for (let s = 0; s < UZUNLIK; s += 25) { const m = new Mashina(tur, YOL), n = nuqta(s, 0), h = haydovchi(m.p, .8); m.qoy(n.x, n.z, n.yaw, qaytishTezligi(70, s)); let eng = 0; for (let i = 0; i < 180; i++) { m.kadr(h(m), 1 / 60); eng = Math.max(eng, devorZarari(m.devorga || 0)) } assert.equal(eng, 0, `${tur} s=${s}`) }
+});
 test('devor jonni oladi, lekin portlatmaydi', () => { const M = maydon([[20]]); for (let i = 0; i < 40; i++) { M.yur(700); M.j.devor(0, 40, M.t) } assert.equal(M.jon(0), 15); assert.equal(M.bor('portladi').length, 0) });
 test('noto‘g‘ri buyruqlar: yo‘q aslaha, marradan keyin, o‘lik paytda', () => { const M = maydon([[20], [60]], { 0: ['shunt', 'mine'] }); for (const i of [-1, 2, 7, NaN]) M.ot(0, i); assert.equal(M.j.jism.size, 0); M.ot(0); M.ot(0); assert.equal(M.j.jism.size, 1, 'bir lahzada ikkita otib bo‘lmaydi'); M.j.tugat(0); M.yur(200); M.ot(0); assert.equal(M.j.oy.get(0).sumka.length, 1); M.j.ol(1); M.yur(9000); assert.equal(M.j.jism.size, 0) });
 test('paket: yozilgani o‘qiladi', () => { const q = [{ n: 65535, x: 1.5, z: -300.25, vx: 100, vz: -7.5, nish: null }, { n: 3, x: 0, z: 0, vx: 0, vz: 0, nish: 0 }]; assert.deepEqual(oqiJism(new DataView(yozJism(q, 1234.5))), q.map(j => ({ ...j, t: 1234.5 }))) });
@@ -55,6 +64,10 @@ test('paket: yozilgani o‘qiladi', () => { const q = [{ n: 65535, x: 1.5, z: -3
 const yurgiz = (m, k, s) => { for (let t = 0; t < s; t += QADAM) m.kadr(k, QADAM) };
 for (const tur of Object.keys(MASHINALAR)) {
   test(`${tur}: nitro tezlatadi, orqaga ishlatilsa to‘xtatadi`, () => { const a = new Mashina(tur), b = new Mashina(tur), c = new Mashina(tur); for (const m of [a, b, c]) m.boshla(35); b.nitro = NITRO; c.nitro = TORMOZ; yurgiz(a, { gaz: 1 }, 2); yurgiz(b, { gaz: 1 }, 2); yurgiz(c, {}, 1); assert.ok(b.tezlik - a.tezlik > 8, `+${(b.tezlik - a.tezlik).toFixed(1)}`); assert.ok(b.tezlik < 88); assert.ok(c.tezlik < 16, `${c.tezlik}`) });
+  test(`${tur}: Shunt va mina mashinani teskari qaratib qo‘ymaydi, tez o‘ziga keladi`, () => { for (const z of ['shunt', 'mine']) for (const ish of [1, -1]) for (const s of [60, 330, 700, 1100, 1500]) for (const v of [15, 40, 60]) {
+    const m = new Mashina(tur, YOL), n = nuqta(s, 0), old = () => { const y = yaqin(m.x, m.z); return Math.cos(m.yaw) * y.tx - Math.sin(m.yaw) * y.tz }; m.qoy(n.x, n.z, n.yaw, v); tasir(m, z, Math.cos(n.yaw), -Math.sin(n.yaw), ish); assert.ok(m.karaxt <= .5); let eng = 1;
+    for (let i = 0; i < 60; i++) { m.kadr({ gaz: 1 }, 1 / 60); eng = Math.min(eng, old()) } assert.ok(eng > .7, `${z} s=${s} v=${v}: yo‘ldan ${(Math.acos(eng) * 57.3).toFixed(0)}° burildi`); assert.ok(m.u > v * .5, `${z} s=${s} v=${v}: tezlik ${m.u.toFixed(0)}`);
+  } });
   test(`${tur}: zarbadan keyin mashina o‘ziga keladi`, () => { for (const z of ['shunt', 'mine', 'bolt', 'shock', 'barge']) { const m = new Mashina(tur); m.boshla(50); tasir(m, z, 0, 1, 1); assert.ok(m.tezlik < 52); yurgiz(m, { gaz: 1 }, 3); assert.ok(Math.abs(m.r) < 0.3 && Number.isFinite(m.x), `${z}: r=${m.r}`); assert.ok(m.u > 5, `${z}: u=${m.u}`) } });
   // Eng sodda haydovchi: gazni qo‘yib yubormaydi, tormoz bosmaydi. Magnit bilan butun aylanani devorga tegmay o‘tishi kerak.
   test(`${tur}: Magnit burilishni osonlashtiradi`, () => {
