@@ -70,7 +70,7 @@ export class JangSahna {
   // Kamera silkinishi faqat yaqinda bo‘lgan voqeaga. Uni sozlama (kamSilk) o‘chiradi.
   _silk(x, z, k) { const q = this.S.kam.position, d = Math.hypot(x - q.x, z - q.z); this.S.silk = Math.min(2, this.S.silk + k / (1 + (d / 13) ** 2)) }
   // Havo to‘lqini: ekrandagi tasvirni ham bukadi (ob-havo.js chizadi).
-  _buz(x, y, z, r, V, k, id = null, kech = 0) { if (this.buz.length > 5) this.buz.shift(); this.buz.push({ x, y, z, R: r, V, k, id, t: this.vaqt + kech }) }
+  _buz(x, y, z, r, V, k, id = null, kech = 0) { if (this.S.kamSilk === false) return; if (this.buz.length > 5) this.buz.shift(); this.buz.push({ x, y, z, R: r, V, k, id, t: this.vaqt + kech }) }
   _chang() { const z = this.S.zona; return z && z.nam < .3 ? (this.changR ??= new T.Color()).set(z.yorug.yer).multiplyScalar(.75) : KUL }
 
   buyumQoy(b, tur) { const q = this.buyum[b]; if (!tur && q.tur) { const c = R[q.tur], p = q.g.position, N = this.N; for (let i = 0; i < 12; i++) { const a = i / 12 * PI2; N.z(TUR.uchqun, p.x, 1.2, p.z, Math.cos(a) * 6, tas(1, 5), Math.sin(a) * 6, .05, .02, .45, c, 1.6, 9, 1) } N.z(TUR.yulduz, p.x, 1.2, p.z, 0, 0, 0, 1.6, .6, .22, c, 1.2); N.y(IZ.tolqin, p.x, p.z, .4, 2.6, .4, c, .8) } q.tur = tur; if (tur) { q.s.geometry = this.modellar[tur]; q.o = 0 } }
@@ -175,6 +175,7 @@ export class JangSahna {
     }
     for (const [id, a] of this.aura) if (!this.kor.has(id)) a.g.visible = false;
     const V = this.kamE ??= k.clone(), T1 = N.u.kamTez.value; V.subVectors(k, V).multiplyScalar(1 / Math.max(dt, .001)); if (V.length() < 130) T1.lerp(V, 1 - Math.exp(-dt * 14)); V.copy(k);
+    N.u.kanal.value = S.obHavo ? 1 : .6; // ob-havosiz nur to‘g‘ridan-to‘g‘ri sRGB kanvasga qo‘shiladi va oqarib ketadi
     N.yangila(w, 2 * Math.tan(S.kam.fov * Math.PI / 360) / innerHeight * .6, id => this._mash(id));
     // Havo to‘lqinlari ro‘yxati: ob-havo.js har kadr o‘qiydi.
     const B = S.buzilish; B.length = 0; for (let i = this.buz.length; i--;) if (w - this.buz[i].t >= this.buz[i].V) this.buz.splice(i, 1); for (const q of this.buz) { if (w < q.t) continue; const f = (w - q.t) / q.V, r = q.R * (1 - (1 - f) ** 2.2), m = q.id != null && this._mash(q.id); B.push({ x: m ? m.x : q.x, y: q.y, z: m ? m.z : q.z, r, k: q.k * (1 - f) ** 1.5 * Math.min(1, r / 4) }) }

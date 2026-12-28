@@ -5,9 +5,9 @@ import * as T from 'three';
 
 // Bitta aralashtirish usuli ham nur (alfa 0), ham tutun (alfa 1) uchun yetadi.
 export const NUR = { transparent: true, depthWrite: false, blending: T.NormalBlending, premultipliedAlpha: true, side: T.DoubleSide, fog: false };
-const OXIR = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
+const OXIR = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor.rgb*=kanal;\n';
 // dar: MSAA uchburchak chetida varying’ni chegaradan oshirib yuboradi, manfiy asosli pow esa NaN (qora nuqta) beradi.
-const SHOVQIN = 'float dar(float a,float b){return pow(max(a,0.),b);}\nuniform sampler2D shov; uniform float vaqt;\nfloat sh(vec2 p){return texture2D(shov,p).r;}\n// Ingichka tolalar: shovqinning o‘rta chizig‘i bo‘ylab yuradigan elektr.\nfloat tola(vec2 p,float w){float a=sh(p)*.62+sh(p*2.3+.37)*.38;return w/(abs(a-.5)+w);}\n';
+const SHOVQIN = 'float dar(float a,float b){return pow(max(a,0.),b);}\nuniform sampler2D shov; uniform float vaqt, kanal;\nfloat sh(vec2 p){return texture2D(shov,p).r;}\n// Ingichka tolalar: shovqinning o‘rta chizig‘i bo‘ylab yuradigan elektr.\nfloat tola(vec2 p,float w){float a=sh(p)*.62+sh(p*2.3+.37)*.38;return w/(abs(a-.5)+w);}\n';
 // Ikki uchi berilgan, kameraga qaragan tasma. en: yarim eni, m; kamida bir pikselga yaqin.
 const TASMA = `
 uniform float piksel;
@@ -235,7 +235,7 @@ const oqFrag = SHOVQIN + `uniform vec3 c;varying vec2 q;void main(){float y=q.y,
 
 export class Nur {
   constructor(shov) {
-    const u = this.u = { shov: { value: shov }, vaqt: { value: 0 }, piksel: { value: .001 }, kamTez: { value: new T.Vector3() } }, C = () => new T.Color();
+    const u = this.u = { shov: { value: shov }, vaqt: { value: 0 }, kanal: { value: 1 }, piksel: { value: .001 }, kamTez: { value: new T.Vector3() } }, C = () => new T.Color();
     const M = this.M = (v, f, q = {}, o = {}) => new T.ShaderMaterial({ ...NUR, vertexShader: v, fragmentShader: f, uniforms: { ...u, ...Object.fromEntries(Object.entries(q).map(([k, x]) => [k, { value: x }])) }, ...o });
     this.zarra = new Royxat(1100, [['a0', 4], ['a1', 4], ['a2', 4], ['a3', 4]], M(zarraVert, zarraFrag), 1); this.iz = new Royxat(40, [['b0', 4], ['b1', 4], ['b2', 4], ['b3', 2]], M(izVert, izFrag, {}, { polygonOffset: true, polygonOffsetFactor: -3 }), 1);
     this.chaq = new Royxat(56, [['a0', 4], ['a1', 4], ['a2', 4], ['a3', 2]], M(chaqVert, chaqFrag)); this.lenta = new Lenta(M(lenVert, lenFrag)); this.iz.mesh.renderOrder = 1; this.zarra.mesh.renderOrder = 7; this.chaq.mesh.renderOrder = this.lenta.mesh.renderOrder = 6;
