@@ -2,6 +2,8 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import * as T from 'three';
 import { MASHINALAR, KLASSLAR, RANGLAR } from '../umumiy/mashinalar.js'; import { klassMashinalari, mosMashina, korsatkich, klassga } from '../umumiy/klass.js';
 import { SHAKLLAR } from '../web/shakllar.js'; import { kuzov } from '../web/kuzov.js'; import { MANBA } from '../ovozlar/manba.js'; import { DVIGATEL } from '../ovozlar/royxat.js'; import { aylana } from './aylana.mjs'; import { Mijoz, yoq, kut } from './mijoz.mjs';
+// Turi noto‘g‘ri qiymatlar: massiv va obyekt kalitga aylanib, tekshiruvdan o‘tib ketmasin.
+const BUZUQ = [['jiguli'], [['p1']], ['S'], { a: 1 }, {}, 5, -1, null, true, '', '__proto__', 'constructor', 'toString'];
 test('klasslar tezligi aniq ajralgan, klass ichida mashinalar teng', () => {
   for (const j of [.7, .8, .88]) {
     const v = KLASSLAR.map(k => klassMashinalari(k).map(t => { const r = aylana(t, j); assert.equal(r.urildi, 0, t); return r.ikki }));
@@ -26,7 +28,7 @@ for (const t in SHAKLLAR) test(`${t}: kodda yasalgan kuzov butun, o‘lchami fiz
   }
 });
 test('klass almashganda o‘yinchiga o‘sha klassdan mashina beriladi, avvalgi tanlovi eslab qolinadi', () => {
-  for (const t in MASHINALAR) for (const k of KLASSLAR) assert.equal(MASHINALAR[mosMashina(k, t)].klass, k); assert.equal(MASHINALAR[mosMashina('B', 'yo‘q')].klass, 'B');
+  for (const t in MASHINALAR) for (const k of KLASSLAR) assert.equal(MASHINALAR[mosMashina(k, t)].klass, k); for (const x of BUZUQ) { assert.equal(MASHINALAR[mosMashina('B', x)]?.klass, 'B'); assert.ok(typeof mosMashina(x, 'jiguli') === 'string' && MASHINALAR[mosMashina(x, x)]) }
   const o = { mashina: 'aventador', gt: true }; assert.ok(klassga(o, 'C')); assert.equal(o.gt, false); assert.equal(klassga(o, 'C'), false); klassga(o, 'S'); assert.deepEqual([o.mashina, o.gt], ['aventador', true]);
 });
 test('server: xona klassi', { timeout: 20000 }, async t => {
@@ -37,4 +39,13 @@ test('server: xona klassi', { timeout: 20000 }, async t => {
   b.yubor({ t: 'tanla', mashina: 'impreza' }); await kut(80); assert.equal(klass(b), 'impreza'); b.yubor({ t: 'tayyor', v: true }); a.yubor({ t: 'sozla', klass: 'A' }); await kut(80); assert.equal(a.xona.klass, 'A'); assert.ok(bor()); assert.equal(a.xona.oy.find(o => o.id === b.id).tayyor, false, 'mashinasi almashgan qayta tayyor bo‘ladi');
   for (const k of ['Z', '__proto__', 5, null, ['S']]) a.yubor({ t: 'sozla', klass: k }); await kut(80); assert.equal(a.xona.klass, 'A'); a.yubor({ t: 'sozla', klass: 'B' }); await kut(80); assert.equal(klass(b), 'impreza', 'avvalgi tanlov qaytadi');
   for (const m of [b, c]) m.yubor({ t: 'tayyor', v: true }); await kut(60); const q = a.kutish('start'); a.yubor({ t: 'boshla' }); await q; a.yubor({ t: 'sozla', klass: 'S' }); await kut(80); assert.equal(a.xona.klass, 'B', 'poyga paytida almashmaydi'); for (const m of [a, b, c]) m.ws.terminate();
+});
+test('server: buzuq mashina va klass qiymatlari serverni to‘xtatmaydi', { timeout: 30000 }, async t => {
+  const s = await yoq(); let olik = false; s.p.on('exit', () => olik = true); t.after(() => s.p.kill()); const kir = async m => { const c = new Mijoz(s.port); await c.ochiq; const q = c.kutish('kirdi'); c.yubor(m); await q; await kut(40); return c };
+  const butun = c => c.xona.oy.every(o => typeof o.mashina === 'string' && MASHINALAR[o.mashina]?.klass === c.xona.klass);
+  for (const x of BUZUQ) { const a = await kir({ t: 'yarat', ism: 'A', mashina: x, gt: x }), b = await kir({ t: 'kir', kod: a.kod, ism: 'B', mashina: x }); assert.equal(a.xona.klass, 'C'); assert.ok(a.xona.oy.length === 2 && butun(a), JSON.stringify(x)); for (const m of [a, b]) m.ws.terminate() }
+  const a = await kir({ t: 'yarat', ism: 'A', mashina: 'supra' }), b = await kir({ t: 'kir', kod: a.kod, ism: 'B', mashina: ['jiguli'] });
+  for (const x of BUZUQ) { a.yubor({ t: 'sozla', klass: x }); for (const m of [a, b]) m.yubor({ t: 'tanla', mashina: x, gt: true }) } await kut(150); assert.equal(a.xona.klass, 'B'); assert.equal(a.xona.oy[0].mashina, 'supra'); assert.ok(butun(a));
+  a.yubor({ t: 'sozla', klass: 'S' }); await kut(80); assert.equal(a.xona.klass, 'S'); assert.ok(butun(a)); b.yubor({ t: 'tayyor', v: true }); await kut(60); const q = [a, b].map(m => m.kutish('start')); a.yubor({ t: 'boshla' }); const [x] = await Promise.all(q); assert.equal(x.joy.length, 2);
+  await kut(5000); assert.equal(olik, false, 'server ishlab turibdi'); assert.equal((await fetch(`http://localhost:${s.port}/holat`)).status, 200); assert.equal(a.xona.holat, 'poyga'); for (const m of [a, b]) m.ws.terminate();
 });

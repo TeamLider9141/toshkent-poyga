@@ -2,7 +2,7 @@
 // Har mashinani egasining qurilmasi hisoblaydi (boshqaruvda kechikish yo‘q), aylana va marra hisobini esa server yuritadi.
 import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import zlib from 'node:zlib';
 import { randomInt, randomBytes } from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { WebSocketServer } from 'ws';
-import { MASHINALAR, RANGLAR } from './umumiy/mashinalar.js'; import { klassga, klassmi } from './umumiy/klass.js'; import { UZUNLIK, yaqin, startJoy, yolTanla } from './umumiy/yol.js'; import { ZONALAR, ASOSIY_ZONA } from './umumiy/zonalar.js'; import { HOLAT, VAQT, BIR, HAMMA, HZ, KOD, oqi } from './umumiy/tarmoq.js'; import { Jang } from './jang.js';
+import { MASHINALAR, RANGLAR } from './umumiy/mashinalar.js'; import { klassga, klassmi, mashinami } from './umumiy/klass.js'; import { UZUNLIK, yaqin, startJoy, yolTanla } from './umumiy/yol.js'; import { ZONALAR, ASOSIY_ZONA } from './umumiy/zonalar.js'; import { HOLAT, VAQT, BIR, HAMMA, HZ, KOD, oqi } from './umumiy/tarmoq.js'; import { Jang } from './jang.js';
 
 const PORT = +(process.env.PORT ?? 3200), ILDIZ = path.dirname(fileURLToPath(import.meta.url)), ENG_KOP = 8, XONALAR = 300, AYLANALAR = [1, 2, 3, 5];
 const KUTISH = 4500, MARRADAN_KEYIN = 45e3, JOY_SAQLASH = 25e3, BOSH_XONA = 20 * 60e3, ENG_TEZ = 95;
@@ -53,7 +53,7 @@ const boshRang = (X, xoh, oz) => { const band = new Set(X.oy.filter(o => o !== o
 function joyla(ws, X, m) {
   let ism = ismTozala(m.ism) || 'Haydovchi'; const band = new Set(X.oy.map(o => o.ism)); if (band.has(ism)) { let n = 2; while (band.has(`${ism.slice(0, 13)} ${n}`)) n++; ism = `${ism.slice(0, 13)} ${n}` }
   let id = 0; while (X.oy.some(o => o.id === id) || (X.holat !== 'lobbi' && X.natija.has(id))) id++;// ketayotgan poygadagi raqam qayta berilmaydi
-  const o = { id, ism, mashina: Object.hasOwn(MASHINALAR, m.mashina) ? m.mashina : 'jiguli', gt: m.mashina === 'aventador' && m.gt === true, rang: null, tayyor: false, ping: null, kalit: randomBytes(12).toString('hex'), ws, uzildi: 0, poygada: false }; o.rang = boshRang(X, m.rang, o);
+  const o = { id, ism, mashina: mashinami(m.mashina) ? m.mashina : 'jiguli', gt: m.mashina === 'aventador' && m.gt === true, rang: null, tayyor: false, ping: null, kalit: randomBytes(12).toString('hex'), ws, uzildi: 0, poygada: false }; o.rang = boshRang(X, m.rang, o);
   X.klass ??= MASHINALAR[o.mashina].klass; klassga(o, X.klass);// xona egasi mashinasining klassi butun xonaga; boshqa klass bilan kirgan shu klassga o‘tadi
   X.oy.push(o); ws.x = X; ws.o = o; if (X.bosh == null) X.bosh = id;
   yubor(ws, { t: 'kirdi', kod: X.kod, id, kalit: o.kalit, manzil: ws.mahalliy ? manzillar() : [] }); royxat(X);
@@ -91,7 +91,7 @@ const AMAL = {
     yubor(ws, { t: 'kirdi', kod: X.kod, id: o.id, kalit: o.kalit, manzil: ws.mahalliy ? manzillar() : [], qaytdi: true }); royxat(X);
     if (o.poygada) yubor(ws, { t: 'start', vaqt: X.start, aylana: X.aylana, zona: X.zona, joy: [...X.natija.keys()], davom: { bosib: o.bosib, n: o.n, marra: o.marra } }), yubor(ws, X.jang.manzara(o.id));// sahifa yangilangan bo‘lsa ham poyga davom etadi
   },
-  tanla(ws, m) { const { x: X, o } = ws; if (!X || o.poygada || o.tayyor) return; if (Object.hasOwn(MASHINALAR, m.mashina) && MASHINALAR[m.mashina].klass === X.klass) { o.mashina = m.mashina; o.gt = m.mashina === 'aventador' && m.gt === true } if (m.rang) o.rang = boshRang(X, m.rang === o.rang || !X.oy.some(q => q !== o && q.rang === m.rang) ? m.rang : o.rang, o); royxat(X) },
+  tanla(ws, m) { const { x: X, o } = ws; if (!X || o.poygada || o.tayyor) return; if (mashinami(m.mashina) && MASHINALAR[m.mashina].klass === X.klass) { o.mashina = m.mashina; o.gt = m.mashina === 'aventador' && m.gt === true } if (m.rang) o.rang = boshRang(X, m.rang === o.rang || !X.oy.some(q => q !== o && q.rang === m.rang) ? m.rang : o.rang, o); royxat(X) },
   tayyor(ws, m) { const { x: X, o } = ws; if (!X || X.holat === 'poyga') return; o.tayyor = !!m.v; royxat(X) },
   // Xona egasi aylana soni, zona va klassni alohida ham, birga ham o‘zgartira oladi. Klass almashsa mashinasi o‘zgarganlar qayta “tayyor” bosadi. Poyga paytida trassa almashmaydi.
   sozla(ws, m) {

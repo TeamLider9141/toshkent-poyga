@@ -1,13 +1,13 @@
 // Klass tugmalari, tanlangan klassning mashinalari va ko‘rsatkichlari. Birinchi ekran va lobbi shu bitta chizuvchini ishlatadi.
-import { MASHINALAR, KLASSLAR } from '/umumiy/mashinalar.js'; import { klassMashinalari, korsatkich, mosMashina } from '/umumiy/klass.js';
+import { MASHINALAR, KLASSLAR } from '/umumiy/mashinalar.js'; import { klassMashinalari, korsatkich, mosMashina, mashinami } from '/umumiy/klass.js';
 const el = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e }, bosildi = (b, v) => b.setAttribute('aria-pressed', v);
 // Bo‘ron GT alohida mashina emas: Aventador shassisidagi kuzov. Ro‘yxatda esa o‘z klassida oddiy kartadek turadi.
 export const GT = { nom: 'Bo‘ron GT', izoh: 'Aventador shassisi · maxsus kuzov', klass: MASHINALAR.aventador.klass };
-export const kalit = o => o.gt ? 'gt' : o.mashina, malumot = k => k === 'gt' ? GT : MASHINALAR[k], asl = k => k === 'gt' ? 'aventador' : k;
+export const kalit = o => o.gt ? 'gt' : o.mashina, bormi = k => k === 'gt' || mashinami(k), malumot = k => k === 'gt' ? GT : mashinami(k) ? MASHINALAR[k] : undefined, asl = k => k === 'gt' ? 'aventador' : k;
 const royxat = k => klassMashinalari(k).flatMap(t => t === 'aventador' ? [t, 'gt'] : [t]);
 // Rasm birinchi kerak bo‘lganda olinadi, qolganlari bo‘sh paytda bittadan: ochilish vaqti mashina soniga bog‘liq bo‘lmaydi.
 const rasmlar = new Map(); let sahna = null;
-export const rasm = k => { if (!rasmlar.has(k)) rasmlar.set(k, sahna.rasmi(asl(k), k === 'gt')); return rasmlar.get(k) };
+export const rasm = k => { if (!bormi(k)) return ''; if (!rasmlar.has(k)) rasmlar.set(k, sahna.rasmi(asl(k), k === 'gt')); return rasmlar.get(k) };
 const navbat = [], bosh = f => (window.requestIdleCallback ?? (g => setTimeout(g, 60)))(f, { timeout: 1500 });
 let band = false; function yur() { band = false; let k; while ((k = navbat.shift()) && rasmlar.has(k)); if (!k) return; const r = rasm(k); for (const i of document.querySelectorAll(`img[data-rasm="${k}"]`)) i.src = r; keyin() }
 function keyin() { if (!band && navbat.length) { band = true; bosh(yur) } }
