@@ -10,6 +10,7 @@ const KUTISH = 4500, BOSH_XONA = 20 * 60e3, ENG_TEZ = 95;
 const BOT_JAMI = +(process.env.BOT_JAMI ?? 140), AYLANA_ENG = +(process.env.AYLANA_ENG ?? 240e3), JIM = +(process.env.JIM ?? 35e3), QAYTA_START = 5e3, YOZUV = process.env.YOZUV;
 // Uzilgan odam: poygadagi mashinasi JOY_SAQLASH, xonadagi joyi ORIN_SAQLASH kutadi (telefon qulflangan bo‘lsa ham qaytib kiradi), egalik esa EGA_KUTISH dan keyin boshqaga o‘tadi. Egasi natijadan qaytarmasa, xona NATIJA dan keyin o‘zi lobbiga o‘tadi.
 const JOY_SAQLASH = +(process.env.JOY ?? 25e3), ORIN_SAQLASH = 120e3, EGA_KUTISH = +(process.env.EGA ?? 8e3), NATIJA = +(process.env.NATIJA ?? 40e3);
+const EGA_JIM = +(process.env.EGA_JIM ?? 60e3);// hamma tayyor, ega esa shuncha vaqt hech narsa qilmasa, egalik tayyor odamga o‘tadi
 // Birinchi odam marraga yetgach, qolganlar [eng kam, eng ko‘p] oraliqda kutiladi: faqat shu vaqtga ulgura oladiganlar uchun. TURIB davomida oldinga yurmagan odam kutilmaydi.
 const ODAM_KUT = [20e3, 60e3], BOT_KUT = [3e3, 12e3], TURIB = +(process.env.TURIB ?? 15e3);
 const PAKET = 120, PAKET_ZAXIRA = 900, MATN = 40;// sekundiga nechta xabar; zaxira: Wi-Fi to‘xtab turib, yig‘ilib qolgan holatlar birdan kelishi mumkin
@@ -139,6 +140,7 @@ const AMAL = {
   // Aslaha: i sumkadagi o‘rni, orqa bo‘lsa orqaga otadi. urildi: devorga qanday tezlikda tegdi, m/s.
   ot(ws, m) { const { x: X, o } = ws; if (X?.jang && o.poygada && hozir() >= X.start) X.jang.ot(o.id, m.i | 0, m.orqa === true, hozir(), Number.isInteger(m.nish) ? m.nish : null) },
   urildi(ws, m) { const { x: X, o } = ws; if (X?.jang && o.poygada && Number.isFinite(m.v)) X.jang.devor(o.id, m.v, hozir()) },
+  faol() { },// ega ekranga tegib turibdi: vaqti xabar kelganda yangilanadi
   lobbi(ws) { const { x: X, o } = ws; if (!X || X.bosh !== o.id || X.holat !== 'natija') return; X.holat = 'lobbi'; royxat(X) },
   chiq(ws) { if (ws.x) chiqar(ws.x, ws.o) },
 };
@@ -177,11 +179,20 @@ function xonaTarqat(X) {
   for (const o of X.oy) if (o.poygada && o.ws?.readyState === 1 && o.ws.bufferedAmount < 32768) o.ws.send(b, { binary: true });// tarmog‘i tiqilgan qurilma eski holatlarni emas, keyingisini oladi
 }
 
+// Vaqt oxirgi odam tayyor bo‘lgandan yoki eganing oxirgi harakatidan sanaladi: mehmonlarni kutib o‘tirgan ega aybdor emas. Chorak vaqt qolganda ega ogohlantiriladi.
+function jimEga(X, n) {
+  const e = X.oy.find(o => o.id === X.bosh), q = X.oy.filter(o => o.ws && o !== e); if (X.holat !== 'lobbi' || !e?.ws || !q.length || q.some(o => !o.tayyor)) { X.hammaT = null; return }
+  X.hammaT ??= n; const j = n - Math.max(X.hammaT, X.egaT ?? 0); if (j < EGA_JIM * 0.75) { X.eslatdi = false; return }
+  if (!X.eslatdi) { X.eslatdi = true; return yubor(e.ws, { t: 'eslat', m: `Hamma tayyor. Boshlamasangiz, xona egasi ${q[0].ism} bo‘ladi.` }) }
+  if (j < EGA_JIM) return;
+  X.bosh = q[0].id; X.hammaT = null; X.egaT = n; hammaga(X, { t: 'eslat', m: `${e.ism} javob bermadi. Endi xona egasi: ${q[0].ism}` }); royxat(X); log(`xona ${X.kod}: egalik jim o‘yinchidan o‘tdi`);
+}
 // Hech kim boshqalarni ushlab qolmasin: uzilganlar, ketgan ega, qotib qolgan poyga.
 function nazorat(X, n) {
   yolTanla(X.zona); const uzoq = o => !o.ws && !o.bot && n - o.uzildi;
   for (const o of [...X.oy]) { if (uzoq(o) > ORIN_SAQLASH) chiqar(X, o); else if (o.poygada && uzoq(o) > JOY_SAQLASH) { o.poygada = false; X.jang?.ol(o.id); royxat(X); tugadimi(X) } }
   if (!xonalar.has(X.kod)) return; const e = X.oy.find(o => o.id === X.bosh), y = X.oy.find(o => o.ws); if (y && uzoq(e) > EGA_KUTISH) { X.bosh = y.id; royxat(X) }
+  jimEga(X, n);
   if (X.holat === 'natija' && n - X.natijaT > NATIJA && X.oy.filter(o => !o.bot).length > 1) { X.holat = 'lobbi'; royxat(X) }
   if (X.holat === 'poyga' && X.oy.some(o => o.ws && !o.poygada) && X.oy.every(o => o.bot || !o.poygada || n - o.olgaT > TURIB * 3)) { X.muddat = 1; tugadimi(X) }// poygadagilar joyidan qimirlamayapti, lobbida esa odam kutyapti
 }
@@ -196,7 +207,7 @@ wss.on('connection', (ws, q) => {
     if (ws.x) yolTanla(ws.x.zona);// xonalar turli zonada: shu xabar davomida yo‘l hisobi shu xonaning trassasida yuradi
     try {
       if (bin) { if (d[0] === HOLAT) return holat(ws, d); if (d[0] === VAQT && d.length === 9) { const b = Buffer.allocUnsafe(17); d.copy(b); b.writeDoubleLE(hozir(), 9); ws.send(b) } return }
-      if (++ws.matn > MATN) return; const m = JSON.parse(d); if (m && Object.hasOwn(AMAL, m.t)) AMAL[m.t](ws, m);
+      if (++ws.matn > MATN) return; const m = JSON.parse(d); if (ws.x && ws.x.bosh === ws.o.id) ws.x.egaT = hozir(); if (m && Object.hasOwn(AMAL, m.t)) AMAL[m.t](ws, m);
     } catch (e) { if (!(e instanceof SyntaxError)) console.error(e) }
   });
 });
