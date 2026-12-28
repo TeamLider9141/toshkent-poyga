@@ -4,7 +4,7 @@ import { nuqta, yaqin, DEVOR } from '../umumiy/yol.js';
 const tekis=T.MathUtils.smoothstep;
 export const tog=s=>Math.max(tekis(s,392,455)*(1-tekis(s,842,936)),tekis(s,1240,1340)*(1-tekis(s,1580,1690)));
 
-function qir(x,z) {
+export function qir(x,z) {
   let h=0,w=1;
   for(let j=0;j<6;j++) {
     const ridge=1-Math.abs(.56*Math.sin(x+.48*Math.sin(z))+.44*Math.cos(z*.93));
@@ -14,44 +14,7 @@ function qir(x,z) {
   }
   return h;
 }
-function igna(tas) {
-  const c=document.createElement('canvas'); c.width=256; c.height=512;
-  const g=c.getContext('2d');
-  function shox(x,y,l,angle,depth) {
-    const u=x+l*Math.cos(angle),v=y+l*Math.sin(angle);
-    g.strokeStyle=['#779078','#405c4f','#1b362b','#3c3327'][depth];
-    g.lineWidth=depth*1.1+.87;
-    g.beginPath(); g.moveTo(x,y); g.lineTo(u,v); g.stroke();
-    if(!depth)return;
-    const n=depth===1?8:6;
-    for(let i=0;i<n;i++) {
-      const k=(i+tas())/n;
-      shox(x+(u-x)*k,y+(v-y)*k,l*(.27+tas()*.18)*(1.-k*.53),angle+(i%2?1:-1)*(.23+tas()*.91),depth-1);
-    }
-  }
-  g.fillStyle='#493f36'; g.fillRect(125,31,6,470);
-  for(let i=0;i<164;i++) {
-    const y=11+tas()*412, len=(y*.185+14)*(.43+tas()*.77);
-    const a=tas()*.69+.01;
-    shox(128,y,len,i%2?a:Math.PI-a,3);
-  }
-  const tex=new T.CanvasTexture(c);
-  tex.colorSpace=T.SRGBColorSpace;
-  tex.anisotropy=1;
-  const geo=new T.BufferGeometry(),pos=[],uv=[],ind=[];
-  for(let j=0;j<3;j++) {
-    const a=j*Math.PI/3,x=2.6*Math.cos(a),z=2.6*Math.sin(a),i=j*4;
-    pos.push(-x,0,-z,x,0,z,-x,11,-z,x,11,z);
-    uv.push(0,0,1,0,0,1,1,1);
-    ind.push(i,i+1,i+2,i+2,i+1,i+3);
-  }
-  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  geo.setIndex(ind); geo.computeVertexNormals();
-  return {geo,tex};
-}
-
-function tosh() {
+export function tosh() {
   const d=new Uint8Array(256*256);
   for(let x=0;x<256;x++) for(let y=0;y<256;y++) {
     const a=x*Math.PI/128,b=y*Math.PI/128;
@@ -67,19 +30,8 @@ function tosh() {
   return tex;
 }
 
-export function masofada(material, dist, sodda=0) {
-  material.onBeforeCompile=shader=>{
-    shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
-      #include <project_vertex>
-      vec3 dp=instanceMatrix[3].xyz-cameraPosition;
-      float dist2=dot(dp,dp);
-      if(dist2>${dist*dist}. ${sodda?'|| (dist2>4900. && gl_VertexID>='+sodda+')':''}) gl_Position=vec4(2.,2.,2.,1.);
-    `);
-  };
-  material.customProgramCacheKey=()=>dist+'-'+sodda;
-}
-
-export function vodiy(scene) {
+// chiq.joy: archalar joyi [x, z, y, o‘lcham], ularni zona fayli umumiy daraxt to‘dasiga qo‘shadi.
+export function vodiy(scene, chiq = {}) {
   let seed=73;
   const tas=()=> (seed=seed*16807%2147483647)/2147483647;
   const pos=[],rang=[],ind=[],joy=[],uv=[],y={};
@@ -104,7 +56,7 @@ export function vodiy(scene) {
           ind.push(a,a+1,k,k,k-1,a);
         }
         if (t>.35 && j>0 && j<9 && dist>14 && (j<=3 || j>=7) && tas()<(j<4 ? .27:.055))
-          joy.push([x,h-1.16,z,.57+tas()*.87]);
+          joy.push([x,z,h-.3,.55+tas()*.6]);
       }
     }
   }
@@ -120,44 +72,7 @@ export function vodiy(scene) {
   };
   const cliff=new T.Mesh(g,stone);
   scene.add(cliff);
-  const {geo,tex}=igna(tas);
-  const pineMat=new T.MeshLambertMaterial({map:tex,alphaTest:.32,side:T.DoubleSide});
-  const pines=new T.InstancedMesh(geo,pineMat,joy.length);
-  // Uzoqdagi daraxtga bir kesim yetadi, tuman ortidagisi chizilmaydi.
-  masofada(pineMat,145,4);
-  const stems=new T.InstancedMesh(new T.CylinderGeometry(.11,.24,5,5).translate(0,2.5,0),new T.MeshLambertMaterial({color:0x523341}),joy.length);
-  const o=new T.Object3D(),c=new T.Color();
-  joy.forEach(([x,y,z,k],i)=>{
-    o.position.set(x,y,z); o.scale.setScalar(k); o.rotation.y=tas()*6.28; o.updateMatrix();
-    pines.setColorAt(i,c.setHSL(.28+tas()*.12,.17,.59+tas()*.34));
-    pines.setMatrixAt(i,o.matrix); stems.setMatrixAt(i,o.matrix);
-  });
-  scene.add(stems,pines);
-}
-
-// Deraza ortidagi xonaga nur kiritib, devor, pol va shiftning kesishish joyini topamiz.
-export function xonalar(mat) {
-  mat.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
-      #include <emissivemap_fragment>
-      vec2 tile=vMapUv*8.;
-      vec2 at=fract(tile);
-      vec3 dir=normalize(-vViewPosition);
-      vec3 tangent=normalize(dFdx(-vViewPosition)*dFdy(tile.y)-dFdy(-vViewPosition)*dFdx(tile.y));
-      vec3 up=cross(normal,tangent);
-      vec3 ray=vec3(dot(dir,tangent),dot(dir,up),max(.01,-dot(dir,normal)));
-      vec3 ro=vec3(at-.5,-.5);
-      vec3 wall=(.5*sign(ray)-ro)/(ray+vec3(.00001));
-      float d=min(wall.x,min(wall.y,wall.z));
-      vec3 hit=ro+ray*d;
-      float lamp=smoothstep(.32,.48,hit.y)*(1.-smoothstep(.03,.21,abs(hit.x)));
-      float curtain=step(.34,abs(hit.x))*step(.48,hit.z);
-      float furniture=step(hit.y,-.1)*step(.21,hit.x)*step(.4,hit.z);
-      float level=mix(.35,1.,step(.48,hit.z))+.32*hit.y;
-      totalEmissiveRadiance*=level*(1.-curtain*.53)*(1.-furniture*.76)+lamp*1.3;
-    `);
-  };
-  return mat;
+  chiq.joy=joy;
 }
 
 // Trassadan ajratilgan parallel ko‘cha. Barcha mashinalar uchta instans guruhida.
