@@ -178,8 +178,9 @@ void main(){
 const gumbazFrag = SHOVQIN + `
 uniform float f,kuch;uniform vec3 c;varying vec3 n,e,p;
 void main(){ if(p.y<-.02) discard; float r=1.-abs(dot(n,e)), s=1.-f, y=p.y, b=atan(p.z,p.x);
+  float yaq=smoothstep(3.,11.,1./gl_FragCoord.w);// qobiq kameradan o‘tayotganda butun ekran oqarib ketmasin
   float v=tola(vec2(b*.32,y*.6-vaqt*.5),.014); if(gl_FrontFacing) v+=tola(vec2(b*.64+.3,y*1.1+vaqt*.35),.01)*.6;
-  float a=(dar(r,3.)*1.7+v*.55*(.25+r)+exp(-max(y,0.)*9.)*.8)*(gl_FrontFacing?1.:.6); gl_FragColor=vec4(mix(c,vec3(3.),dar(r,8.)*.7+clamp(v-.8,0.,.6))*a*s*s*kuch,0.);${OXIR}}`;
+  float a=(dar(r,3.)*1.7+v*.55*(.25+r)+exp(-max(y,0.)*9.)*.8)*(gl_FrontFacing?1.:.6); gl_FragColor=vec4(mix(c,vec3(3.),dar(r,8.)*.7+clamp(v-.8,0.,.6))*a*s*s*kuch*yaq,0.);${OXIR}}`;
 const yadroFrag = SHOVQIN + `
 uniform vec3 c;varying vec3 n,e,p;
 void main(){ float r=abs(dot(n,e)), b=atan(p.z,p.x)*.318, w=p.y*.5; vec2 u=vec2(b+w*.8-vaqt*.9,w-vaqt*.35);
@@ -233,10 +234,11 @@ function quyunShakl() {
   for (let id = 0; id < 8; id++) { const k = id < 5 ? 1 : .5, b = P.length / 3; for (let i = 0; i <= S; i++) { const u = i / S, p = nuq(u, k, id), q = nuq(u + .01, k, id), o = nuq(u - .01, k, id); for (const s of [-1, 1]) { P.push(...p); D.push(q[0] - o[0], q[1] - o[1], q[2] - o[2]); E.push(s, u, id) } if (i < S) { const a = b + i * 2; I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3) } } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('d', new T.Float32BufferAttribute(D, 3)); g.setAttribute('w', new T.Float32BufferAttribute(E, 3)); g.setIndex(I); g.boundingSphere = new T.Sphere(new T.Vector3(0, 4, 0), 6); return g;
 }
-const quyVert = 'attribute vec3 d,w;uniform float piksel;varying vec3 q;void main(){vec3 m=(modelViewMatrix*vec4(position,1.)).xyz,t=(modelViewMatrix*vec4(d,0.)).xyz,n=cross(t,m);float l=length(n);n=l>1e-6?n/l:vec3(0.);q=w;gl_Position=projectionMatrix*vec4(m+n*w.x*max(w.z<4.5?.46:.3,-m.z*piksel*3.),1.);}';
-const quyFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;varying vec3 q;void main(){float u=floor(vaqt*20.+q.z*3.)*.317,p=(sh(vec2(q.y*1.3+u,q.z*.37))-.5)*1.5+(sh(vec2(q.y*4.7-u,q.z*.71))-.5)*.6,d=abs(q.x-p),chet=1.-smoothstep(.55,1.,abs(q.x));
+const quyVert = 'attribute vec3 d,w;uniform float piksel;varying vec3 q;varying float yaq;void main(){vec3 m=(modelViewMatrix*vec4(position,1.)).xyz,t=(modelViewMatrix*vec4(d,0.)).xyz,n=cross(t,m);float l=length(n);n=l>1e-6?n/l:vec3(0.);q=w;yaq=smoothstep(1.5,7.,-m.z);gl_Position=projectionMatrix*vec4(m+n*w.x*max(w.z<4.5?.46:.3,-m.z*piksel*3.),1.);}';
+// yaq: kamera quyun ichidan o‘tganda tasmalar butun ekranni yopmasin. Alfa tasma ortini biroz to‘sadi: aks holda yorqin osmonda ko‘rinmay qoladi.
+const quyFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;varying vec3 q;varying float yaq;void main(){float u=floor(vaqt*20.+q.z*3.)*.317,p=(sh(vec2(q.y*1.3+u,q.z*.37))-.5)*1.5+(sh(vec2(q.y*4.7-u,q.z*.71))-.5)*.6,d=abs(q.x-p),chet=1.-smoothstep(.55,1.,abs(q.x));
   float n=(.05/(d+.03)+dar(1.-min(1.,d),3.)*.35)*chet,z=dar(fract(q.y*1.4-vaqt*2.1+q.z*.23),3.);n*=(.4+1.5*z)*(.75+.25*sin(vaqt*70.+q.z*9.))*smoothstep(0.,.03,q.y)*smoothstep(1.,.72,q.y);
-  gl_FragColor=vec4(mix(c,vec3(3.4),smoothstep(.7,1.7,n))*n*kuch,0.);${OXIR}}`;
+  gl_FragColor=vec4(mix(c,vec3(3.4),smoothstep(.7,1.7,n))*n*kuch*yaq,min(.5,n*.7)*kuch*yaq);${OXIR}}`;
 
 // Orqaga nitro: old bamper oldida siqilgan havo qalqoni.
 const havoFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;varying vec3 n,e,p;void main(){if(p.x<0.) discard;float r=1.-abs(dot(n,e)),a=atan(p.z,p.y),o=1.-p.x,t=sh(vec2(a*.95,o*.55-vaqt*1.6)),chiz=smoothstep(.55,.85,t)*smoothstep(0.,.25,o);float h=dar(.5+.5*sin(o*16.-vaqt*34.),5.)*.35;gl_FragColor=vec4(mix(c,vec3(2.4),chiz*.5)*(dar(r,2.)*.55+chiz*.75+h*(1.-o))*(1.-smoothstep(.45,1.,o))*kuch,0.);${OXIR}}`;

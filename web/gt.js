@@ -9,8 +9,8 @@ export function gt(asos,envMap) {
     name:'boyoq',roughness:.26,metalness:.67,clearcoat:1,clearcoatRoughness:.115,
     envMap,envMapIntensity:1.53,side:T.DoubleSide
   });
-  const glass=new T.MeshPhysicalMaterial({name:'oyna',color:0x091326,metalness:.52,roughness:.12,clearcoat:1,envMap,side:T.DoubleSide});
-  const trim=new T.MeshStandardMaterial({color:0x141827,metalness:.64,roughness:.38,envMap,side:T.DoubleSide});
+  const glass=new T.MeshPhysicalMaterial({name:'oyna',color:0x091326,metalness:.52,roughness:.12,clearcoat:1,envMap,side:T.DoubleSide,userData:{salon:[-.05,.8,1.2,-.66]}});
+  const trim=new T.MeshStandardMaterial({name:'trim',color:0x141827,metalness:.64,roughness:.38,envMap,side:T.DoubleSide});
   const steel=new T.MeshStandardMaterial({color:0x9eabc8,metalness:.89,roughness:.21,envMap,side:T.DoubleSide});
   const red=new T.MeshStandardMaterial({color:0xff2030,emissive:0xff0011,emissiveIntensity:2.5,side:T.DoubleSide});
   const led=new T.MeshBasicMaterial({color:new T.Color(3,4.5,6),side:T.DoubleSide});
@@ -85,6 +85,10 @@ export function gt(asos,envMap) {
   for(let i=1;i<=9;i++) { const e=.16*Math.sin(i/9*Math.PI/2); xlar.push(2.2+e); xlar.unshift(-2.2-e) }
   // Kuzov yonining (x, y) nuqtadagi tashqi yuzasi.
   const yon=(x,y)=>{ const q=ring(x,1); let i=1; while(i<12&&q[i][1]<y) i++; const [,y0,z0]=q[i-1],[,y1,z1]=q[i]; return z0+(z1-z0)*Math.max(0,Math.min(1,(y-y0)/(y1-y0||1))) };
+  // Kuzov tepasining (x, z) nuqtadagi balandligi.
+  const tepa=(x,z)=>{ const q=ring(x,1); let i=q.length-2; while(i>13&&q[i][2]<z) i--; const [,y0,z0]=q[i],[,y1,z1]=q[i+1]; return y0+(y1-y0)*Math.max(0,Math.min(1,(z0-z)/(z0-z1||1))) };
+  // Eshik va qopqoq choklari: P nuqtalar bo‘ylab w enli ingichka tasma, f nuqtani yuzaga qo‘yadi.
+  const chok=(P,w,f)=>strip(trim,silliq(P,5).map(([a,b],i,q)=>{ const [c,d]=q[Math.max(0,i-1)],[e,h]=q[Math.min(q.length-1,i+1)],l=Math.hypot(e-c,h-d)||1; return [-1,1].map(s=>f(a-(h-d)/l*w*s,b+(e-c)/l*w*s)) }));
   for(const t of [-1,1]) {
     const rows=xlar.map(x=>ring(x,t)),yig=(row,k)=>row.map(([x,y,z])=>[x,.4+(y-.4)*k,z*k]),K=[.94,.86,.74,.6,.45,.3,.15,0];
     // Old va orqa yuza shu to‘rning davomi: hamma nuqta asta o‘rtaga yig‘iladi.
@@ -107,6 +111,12 @@ export function gt(asos,envMap) {
     strip(paint,windows.slice(0,A+1),t<0); strip(glass,windows.slice(A,L+1),t<0);
     // Tom chetidagi ingichka ustun.
     strip(paint,cabin.map(([x,h,w])=>Array.from({length:5},(_,i)=>{ const a=i/4*Math.PI; return [x,h-.056+.017*Math.sin(a),t*(w+.004+.024*Math.cos(a))] })),t>0);
+    const yonda=(x,y)=>[x,y,t*(yon(x,y)+.004)],ustda=(x,z)=>[x,tepa(x,z)+.005,t*z];
+    chok([[.79,.7],[.83,.55],[.79,.38],[.7,.225]],.0045,yonda); chok([[.7,.225],[.2,.215],[-.42,.225]],.0045,yonda); chok([[-.5,.705],[-.53,.6],[-.52,.52]],.0045,yonda);
+    chok([[1.13,.7],[1.5,.6],[1.85,.52],[2.06,.4],[2.1,.2],[2.1,0]],.0045,ustda);
+    // Kapotdagi issiq havo tirqishlari.
+    for(let i=0;i<3;i++) chok([[1.42+.12*i,.17],[1.4+.12*i,.3],[1.34+.12*i,.43]],.021,ustda);
+    box(trim,.14,.625,t*1.003,.17,.026,.012);
     // Ko‘zgular, havo yo‘li, yon yubka.
     box(trim,.55,.865,t*.96,.05,.043,.24,.05);
     part(paint,new T.SphereGeometry(1,14,9).scale(.127,.063,.143).translate(.55,.91,t*1.109));
@@ -132,7 +142,7 @@ export function gt(asos,envMap) {
     // Qanot tirgagi: orqaga egilgan ingichka oyoq.
     strip(trim,Array.from({length:13},(_,i)=>{ const u=i/12,y=.79+.36*u,x=-1.93-.2*u*u,e=.075-.02*u; return Array.from({length:13},(_,j)=>{ const a=j/12*Math.PI*2; return [x+e*Math.cos(a),y,t*.56+.013*Math.sin(a)] }) }));
     // Yon qanotcha: burchaklari yumaloq, chetga qarab egilgan.
-    { const q=new T.Shape(); q.moveTo(-.2,.055); q.quadraticCurveTo(-.205,.075,-.17,.075); q.lineTo(.02,.06); q.quadraticCurveTo(.17,.045,.185,-.02); q.quadraticCurveTo(.185,-.075,.11,-.078); q.lineTo(-.13,-.085); q.quadraticCurveTo(-.18,-.085,-.185,-.04); const geo=new T.ExtrudeGeometry(q,{depth:.006,steps:1,curveSegments:24,bevelSize:.008,bevelThickness:.008,bevelSegments:3}); part(paint,geo.rotateZ(.1).translate(-2.15,1.165,t*1.0-.006),true) }
+    { const q=new T.Shape(); q.moveTo(-.2,.055); q.quadraticCurveTo(-.205,.075,-.17,.075); q.lineTo(.02,.06); q.quadraticCurveTo(.17,.045,.185,-.02); q.quadraticCurveTo(.185,-.075,.11,-.078); q.lineTo(-.13,-.085); q.quadraticCurveTo(-.18,-.085,-.185,-.04); const geo=new T.ExtrudeGeometry(q,{depth:.006,steps:1,curveSegments:24,bevelSize:.008,bevelThickness:.008,bevelSegments:3}); part(trim,geo.rotateZ(.1).translate(-2.15,1.165,t*1.0-.006),true) }
   }
   box(trim,0,.155,0,4.72,.07,1.37);
   box(trim,2.27,.128,0,.34,.03,1.86);

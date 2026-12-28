@@ -1,7 +1,7 @@
 import { surat } from './rasm.js';
-import { yomgir, lak, boyash, disklar, orqa } from './lak.js';
+import { yomgir, lak, boyash, disklar, orqa, xira } from './lak.js';
 import { gt } from './gt.js';
-import { kuzov } from './kuzov.js'; import { SHAKLLAR } from './shakllar.js';
+import { kuzov, batmobil, SALONLAR } from './kuzov.js'; import { SHAKLLAR } from './shakllar.js';
 import { ObHavo } from './ob-havo.js';
 import { dunyoQur, tozala } from './dunyo.js';
 import { shamol } from './daraxt.js';
@@ -21,6 +21,8 @@ T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.re
       shadow = mix( mix( texture2DCompare( shadowMap, bk, shadowCoord.z ), texture2DCompare( shadowMap, bk + vec2( tk.x, 0. ), shadowCoord.z ), fk.x ), mix( texture2DCompare( shadowMap, bk + vec2( 0., tk.y ), shadowCoord.z ), texture2DCompare( shadowMap, bk + tk, shadowCoord.z ), fk.x ), fk.y );
     $2`);
 
+// Oyna materialiga salon o‘lchamini va model nuqtalarini metrga o‘tkazadigan matritsani yozadi.
+const salon = (m, o, f) => { if (SALONLAR[f]) { o.updateWorldMatrix(true, false); m.userData.salon = SALONLAR[f]; m.userData.salonM = o.matrixWorld.clone() } return m };
 const nurRasm = () => rasm(64, 64, (g, w) => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.3, 'rgba(255,255,255,.45)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w) });
 
 export class Sahna {
@@ -35,8 +37,9 @@ export class Sahna {
       g.fillStyle=q; g.fillRect(-1,-1,2,2);
     });
     this.tomchi=yomgir();
-    this.soyaT=rasm(128,64,(g,w,h)=>{
-      g.fillStyle='white'; g.filter='blur(5px)'; g.fillRect(11,8,w-22,h-16);
+    this.soyaT=rasm(256,128,(g,w,h)=>{
+      g.fillStyle='white'; // keng yumshoq soya va kuzov tagidagi zich soya: mashina yo‘lda suzib turgandek ko‘rinmaydi
+      g.filter='blur(10px)'; g.globalAlpha=.6; g.fillRect(15,13,w-30,h-26); g.filter='blur(4px)'; g.globalAlpha=1; g.fillRect(29,24,w-58,h-48);
     });
     this.r.shadowMap.autoUpdate = false; this.r.shadowMap.type = T.PCFShadowMap;
     this.osmon(); this.effekt(); this.kam.layers.enable(1);
@@ -127,7 +130,7 @@ export class Sahna {
         m.envMapIntensity=1.28;
         if(m.name==='boyoq') m.roughness=.3;
         if(!f.endsWith('-uzoq') && (m.name==='oyna'||(m.metalness===.58 && m.roughness===.17 && o.parent.name==='kuzov'))) {
-          o.material=lak(m.clone(),this,true,f==='aventador');
+          o.material=lak(salon(m.clone(),o,f),this,true,f==='aventador');
         }
       });
       if(!f.endsWith('-uzoq')) {
@@ -140,27 +143,30 @@ export class Sahna {
           }
         });
       }
-      if(f==='jiguli') lak(g.scene.getObjectByName('qattiq').material,this,'combined');
-      if(f==='aventador') g.scene.getObjectByName('kuzov').add(orqa(this.muhit));
+      if(f.startsWith('batmobil')) batmobil(g.scene);
+      if(f==='jiguli') { const o=g.scene.getObjectByName('qattiq'); lak(salon(o.material,o,f),this,'combined') }
+      if(f==='aventador') { const q=orqa(this.muhit); xira(q.material,this); g.scene.getObjectByName('kuzov').add(q) }
+      const M=new Set(); g.scene.traverse(o=>{ const m=o.material; if(m && !M.has(m) && m.onBeforeCompile===T.Material.prototype.onBeforeCompile && !['boyoq','oyna','chiroq','stop'].includes(m.name)){ M.add(m); xira(m,this) } });
       this.model[f]=g.scene; foiz?.(++n/nom.length);
     }));
   }
   // Kodda yasaladigan mashina birinchi kerak bo‘lganda quriladi: ochilish vaqti uzaymaydi.
   _model(f) {
     if (this.model[f]) return this.model[f]; const uzoq = f.endsWith('-uzoq'), g = kuzov(SHAKLLAR[uzoq ? f.slice(0, -5) : f], this.muhit, uzoq);
-    if (!uzoq) g.traverse(o => { if (o.material?.name === 'oyna') o.material = this.oynaM ??= lak(o.material.clone(), this, true) }); return this.model[f] = g;
+    if (!uzoq) g.traverse(o => { if (o.material?.name === 'oyna') o.material = lak(o.material.clone(), this, true) }); return this.model[f] = g;
   }
   _nusxa(f, tur, rang, maxsus=false) {
     if (maxsus && !this.gtModel) {
       this.gtModel=gt(this.model.aventador,this.muhit);
       this.gtModel.traverse(o=>{
         if(o.material?.name==='oyna') lak(o.material,this,true);
+        else if(o.material?.name==='trim') xira(o.material,this);
       });
     }
     const p = MASHINALAR[tur], g = (maxsus ? this.gtModel : this._model(f)).clone(), kuz = new T.Group(), gil = []; let boyoq = null; g.updateMatrixWorld(true);
     for (const o of [...g.children]) {
       const nm = o.name; o.traverse(q => { if (q.material?.name === 'boyoq') { if (!boyoq) {
-        boyoq=f===tur?boyash(q.material,this,tur==='aventador'&&!maxsus):q.material.clone();
+        boyoq=f===tur||maxsus?boyash(q.material,this,tur==='aventador'&&!maxsus):q.material.clone();
       }
       q.material=boyoq } });
       if (nm.startsWith('gild')) {
@@ -187,8 +193,8 @@ export class Sahna {
   }
   // Ro‘yxat uchun kichik rasm.
   rasmi(tur, maxsus=false) {
-    const p0 = { jiguli: 9.4, bmw: 10.6, batmobil: 12, chiron: 10.2, aventador: 10.4, italia: 10 }[tur] ?? 1.6 + MASHINALAR[tur].uzun * 1.9, w = 276, h = 138, s = new T.Scene(), k = new T.PerspectiveCamera(p0, 2, .1, 60), n = this._nusxa(tur, tur, maxsus?'#2ee6ff':MASHINALAR[tur].rang ?? '#dfe5ee',maxsus), p = MASHINALAR[tur]; s.add(n.G, new T.HemisphereLight(0xffffff, 0x8a8f99, 2.2)); const q = new T.DirectionalLight(0xffffff, 2.4); q.position.set(3, 6, 5); s.add(q); k.position.set(p.mx + 8.2, 3.1, 13); k.lookAt(p.mx, .52, 0);
-    const image=surat(this.r,s,k,w,h);
+    const p0 = { jiguli: 9.4, bmw: 10.6, batmobil: 12, chiron: 10.2, aventador: 10.4, italia: 10 }[tur] ?? 1.6 + MASHINALAR[tur].uzun * 1.9, bal = Math.max(0, ...(SHAKLLAR[tur]?.kab.tom.map(a => a[1] - 1.25) ?? [])), w = 276, h = 138, s = new T.Scene(), k = new T.PerspectiveCamera(p0 + bal * 3.4, 2, .1, 60), n = this._nusxa(tur, tur, maxsus?'#2ee6ff':MASHINALAR[tur].rang ?? '#dfe5ee',maxsus), p = MASHINALAR[tur]; s.add(n.G, new T.HemisphereLight(0xffffff, 0x8a8f99, 2.2)); const q = new T.DirectionalLight(0xffffff, 2.4); q.position.set(3, 6, 5); s.add(q); k.position.set(p.mx + 8.2, 3.1, 13); k.lookAt(p.mx, .52 + bal * .62, 0);
+    const image=surat(this.r,s,k,w,h,true);
     n.boyoq?.dispose();
     return image;
   }
@@ -197,7 +203,7 @@ export class Sahna {
     const maxsus=!!gt && tur==='aventador';
     const e = this.mash.get(id); if (e && e.maxsus===maxsus && e.tur === tur && e.rang === rang && e.ism === ism) return e; if (e) this.ol(id); const p = MASHINALAR[tur], g = new T.Group(), yaqinM = this._nusxa(tur, tur, rang,maxsus), uzoqM = this._nusxa(tur + '-uzoq', tur, rang, maxsus); g.add(yaqinM.G, uzoqM.G); uzoqM.G.visible = false;
     const tekis = (w, h, m, x, y) => { const q = new T.Mesh(new T.PlaneGeometry(w, h).rotateX(-Math.PI / 2), m); q.position.set(x, y, 0); q.layers.set(1); g.add(q); return q }, qo = (r, o) => new T.MeshBasicMaterial({ map: this.nurT, color: r, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, fog: false });
-    const soya = tekis(p.uzun * 1.22, p.en * 1.41, new T.MeshBasicMaterial({ map: this.soyaT, color: 0x030312, transparent: true, opacity: .96, depthWrite: false }), p.mx, .03); soya.renderOrder = 1;
+    const soya = tekis(p.uzun * 1.24, p.en * 1.46, new T.MeshBasicMaterial({ map: this.soyaT, color: 0x030312, transparent: true, opacity: .96, depthWrite: false }), p.mx, .03); soya.renderOrder = 1;
     const nur = tekis(p.uzun * 1.75, p.en * 2.5, qo(rang, .065), p.mx, .045); nur.renderOrder = 2; const fara = tekis(19, 8, qo(0xfff0cf, .3), p.mx + p.uzun / 2 + 7.5, .05); fara.renderOrder = 2;
     let yor = null; if (ism) { const mt = new T.SpriteMaterial({ depthTest: false, transparent: true, map: rasm(512, 96, (c, w, h) => { c.font = '600 54px Barlow, sans-serif'; const L = Math.min(w - 20, c.measureText(ism).width + 56), x = (w - L) / 2; c.fillStyle = 'rgba(14,20,44,.78)'; c.beginPath(); c.roundRect(x, 8, L, 78, 14); c.fill(); c.fillStyle = rang; c.fillRect(x + 14, 22, 9, 50); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ism, w / 2 + 10, 50, w - 90) }) }); yor = new T.Sprite(mt); yor.scale.set(4.2, .79, 1); yor.position.set(0, 2.35, 0); yor.renderOrder = 9; g.add(yor) }
     const lampalar=new T.Group();
