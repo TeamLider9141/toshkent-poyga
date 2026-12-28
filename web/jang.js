@@ -1,15 +1,15 @@
 // Aslahalarning brauzer tomoni: server xabarlari -> mashinaga ta’sir, ekrandagi sumka va jon, ovoz va 3D ko‘rinish.
-import { QUROL, SUMKA, JON, NITRO, TORMOZ, tasir, devorZarari, qaytishTezligi } from '/umumiy/qurol.js'; import { oqiJism } from '/umumiy/tarmoq.js'; import { yangiTegish, yaqin } from '/umumiy/yol.js'; import { JangSahna } from '/web/jangsahna.js'; import { Nishon } from '/web/nishon.js'; import { nishonTop } from '/umumiy/nishon.js';
+import { QUROL, SUMKA, JON, NITRO, TORMOZ, tasir, devorZarari, qaytishTezligi } from '/umumiy/qurol.js'; import { oqiJism } from '/umumiy/tarmoq.js'; import { yangiTegish, yaqin } from '/umumiy/yol.js'; import { JangSahna } from '/web/jangsahna.js'; import { Nishon } from '/web/nishon.js'; import { Urdim } from '/web/urdim.js'; import { nishonTop } from '/umumiy/nishon.js';
 const $ = id => document.getElementById(id);
 
 export class JangMijoz {
   // o: { sahna, ovoz, yubor, ismi, xabarYoz, mashina: () => o‘z mashinam, joyla: tez => trassaga shu tezlikda qaytarish, titra: kuch => geympad }
   constructor(o) {
-    Object.assign(this, o); this.js = new JangSahna(o.sahna); this.nishon = new Nishon(o.sahna); this.id = null; this.H = new Map(); this.kor = new Map(); this.sumka = []; this.tan = 0; this.bipT = 0; this.izT = 0; this.t = 0; this.korgan = new Set(); try { this.korgan = new Set(JSON.parse(localStorage.getItem('tp_aslaha')) ?? []) } catch { }
+    Object.assign(this, o); this.js = new JangSahna(o.sahna); this.nishon = new Nishon(o.sahna); this.urdim = new Urdim(o.sahna, t => this.js.rasmlar[t]); this.id = null; this.H = new Map(); this.kor = new Map(); this.sumka = []; this.tan = 0; this.bipT = 0; this.izT = 0; this.t = 0; this.korgan = new Set(); try { this.korgan = new Set(JSON.parse(localStorage.getItem('tp_aslaha')) ?? []) } catch { }
     $('sumka').replaceChildren(...Array.from({ length: SUMKA }, (_, i) => { const b = document.createElement('button'), li = document.createElement('li'); b.type = 'button'; b.onclick = () => { this.tanla(i); b.blur() }; li.append(b); return li }));
   }
   boshla(id) { this.tugat(); this.id = id; this.sumkaChiz(); this.jonChiz() }
-  tugat() { this.js.tozala(); this.nishon.yop(); this.H.clear(); this.kor.clear(); this.sumka = []; this.tan = 0; this.id = null; $('xavf').classList.remove('bor'); $('zarbaNur').className = ''; $('aslahaIzoh').textContent = '' }
+  tugat() { this.js.tozala(); this.nishon.yop(); this.urdim.tozala(); this.H.clear(); this.kor.clear(); this.sumka = []; this.tan = 0; this.id = null; $('xavf').classList.remove('bor'); $('zarbaNur').className = ''; $('aslahaIzoh').textContent = '' }
   men() { return this.H.get(this.id) }
   olik(t) { const m = this.men(); return !!m?.olik && t < m.olik + 1500 }// serverdan xabar yo‘qolsa ham abadiy qotib qolmaydi
   qalqon(k, t) { return t < (this.H.get(k)?.shield ?? 0) }
@@ -45,15 +45,16 @@ export class JangMijoz {
   _kuch(m) { const o = this.H.get(m.id); if (!o) return; o[m.tur] = m.gacha; if (m.tur === 'nitro') o.orqa = m.orqa; this.ovoz.aslaha(m.tur, this.yaqinlik(this.joy(m.id))) }
   _tuzaldi(m) { const o = this.H.get(m.id); if (o) o.jon = JON; const p = this.joy(m.id); this.js.tuzat(m.id); this.ovoz.aslaha('repair', this.yaqinlik(p)); this.jonChiz() }
   _barge(m) { const p = this.joy(m.id); if (p) this.js.barge(p.x, p.z, m.id); this.ovoz.aslaha('barge', this.yaqinlik(p)) }
-  _tosdi(m) { const p = this.joy(m.id); this.js.tosdi(m.id, m.tur); this.ovoz.aslaha('tosdi', this.yaqinlik(p)); if (m.id === this.id) this.xabarYoz(`${QUROL[m.tur].nom} qaytarildi`, 900) }
+  // Mening aslaham raqibga tegdi: ro‘yxat, mashina ustidagi son va qisqa ovoz.
+  urdi(m, hol, zarar = 0) { if (m.ega !== this.id || m.id === this.id) return; this.urdim.qosh(m.id, this.ismi(m.id), this.rang(m.id), m.tur, hol, zarar, performance.now()); if (hol !== 'qaytdi') this.ovoz.aslaha('urdi') }
+  _tosdi(m) { this.urdi(m, 'qaytdi'); const p = this.joy(m.id); this.js.tosdi(m.id, m.tur); this.ovoz.aslaha('tosdi', this.yaqinlik(p)); if (m.id === this.id) this.xabarYoz(`${QUROL[m.tur].nom} qaytarildi`, 900) }
   _jon(m) { const o = this.H.get(m.id); if (o) o.jon = m.jon; this.jonChiz() }
   _zarba(m) {
-    const o = this.H.get(m.id), p = this.joy(m.id), kuchli = m.tur === 'shunt' || m.tur === 'mine'; if (o) o.jon = m.jon; if (kuchli) this.sahna.agdar(m.id); this.js.zarba(m.id, m.tur, m.nx, m.nz); this.ovoz.aslaha(kuchli ? 'portlash' : 'tegdi', this.yaqinlik(p));
+    const o = this.H.get(m.id), p = this.joy(m.id), kuchli = m.tur === 'shunt' || m.tur === 'mine'; this.urdi(m, 'tegdi', Math.max(0, (o?.jon ?? JON) - m.jon)); if (o) o.jon = m.jon; if (kuchli) this.sahna.agdar(m.id); this.js.zarba(m.id, m.tur, m.nx, m.nz); this.ovoz.aslaha(kuchli ? 'portlash' : 'tegdi', this.yaqinlik(p));
     if (m.id === this.id) { const c = this.mashina(); if (c) tasir(c, m.tur, m.nx, m.nz, Math.random() < .5 ? -1 : 1); this.sahna.silk = Math.min(2, this.sahna.silk + (kuchli ? 1.6 : .7)); this.titra(kuchli ? 1 : .5); this.nur(); this.jonChiz(); this.xabarYoz(m.ega === this.id ? 'O‘zingizning minangiz' : `${this.ismi(m.ega)}: ${QUROL[m.tur].nom}`, 1300) }
-    else if (m.ega === this.id && m.tur !== 'bolt') this.xabarYoz(`${this.ismi(m.id)}ga tegdi`, 1100);
   }
   _portladi(m) {
-    const o = this.H.get(m.id), p = this.joy(m.id); if (o) Object.assign(o, { jon: 0, olik: m.gacha, nitro: 0, magnit: 0, shield: 0 }); if (p) this.js.halokat(p.x, p.z, m.id); this.ovoz.aslaha('portlash', this.yaqinlik(p) * 1.4);
+    const o = this.H.get(m.id), p = this.joy(m.id); this.urdi(m, 'portladi', o?.jon ?? 0); if (o) Object.assign(o, { jon: 0, olik: m.gacha, nitro: 0, magnit: 0, shield: 0 }); if (p) this.js.halokat(p.x, p.z, m.id); this.ovoz.aslaha('portlash', this.yaqinlik(p) * 1.4);
     if (m.id === this.id) { const c = this.mashina(); if (c) { this.oldTez = c.tezlik; c.qoy(c.x, c.z, c.yaw); c.karaxt = 0 } this.sahna.silk = 2; this.titra(1); this.nur(); this.jonChiz(); this.xabarYoz(m.ega === this.id ? 'O‘zingizni portlatdingiz' : `${this.ismi(m.ega)} sizni portlatdi`, 2300) } else if (m.ega === this.id) this.xabarYoz(`${this.ismi(m.id)}ni portlatdingiz`, 2000);
   }
   _tirildi(m) { const o = this.H.get(m.id); if (o) Object.assign(o, { jon: JON, olik: 0, himoya: m.himoya }); this.js.tiril(m.id); if (m.id === this.id) { const c = this.mashina(); this.joyla(c ? qaytishTezligi(this.oldTez || 0, yaqin(c.x, c.z).s) : 0); this.jonChiz() } }

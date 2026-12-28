@@ -100,7 +100,7 @@ export class Jang {
 
   // ---------- Zarba va jon ----------
   _zarba(o, tur, ega, hozir, nx = 0, nz = 0) {
-    if (hozir < o.shield || hozir < o.himoya) return this.yubor({ t: 'tosdi', id: o.id, tur });
+    if (hozir < o.shield || hozir < o.himoya) return this.yubor({ t: 'tosdi', id: o.id, ega, tur });
     if (tur === 'shunt' || tur === 'mine') o.dam = hozir + MUDDAT.dam; o.jon = Math.max(0, o.jon - QUROL[tur].zarar);
     if (o.jon > 0) return this.yubor({ t: 'zarba', id: o.id, ega, tur, jon: o.jon, nx, nz });
     o.olik = hozir + MUDDAT.olik; o.nitro = o.magnit = 0; this.navbat = this.navbat.filter(q => q.id !== o.id); this.yubor({ t: 'portladi', id: o.id, ega, tur, gacha: o.olik });

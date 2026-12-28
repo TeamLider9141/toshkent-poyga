@@ -124,3 +124,7 @@ test('Magnit burilishda ham o‘yinchining teskari rulini bosib qo‘ymaydi', ()
 test('↓ orqaga otilmaydigan aslahani tashlaydi, orqaga otiladiganini otadi', () => {
   const M = maydon([[20, 0, 40]], { 0: ['shield', 'mine'] }); M.ot(0, 0, true); const o = M.j.oy.get(0); assert.deepEqual(o.sumka, ['mine']); assert.equal(o.shield, 0); M.yur?.(200);
 });
+
+test('qalqon to‘sgan zarba ham kimniki ekani bilan keladi', () => {
+  const M = maydon([[20, 0, 40], [60, 0, 40]], { 0: ['shunt'] }); M.j.oy.get(1).shield = M.t + 9000; M.ot(0, 0, false, 1); M.yur(4000); const q = M.bor('tosdi'); assert.equal(q.length, 1); assert.deepEqual([q[0].id, q[0].ega, q[0].tur], [1, 0, 'shunt']);
+});
