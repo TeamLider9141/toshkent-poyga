@@ -51,7 +51,7 @@ const TUR = {
 export function bargRasmi(tur) {
   const q = TUR[tur], t = tasodif(tur.length * 911 + 5); return shaffof(EN, BO, g => { postloq(g, t, q.postloq); for (const k of [0, 1]) q.igna ? ignaShox(g, t, k, q.igna) : bargTopi(g, t, k, q.barg) }, q.fon);
 }
-export function bargMaterial(map, { kesim = .42, orqaNur = .55 } = {}) {
+export function bargMaterial(map, { kesim = .42, orqaNur = .55, past = null } = {}) {// past: [r, g, b], kechqurun ko‘cha chiroqlari tojni pastdan yoritadi
   const m = new T.MeshLambertMaterial({ map, alphaTest: kesim, side: T.DoubleSide, vertexColors: true });
   m.onBeforeCompile = s => {
     s.uniforms.shamol = shamol;
@@ -72,7 +72,12 @@ export function bargMaterial(map, { kesim = .42, orqaNur = .55 } = {}) {
       { float orqa=max(0.,dot(normalize(vViewPosition),-directionalLights[0].direction)); reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*(${orqaNur.toFixed(2)}*orqa*orqa*step(${(PO / EN).toFixed(4)},vMapUv.x)); }
       #endif`);
   };
-  m.customProgramCacheKey = () => 'barg' + orqaNur; return m;
+  if (past) { const eski = m.onBeforeCompile; m.onBeforeCompile = s => {
+    eski(s); s.vertexShader = 'varying float boyi;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nboyi=position.y;');
+    s.fragmentShader = 'varying float boyi;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(${past.map(c => c.toFixed(3))})*(1.-smoothstep(1.,9.,boyi))*mix(.35,1.,step(${(PO / EN).toFixed(4)},vMapUv.x));`);
+  } }
+  m.customProgramCacheKey = () => 'barg' + orqaNur + (past ?? ''); return m;
 }
 
 // ---------- Shakl ----------
