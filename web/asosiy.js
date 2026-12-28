@@ -112,7 +112,7 @@ function hud(t, n) {
   const p = poyga, q = p.joy.map(k => { const mr = p.marra.get(k), b = k === id ? p.bosib : uzoq.get(k)?.bosib ?? startJoy(p.joy.indexOf(k)).s; return { k, b: mr ? 1e9 - mr.orin * 1e6 : b, x: b } }).filter(e => xona.oy.some(o => o.id === e.k)).sort((a, b) => b.b - a.b), j = q.findIndex(e => e.k === id);
   if (j >= 0) { $('orin').textContent = j + 1; $('orinJami').textContent = `/ ${q.length}` } $('aylana').textContent = `${Math.min(p.aylana, Math.max(1, p.n + 1))}/${p.aylana} aylana`; $('soat').textContent = t < p.start ? '' : p.tugadi ? vaqtM(p.marra.get(id)?.vaqt ?? 0) : vaqtM(t - p.start).slice(0, -2);
   if (q.length > 1) $('jadval').replaceChildren(...q.map(e => { const li = el('li', e.k === id ? 'men' : ''), i = el('i'); i.style.setProperty('--r', xona.oy.find(o => o.id === e.k).rang); i.style.setProperty('--j', (jang.H.get(e.k)?.jon ?? 100) / 100); li.append(i, ismi(e.k)); if (e.k !== id && !p.marra.has(e.k) && p.m) { const f = Math.round(e.x - p.bosib); li.append(el('span', '', `${f > 0 ? '+' : ''}${f} m`)) } const pg = e.k === id ? Math.round(soat.ping) : xona.oy.find(o => o.id === e.k).ping; if (pg != null && Number.isFinite(pg)) li.append(el('small', pingRang(pg), `${pg} ms`)); return li })); else $('jadval').replaceChildren();
-  $('fpsK').textContent = fpsQ; const pgM = Number.isFinite(soat.ping) ? Math.round(soat.ping) : null; $('pingK').textContent = pgM ?? '…'; $('pingK').parentElement.className = pgM == null ? '' : pingRang(pgM); if (p.xT && n > p.xT) { p.xT = 0; $('xabar').textContent = '' }
+  $('fpsK').textContent = fpsJ; $('fpsK').parentElement.className = fpsJ >= 50 ? 'pYashil' : fpsJ >= 30 ? 'pSariq' : 'pQizil'; const pgM = Number.isFinite(soat.ping) ? Math.round(soat.ping) : null; $('pingK').textContent = pgM ?? '…'; $('pingK').parentElement.className = pgM == null ? '' : pingRang(pgM); if (p.xT && n > p.xT) { p.xT = 0; $('xabar').textContent = '' }
 }
 function xarita(kor) { const g = $('xarita').getContext('2d'); g.clearRect(0, 0, 300, 140); g.drawImage(xarFon, 0, 0); for (const [k, h] of kor) { const [x, y] = XAR(h.x, h.z); g.beginPath(); g.arc(x, y, k === id ? 8 : 6, 0, 7); g.fillStyle = xona.oy.find(o => o.id === k)?.rang ?? '#fff'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#15171c'; g.stroke() } }
 const zarbaBer = v => { ovoz.zarba(v); sahna.silk = Math.min(2, sahna.silk + v * .12); poyga.gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 160, strongMagnitude: Math.min(1, v / 10), weakMagnitude: .4 }).catch(() => { }) };
@@ -156,10 +156,11 @@ const avto = m => { const y = yaqin(m.x, m.z), a = nuqta(y.s + 14, 0); let f = M
 // Ekran tezligi 3D chizish boshlanmasdan o‘lchanadi: aks holda sust qurilma o‘zini “30 Hz ekran” deb bilib, avto sifat ishlamay qoladi.
 const hzTop = d => Math.round(1000 / [...d].sort((a, b) => a - b)[Math.floor(d.length * .22)]);
 const hzTayyor = Promise.race([new Promise(ok => { const d = []; let p = 0; const f = n => { if (p) d.push(n - p); p = n; if (d.length < 40) requestAnimationFrame(f); else { ekranHz = hzTop(d); ok() } }; requestAnimationFrame(f) }), new Promise(ok => setTimeout(ok, 2500))]);
-let oxir = performance.now(), sanaT = oxir, sana = 0, fpsQ = 0, sekin = 0, raf = 0, rafOx = 0; const rafD = [];
+let oxir = performance.now(), sanaT = oxir, sana = 0, fpsQ = 0, jonT = oxir, jonS = 0, fpsJ = 0, sekin = 0, raf = 0, rafOx = 0; const rafD = [];
 function kadr(n) {
   requestAnimationFrame(kadr); if (rafOx) { rafD.push(n - rafOx); if (rafD.length === 90) { const h = hzTop(rafD); rafD.length = 0; if (h > ekranHz + 2 && h <= 400) { ekranHz = h; fpsIzoh() } } } rafOx = n;
-  const or = 1000 / soz.fps, o = n - oxir; if (o < or - 1.5) return; const dt = Math.min(o / 1000, 1); oxir = o > or * 3 ? n : Math.max(n - or, oxir + or); const haq = Math.min((n - raf) / 1000 || dt, 1); raf = n; yur(n, haq); sana++;
+  const or = 1000 / soz.fps, o = n - oxir; if (o < or - 1.5) return; const dt = Math.min(o / 1000, 1); oxir = o > or * 3 ? n : Math.max(n - or, oxir + or); const haq = Math.min((n - raf) / 1000 || dt, 1); raf = n; yur(n, haq); sana++; jonS++;
+  if (n - jonT >= 400) { fpsJ = Math.round(jonS * 1000 / (n - jonT)); jonS = 0; jonT = n }
   if (n - sanaT >= 1000) { fpsQ = Math.round(sana * 1000 / (n - sanaT)); sana = 0; sanaT = n; sozla() }
 }
 function yur(n, dt) { if (!sahna || ekran === 'yuklash') return; if (poyga && ekran === 'poyga') poygaKadr(n, dt); else lobbiKadr(dt); if (!document.hidden) sahna.chiz(Math.min(dt, .1)) }
