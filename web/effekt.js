@@ -318,7 +318,7 @@ export class MashinaEffekti {
           (h.vx||0)*.84-6*c,(h.vz||0)*.84+6*s,h.nitro||fire,h.nitro?3:2);
       }
     }
-    if (scene.obHavo && v>11 && near && !past) {
+    if (scene.obHavo && scene.nam.value>.2 && v>11 && near && !past) {
       this.sprayTime+=dt*(scene.past?14:36);
       const n=Math.min(3,Math.floor(this.sprayTime));
       this.sprayTime%=1;

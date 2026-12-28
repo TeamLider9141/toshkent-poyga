@@ -10,6 +10,7 @@ import { Tutun, MashinaEffekti } from './effekt.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MASHINALAR } from '/umumiy/mashinalar.js';
+import { ZONALAR } from '/umumiy/zonalar.js';
 import { N, H, X, Z, TX, TZ, K, EN, DEVOR, UZUNLIK, yaqin, nuqta } from '/umumiy/yol.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), OSMON = { tepa: 0x101b25, orta: 0x50585a, past: 0xffbe7d, tuman: 0x91765e };
@@ -447,7 +448,7 @@ export class Sahna {
     const {x,z}=this.h||this.kam.position;
     const path=yaqin(x,z,this.lampTrack.i??-1,this.lampTrack);
     this.dara.value=tog(path.s);
-    this.nam.value=this.obHavo?1:0;
+    this.nam.value=this.obHavo?(this.zona??ZONALAR.shahar).nam:0;
     let closest=0,min=Infinity;
     for(let i=0;i<this.lampalar.length;i++){
       const light=this.lampalar[i],d=(light.x-x)**2+(light.z-z)**2;
@@ -460,7 +461,7 @@ export class Sahna {
     if(this.oy.bor && this.oy.n++ % (this.past?2:1)===0) this._oynaOl();
     if (this.obHavo && this.r.extensions.has('EXT_color_buffer_float')) {
       this.post??=new ObHavo(this.r);
-      this.post.chiz(this.s,this.kam,this.vaqt,this.h,this.past);
+      this.post.chiz(this.s,this.kam,this.vaqt,this.h,this.past,this,dt);
     } else this.r.render(this.s, this.kam);
     if(this.oy.bor) this._oynaQoy();
     for (const a of Object.values(this.izG.attributes)) a.clearUpdateRanges();
