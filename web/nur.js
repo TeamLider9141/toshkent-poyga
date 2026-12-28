@@ -6,7 +6,8 @@ import * as T from 'three';
 // Bitta aralashtirish usuli ham nur (alfa 0), ham tutun (alfa 1) uchun yetadi.
 export const NUR = { transparent: true, depthWrite: false, blending: T.NormalBlending, premultipliedAlpha: true, side: T.DoubleSide, fog: false };
 const OXIR = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
-const SHOVQIN = 'uniform sampler2D shov; uniform float vaqt;\nfloat sh(vec2 p){return texture2D(shov,p).r;}\n// Ingichka tolalar: shovqinning o‘rta chizig‘i bo‘ylab yuradigan elektr.\nfloat tola(vec2 p,float w){float a=sh(p)*.62+sh(p*2.3+.37)*.38;return w/(abs(a-.5)+w);}\n';
+// dar: MSAA uchburchak chetida varying’ni chegaradan oshirib yuboradi, manfiy asosli pow esa NaN (qora nuqta) beradi.
+const SHOVQIN = 'float dar(float a,float b){return pow(max(a,0.),b);}\nuniform sampler2D shov; uniform float vaqt;\nfloat sh(vec2 p){return texture2D(shov,p).r;}\n// Ingichka tolalar: shovqinning o‘rta chizig‘i bo‘ylab yuradigan elektr.\nfloat tola(vec2 p,float w){float a=sh(p)*.62+sh(p*2.3+.37)*.38;return w/(abs(a-.5)+w);}\n';
 // Ikki uchi berilgan, kameraga qaragan tasma. en: yarim eni, m; kamida bir pikselga yaqin.
 const TASMA = `
 uniform float piksel;
@@ -33,7 +34,7 @@ export const TUR = { nur: 0, uchqun: 1, tutun: 2, olov: 3, parcha: 4, plyus: 5, 
 const zarraVert = TASMA + `
 uniform float vaqt; uniform vec3 kamTez;
 attribute vec4 a0,a1,a2,a3;
-varying vec2 q; varying vec4 c; varying float f, tur, urug, bal;
+varying vec2 q; varying vec4 c; varying float f, urug, bal; flat varying float tur;
 void main(){
   float y=vaqt-a0.w; f=y/max(a1.w,1e-4); tur=a3.w; q=position.xy; urug=fract(a0.w*7.13+float(gl_InstanceID)*.618); c=vec4(a3.rgb,1.);
   gl_Position=vec4(2.,2.,2.,1.); bal=1.; if(f<0.||f>=1.||a1.w<=0.) return;
@@ -56,7 +57,7 @@ void main(){
   gl_Position=projectionMatrix*m;
 }`;
 const zarraFrag = SHOVQIN + `
-varying vec2 q; varying vec4 c; varying float f, tur, urug, bal;
+varying vec2 q; varying vec4 c; varying float f, urug, bal; flat varying float tur;
 void main(){
   float d=dot(q,q), s=1.-f; vec3 k=c.rgb; float a=0., n=0.;
   if(tur==1.){ float e=1.-q.x*q.x; n=e*e*(.35+.65*(.5-.5*q.y))*min(1.,s*2.); k=mix(k,vec3(3.),e*e*e*s*.5); }
@@ -78,7 +79,7 @@ export const IZ = { tolqin: 0, kuyik: 1, belgi: 2, nur: 3, chang: 4, puls: 5, to
 const izVert = `
 attribute vec4 b0,b1,b2; attribute vec2 b3;
 uniform float vaqt;
-varying vec2 q; varying vec3 c; varying float f, tur, y, umr;
+varying vec2 q; varying vec3 c; varying float f, y, umr; flat varying float tur;
 void main(){
   y=vaqt-b1.x; umr=b1.y; f=y/max(umr,1e-4); tur=b1.z; c=b2.rgb; q=position.xy;
   gl_Position=vec4(2.,2.,2.,1.); if(f<0.||f>=1.||umr<=0.) return;
@@ -87,10 +88,14 @@ void main(){
   gl_Position=projectionMatrix*viewMatrix*vec4(b0.x+d.x+b3.x*y,.055+.004*float(gl_InstanceID%7),b0.y+d.y+b3.y*y,1.);
 }`;
 const izFrag = SHOVQIN + `
-varying vec2 q; varying vec3 c; varying float f, tur, y, umr;
+varying vec2 q; varying vec3 c; varying float f, y, umr; flat varying float tur;
 void main(){
-  float r=length(q), s=1.-f, a=0., n=0., b=atan(q.y,q.x); vec3 k=c; if(r>1.) discard;
-  float g=sh(vec2(b*.477,r*.4-y*.25));
+  float r=length(q), s=1.-f, a=0., n=0.; vec3 k=c; if(r>1.) discard;
+  // Yirik izlar ekranning yarmini qoplaydi: bo‘sh o‘rtasi darrov tashlanadi, oddiy nur esa shovqinsiz chiqadi.
+  if(abs(tur-3.)<.5){ n=(1.-r)*(1.-r)*s; gl_FragColor=vec4(k*n,0.); }
+  else {
+  if((tur<.5||abs(tur-4.)<.5)&&r<.33) discard;
+  float b=atan(q.y,q.x), g=sh(vec2(b*.477,r*.4-y*.25));
   if(tur<.5){ float e=.9-.1*g; n=(exp(-abs(r-e)*30.)*1.5+smoothstep(.35,.9,r)*smoothstep(1.,.86,r)*.3*(.4+g))*s*s; k=mix(k,vec3(3.),exp(-abs(r-e)*60.)*s*.6); }
   else if(tur<1.5){ float h=sh(q*.45+c.r)*.5+sh(q*1.4)*.5; float w=smoothstep(1.,.2,r+(h-.5)*.9); a=w*.78*min(1.,s*2.2); float is=max(0.,1.-y*1.3); n=w*is*is*smoothstep(.45,.75,h)*(1.-r)*3.; }
   else if(tur<2.5){
@@ -100,7 +105,6 @@ void main(){
     vec2 u=abs(q); n+=step(min(u.x,u.y),.018)*step(.5,r)*step(r,.72);
     n*=.55+.45*sin(y*46.); n+=(1.-r)*.35*t; n*=min(1.,s*9.);
   }
-  else if(tur<3.5){ n=(1.-r)*(1.-r)*s; }
   else if(tur<4.5){ float w=smoothstep(.45,.85,r+(g-.5)*.3)*smoothstep(1.,.86,r+(g-.5)*.15); a=w*s*s*.55*(.35+g); n=a; }
   else if(tur<5.5){ n=(1.-smoothstep(0.,.05,abs(r-.94)))*s+smoothstep(.2,1.,r)*.14*s; }
   else {
@@ -108,7 +112,8 @@ void main(){
     float v=tola(p+vec2(floor(y*17.)*.37,y*.11),.012)*.9+tola(p*1.7-vec2(y*.2,floor(y*11.)*.23),.01)*.5;
     n=(v*(1.-smoothstep(.55,1.,r))+(1.-smoothstep(0.,.035,abs(r-.95)))*.9+(1.-r)*.2)*o; k=mix(k,vec3(2.6),clamp(v-.62,0.,1.));
   }
-  gl_FragColor=vec4(k*n,a);${OXIR}}`;
+  gl_FragColor=vec4(k*n,a);
+  }${OXIR}}`;
 
 // Chaqmoq: A dan B gacha, sekundiga ~22 marta shakli o‘zgaradi, ikki shoxi bor.
 const chaqVert = TASMA + `
@@ -157,7 +162,7 @@ void main(){ vec3 m=(viewMatrix*vec4(position,1.)).xyz, t=(viewMatrix*vec4(d,0.)
   q=vec2(e.x,e.y); k=c; w=e.w; gl_Position=projectionMatrix*vec4(m+n*e.x*(e.z>0.?max(e.z*(1.-e.y*.75),-m.z*piksel):0.),1.); }`;
 const lenFrag = SHOVQIN + `
 varying vec2 q; varying vec3 k; varying float w;
-void main(){ float s=1.-q.y, e=1.-q.x*q.x, g=sh(vec2(q.x*.22+w*.3,q.y*.8-vaqt*1.7)); float n=e*e*s*(.35+1.1*g)+pow(e,9.)*s*s*1.6; gl_FragColor=vec4(mix(k,vec3(3.2),pow(e,7.)*s*s*.8)*n,0.);${OXIR}}`;
+void main(){ float s=1.-q.y, e=1.-q.x*q.x, g=sh(vec2(q.x*.22+w*.3,q.y*.8-vaqt*1.7)); float n=e*e*s*(.35+1.1*g)+dar(e,9.)*s*s*1.6; gl_FragColor=vec4(mix(k,vec3(3.2),dar(e,7.)*s*s*.8)*n,0.);${OXIR}}`;
 
 // Sharlar uchun umumiy vertex: normal, qarash yo‘nalishi va mahalliy nuqta.
 const SHAR = 'varying vec3 n,e,p;void main(){p=position;vec4 v=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-v.xyz);gl_Position=projectionMatrix*v;}';
@@ -172,14 +177,14 @@ void main(){
   gl_FragColor=vec4(k*o,o*.7);${OXIR}}`;
 const gumbazFrag = SHOVQIN + `
 uniform float f,kuch;uniform vec3 c;varying vec3 n,e,p;
-void main(){ float r=1.-abs(dot(n,e)), s=1.-f, y=p.y; if(y<-.02) discard;
-  float v=tola(vec2(atan(p.z,p.x)*.32,y*.6-vaqt*.5),.014)+tola(vec2(atan(p.z,p.x)*.64+.3,y*1.1+vaqt*.35),.01)*.6;
-  float a=(pow(r,3.)*1.7+v*.55*(.25+r)+exp(-max(y,0.)*9.)*.8)*(gl_FrontFacing?1.:.6); gl_FragColor=vec4(mix(c,vec3(3.),pow(r,8.)*.7+clamp(v-.8,0.,.6))*a*s*s*kuch,0.);${OXIR}}`;
+void main(){ if(p.y<-.02) discard; float r=1.-abs(dot(n,e)), s=1.-f, y=p.y, b=atan(p.z,p.x);
+  float v=tola(vec2(b*.32,y*.6-vaqt*.5),.014); if(gl_FrontFacing) v+=tola(vec2(b*.64+.3,y*1.1+vaqt*.35),.01)*.6;
+  float a=(dar(r,3.)*1.7+v*.55*(.25+r)+exp(-max(y,0.)*9.)*.8)*(gl_FrontFacing?1.:.6); gl_FragColor=vec4(mix(c,vec3(3.),dar(r,8.)*.7+clamp(v-.8,0.,.6))*a*s*s*kuch,0.);${OXIR}}`;
 const yadroFrag = SHOVQIN + `
 uniform vec3 c;varying vec3 n,e,p;
 void main(){ float r=abs(dot(n,e)), b=atan(p.z,p.x)*.318, w=p.y*.5; vec2 u=vec2(b+w*.8-vaqt*.9,w-vaqt*.35);
   float v=tola(u*vec2(1.,.55),.022)+tola(u*vec2(2.,.9)+vec2(vaqt*.4,.2),.016)*.7, g=sh(u*vec2(1.,.7));
-  float yadro=pow(r,3.5); vec3 k=c*(.35+1.5*pow(1.-r,1.6))+c*v*1.5+vec3(3.4,2.6,3.)*yadro*(.55+g*.8)+vec3(2.4)*max(0.,v-1.05); gl_FragColor=vec4(k,.75);${OXIR}}`;
+  float yadro=dar(r,3.5); vec3 k=c*(.35+1.5*dar(1.-r,1.6))+c*v*1.5+vec3(3.4,2.6,3.)*yadro*(.55+g*.8)+vec3(2.4)*max(0.,v-1.05); gl_FragColor=vec4(k,.75);${OXIR}}`;
 
 // Qalqon: ikosaedrning har uchi olti burchak markazi bo‘ladi, chegaralari barisentrik koordinatadan chiqadi.
 function oltiShar() {
@@ -193,9 +198,9 @@ const qalFrag = SHOVQIN + `
 uniform float yig,sin_,ogoh;uniform vec3 c,ur;uniform float urT;varying vec3 n,e,p,B,O;
 void main(){
   float kat=max(B.x,max(B.y,B.z)), kich=min(B.x,min(B.y,B.z)), orta=1.-kat-kich, id=B.x==kat?O.x:B.y==kat?O.y:O.z;
-  float chet=1.-smoothstep(.0,.085,kat-orta), r=1.-abs(dot(n,e)), rim=pow(r,2.6);
+  float chet=1.-smoothstep(.0,.085,kat-orta), r=1.-abs(dot(n,e)), rim=dar(r,2.6);
   float ochil=smoothstep(id*.35,id*.35+.25,yig*1.2-(.5-p.y*.5)*.55); if(ochil<=0.||id<sin_*1.25-.12) discard;
-  float oqim=pow(.5+.5*sin(p.x*5.+p.y*7.-vaqt*5.),6.), mil=smoothstep(.82,1.,fract(id*7.+vaqt*.45));
+  float oqim=dar(.5+.5*sin(p.x*5.+p.y*7.-vaqt*5.),6.), mil=smoothstep(.82,1.,fract(id*7.+vaqt*.45));
   float a=rim*.6+chet*(.11+.36*rim+.5*oqim*(.25+r))+mil*.06+.01;
   a+=(1.-smoothstep(0.,.3,yig-.85))*chet*.4;
   // Zarba tekkan nuqtadan qobiq bo‘ylab to‘lqin yoyiladi.
@@ -219,14 +224,14 @@ function maydonShakl() {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('d', new T.Float32BufferAttribute(D, 3)); g.setAttribute('w', new T.Float32BufferAttribute(E, 3)); g.setIndex(I); return g;
 }
 const mayVert = 'attribute vec3 d,w;uniform float piksel;varying vec3 q;void main(){vec3 m=(modelViewMatrix*vec4(position,1.)).xyz,t=(modelViewMatrix*vec4(d,0.)).xyz,n=cross(t,m);float l=length(n);n=l>1e-6?n/l:vec3(0.);q=w;gl_Position=projectionMatrix*vec4(m+n*w.x*max(.075,-m.z*piksel*1.6),1.);}';
-const mayFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;varying vec3 q;void main(){float e=1.-q.x*q.x,p=pow(fract(q.y*1.5-vaqt*1.7+q.z*.37),5.),t=.6+.4*sin(vaqt*11.+q.z*2.);float n=(pow(e,8.)*.55+e*e*.12)*t+(pow(e,3.)*1.5)*p;n*=smoothstep(0.,.08,q.y)*smoothstep(1.,.93,q.y);gl_FragColor=vec4(mix(c,vec3(3.2,2.7,1.8),p*pow(e,4.)*.7)*n*kuch*(1.-step(kuch,fract(q.z*.618))),0.);${OXIR}}`;
-const mayYerFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;uniform vec2 olch;varying vec3 p;void main(){vec2 q=p.xz*2.*olch,b=abs(q)-olch*.52;float d=length(max(b,0.))+min(max(b.x,b.y),0.),n=pow(.5+.5*sin(d*9.+vaqt*9.),7.)*.8+exp(-max(d,0.)*3.)*.35;n*=smoothstep(-.35,.05,d)*(1.-smoothstep(.1,olch.y*.46,d))*(.6+.6*sh(q*.12+vaqt*.07));gl_FragColor=vec4(c*n*kuch,0.);${OXIR}}`;
+const mayFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;varying vec3 q;void main(){float e=1.-q.x*q.x,p=dar(fract(q.y*1.5-vaqt*1.7+q.z*.37),5.),t=.6+.4*sin(vaqt*11.+q.z*2.);float n=(dar(e,8.)*.55+e*e*.12)*t+(dar(e,3.)*1.5)*p;n*=smoothstep(0.,.08,q.y)*smoothstep(1.,.93,q.y);gl_FragColor=vec4(mix(c,vec3(3.2,2.7,1.8),p*dar(e,4.)*.7)*n*kuch*(1.-step(kuch,fract(q.z*.618))),0.);${OXIR}}`;
+const mayYerFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;uniform vec2 olch;varying vec3 p;void main(){vec2 q=p.xz*2.*olch,b=abs(q)-olch*.52;float d=length(max(b,0.))+min(max(b.x,b.y),0.),n=dar(.5+.5*sin(d*9.+vaqt*9.),7.)*.8+exp(-max(d,0.)*3.)*.35;n*=smoothstep(-.35,.05,d)*(1.-smoothstep(.1,olch.y*.46,d))*(.6+.6*sh(q*.12+vaqt*.07));gl_FragColor=vec4(c*n*kuch,0.);${OXIR}}`;
 
 // Orqaga nitro: old bamper oldida siqilgan havo qalqoni.
-const havoFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;varying vec3 n,e,p;void main(){if(p.x<0.) discard;float r=1.-abs(dot(n,e)),a=atan(p.z,p.y),o=1.-p.x,t=sh(vec2(a*.95,o*.55-vaqt*1.6)),chiz=smoothstep(.55,.85,t)*smoothstep(0.,.25,o);float h=pow(.5+.5*sin(o*16.-vaqt*34.),5.)*.35;gl_FragColor=vec4(mix(c,vec3(2.4),chiz*.5)*(pow(r,2.)*.55+chiz*.75+h*(1.-o))*(1.-smoothstep(.45,1.,o))*kuch,0.);${OXIR}}`;
+const havoFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;varying vec3 n,e,p;void main(){if(p.x<0.) discard;float r=1.-abs(dot(n,e)),a=atan(p.z,p.y),o=1.-p.x,t=sh(vec2(a*.95,o*.55-vaqt*1.6)),chiz=smoothstep(.55,.85,t)*smoothstep(0.,.25,o);float h=dar(.5+.5*sin(o*16.-vaqt*34.),5.)*.35;gl_FragColor=vec4(mix(c,vec3(2.4),chiz*.5)*(dar(r,2.)*.55+chiz*.75+h*(1.-o))*(1.-smoothstep(.45,1.,o))*kuch,0.);${OXIR}}`;
 // Bolt o‘qi: uzun kapsula, boshi keskin, ichida oq o‘zak.
 const oqVert = TASMA + 'varying vec2 q;void main(){vec3 o=(modelMatrix*vec4(0.,0.,0.,1.)).xyz,x=normalize((modelMatrix*vec4(1.,0.,0.,0.)).xyz);float uz;q=vec2(position.x,position.y*.5+.5);gl_Position=tasma(o-x*3.6,o+x*.5,q,.34,uz);}';
-const oqFrag = SHOVQIN + `uniform vec3 c;varying vec2 q;void main(){float y=q.y,w=mix(.12,1.,pow(y,1.6))*smoothstep(1.,.9,y),d=abs(q.x)/max(w,.02),s=max(0.,1.-d),k=smoothstep(.62,.95,1.-abs(q.x)/max(w*.8,.02));float b=.6+.4*sin(y*34.+vaqt*70.);gl_FragColor=vec4((c*1.8*s*s*(.4+y)*b+vec3(4.2,3.6,4.6)*k*smoothstep(.15,.8,y)),0.);${OXIR}}`;
+const oqFrag = SHOVQIN + `uniform vec3 c;varying vec2 q;void main(){float y=q.y,w=mix(.12,1.,dar(y,1.6))*smoothstep(1.,.9,y),d=abs(q.x)/max(w,.02),s=max(0.,1.-d),k=smoothstep(.62,.95,1.-abs(q.x)/max(w*.8,.02));float b=.6+.4*sin(y*34.+vaqt*70.);gl_FragColor=vec4((c*1.8*s*s*(.4+y)*b+vec3(4.2,3.6,4.6)*k*smoothstep(.15,.8,y)),0.);${OXIR}}`;
 
 export class Nur {
   constructor(shov) {
@@ -234,8 +239,8 @@ export class Nur {
     const M = this.M = (v, f, q = {}, o = {}) => new T.ShaderMaterial({ ...NUR, vertexShader: v, fragmentShader: f, uniforms: { ...u, ...Object.fromEntries(Object.entries(q).map(([k, x]) => [k, { value: x }])) }, ...o });
     this.zarra = new Royxat(1100, [['a0', 4], ['a1', 4], ['a2', 4], ['a3', 4]], M(zarraVert, zarraFrag), 1); this.iz = new Royxat(40, [['b0', 4], ['b1', 4], ['b2', 4], ['b3', 2]], M(izVert, izFrag, {}, { polygonOffset: true, polygonOffsetFactor: -3 }), 1);
     this.chaq = new Royxat(56, [['a0', 4], ['a1', 4], ['a2', 4], ['a3', 2]], M(chaqVert, chaqFrag)); this.lenta = new Lenta(M(lenVert, lenFrag)); this.iz.mesh.renderOrder = 1; this.zarra.mesh.renderOrder = 7; this.chaq.mesh.renderOrder = this.lenta.mesh.renderOrder = 6;
-    const sh = new T.IcosahedronGeometry(1, 5), hovuz = (n, m) => Array.from({ length: n }, () => { const q = new T.Mesh(sh, m()); q.visible = false; q.renderOrder = 5; return { m: q, t: 0, V: 0, R: 1, x: 0, y: 0, z: 0, vx: 0, vz: 0, id: null } });
-    this.olov = hovuz(5, () => M(olovVert, olovFrag, { f: 0, urug: 0, c: C() })); this.gumbaz = hovuz(5, () => M(SHAR, gumbazFrag, { f: 0, kuch: 1, c: C() })); this.oi = this.gi = 0;
+    const sh = new T.IcosahedronGeometry(1, 5), hovuz = (n, m, qat) => Array.from({ length: n }, () => { const q = new T.Mesh(sh, m()); q.visible = false; q.renderOrder = 5; if (qat) q.layers.set(1); return { m: q, t: 0, V: 0, R: 1, x: 0, y: 0, z: 0, vx: 0, vz: 0, id: null } });
+    this.olov = hovuz(5, () => M(olovVert, olovFrag, { f: 0, urug: 0, c: C() })); this.gumbaz = hovuz(5, () => M(SHAR, gumbazFrag, { f: 0, kuch: 1, c: C() }), true); this.oi = this.gi = 0;
     this.yadroG = new T.IcosahedronGeometry(.6, 4); this.yadroM = M(SHAR, yadroFrag, { c: C() }, { side: T.FrontSide }); this.oqM = M(oqVert, oqFrag, { c: C() });
     const k = this.kvad = new T.BufferGeometry(); k.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0], 3)); k.setIndex([0, 1, 2, 2, 1, 3]); k.boundingSphere = new T.Sphere(new T.Vector3(), 5);
     this.g = { qalqon: oltiShar(), skan: halqaDevor(), may: maydonShakl(), yer: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), havo: sh };

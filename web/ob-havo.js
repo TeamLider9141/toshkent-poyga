@@ -167,24 +167,23 @@ vec2 halqa(vec2 p){
   ivec2 b=ivec2(floor(p/KATAK-.5));
   for(int i=0;i<4;i++){
     ivec2 c=b+ivec2(i&1,i>>1); int k;
-    float t=navbat(c,k); vec3 h=butun(ivec3(c,k));
-    if(h.z>=yomgir) continue;
+    float t=navbat(c,k); if(t>.9) continue;
+    vec3 h=butun(ivec3(c,k)); if(h.z>=yomgir) continue;
     vec2 o=p-tushjoy(c,h); float d=length(o), r=.012+t*(.15+.05*fract(h.z*37.));
     s+=o/max(d,.004)*exp(-abs(d-r)*mix(90.,42.,t))*cos((d-r)*170.)*(1.-t)*(1.-t);
   }
   return s;
 }
 bool ustida(vec2 p){
-  for(int i=0;i<mashSon;i++){
+  for(int i=0;i<min(mashSon,1);i++){
     vec2 d=p-mashJoy[i].xy, q=vec2(d.x*mashJoy[i].z-d.y*mashJoy[i].w-mashOl[i].x,d.x*mashJoy[i].w+d.y*mashJoy[i].z);
     if(all(lessThan(abs(q),mashOl[i].yz))) return true;
   }
   return false;
 }
 // Uzoq yomg‘ir pardasi: yo‘nalishga bog‘langan, kamera burilsa ekranga yopishib qolmaydi. m: masofa.
-float parda(vec3 dir,float m,float son,float urug){
-  float y=dir.y/length(dir.xz);
-  vec2 q=vec2(atan(dir.z,dir.x)*son/6.2831853+y*9.,(y*m+vaqt*9.2)/3.4);
+float parda(float burch,float y,float m,float son,float urug){
+  vec2 q=vec2(burch*son+y*9.,(y*m+vaqt*9.2)/3.4);
   vec2 rnd=hash(vec2(mod(floor(q.x),son)+urug,mod(floor(q.y+17.*fract(floor(mod(q.x,son))*.618)),512.)));
   q.y+=17.*fract(floor(mod(q.x,son))*.618);
   float x=abs(fract(q.x)-.2-.6*rnd.x), yy=fract(q.y);
@@ -206,6 +205,8 @@ vec4 aks(vec3 p,vec3 r) {
         if(uv.z>texture2D(chuqur,uv.xy).r) t=m;
         else last=m;
       }
+      // Yo‘lning o‘ziga urilgan nur aks emas: aks holda yerdagi yorug‘ izlar donador bo‘lib chiqardi.
+      if(world(uv.xy,texture2D(chuqur,uv.xy).r).y<.06) return vec4(0.);
       float edge=1.-smoothstep(.39,.5,max(abs(uv.x-.5),abs(uv.y-.5)));
       return vec4(texture2D(rasm,uv.xy).rgb,edge*(1.-smoothstep(60.,180.,t)));
     }
@@ -236,7 +237,7 @@ void main() {
     vec3 w=texture2D(suv,p.xz/19.).rgb;
     vec2 ripple=texture2D(suv,p.zx*.43+vec2(vaqt*.013,0.)).gb-.5;
     vec2 grain=hash(floor(p.xz*182.))-.5;
-    vec2 splash=yomgir>0.&&dist<26.&&!ustida(p.xz)?halqa(p.xz)*(1.-smoothstep(15.,26.,dist)):vec2(0.);
+    vec2 splash=yomgir>0.&&dist<18.&&!ustida(p.xz)?halqa(p.xz)*(1.-smoothstep(11.,18.,dist)):vec2(0.);
     vec2 slope=(w.gb-.5)*.063+ripple*.085+grain*.014+splash*.17;
     vec3 normal=normalize(vec3(slope.x,1.,slope.y));
     vec3 ray=normalize(delta);
@@ -257,10 +258,13 @@ void main() {
   vec4 air=texture2D(tuman,uv0);
   col=col*air.a+air.rgb;
   if(yomgir>0.){
-    vec3 dir=normalize(delta);
-    float drops=parda(dir,24.,900.,3.)*step(24.,dist);
-    if(!arzon) drops+=parda(dir,42.,1300.,57.)*.7*step(42.,dist);
-    col+=nurRang*drops*.085*(1.-smoothstep(.25,.8,abs(dir.y)));
+    float y=delta.y/length(delta.xz);
+    // Faqat uzoq joylarda va ufq atrofida: qolganini haqiqiy tomchilar to‘ldiradi.
+    if(dist>24. && y>-.12 && y<.9){
+      float burch=atan(delta.z,delta.x)/6.2831853, drops=parda(burch,y,24.,900.,3.);
+      if(!arzon && dist>42.) drops+=parda(burch,y,42.,1300.,57.)*.7;
+      col+=nurRang*drops*.085*(1.-smoothstep(.3,.9,y));
+    }
   }
   col*=1.-.45*smoothstep(.18,.78,length(uv0-.5));
   col=pow(max(col,vec3(0.)),vec3(1.08,1.075,1.06));
