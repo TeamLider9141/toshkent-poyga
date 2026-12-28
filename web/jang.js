@@ -8,7 +8,7 @@ export class JangMijoz {
     Object.assign(this, o); this.js = new JangSahna(o.sahna); this.nishon = new Nishon(o.sahna); this.urdim = new Urdim(o.sahna, t => this.js.rasmlar[t]); this.id = null; this.H = new Map(); this.kor = new Map(); this.sumka = []; this.tan = 0; this.bipT = 0; this.izT = 0; this.t = 0; this.korgan = new Set(); try { this.korgan = new Set(JSON.parse(localStorage.getItem('tp_aslaha')) ?? []) } catch { }
     $('sumka').replaceChildren(...Array.from({ length: SUMKA }, (_, i) => { const b = document.createElement('button'), li = document.createElement('li'); b.type = 'button'; b.onclick = () => { this.tanla(i); b.blur() }; li.append(b); return li }));
   }
-  boshla(id) { this.tugat(); this.id = id; this.sumkaChiz(); this.jonChiz() }
+  boshla(id) { this.tugat(); this.js.isit(); this.id = id; this.sumkaChiz(); this.jonChiz() }
   tugat() { this.js.tozala(); this.nishon.yop(); this.urdim.tozala(); this.H.clear(); this.kor.clear(); this.sumka = []; this.tan = 0; this.id = null; $('xavf').classList.remove('bor'); $('zarbaNur').className = ''; $('aslahaIzoh').textContent = '' }
   men() { return this.H.get(this.id) }
   olik(t) { const m = this.men(); return !!m?.olik && t < m.olik + 1500 }// serverdan xabar yo‘qolsa ham abadiy qotib qolmaydi
