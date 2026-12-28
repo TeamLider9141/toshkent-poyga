@@ -73,7 +73,7 @@ varying float height;
 void main(){
   float r2 = dot(v,v);
   if(r2>1.) discard;
-  float angle = q.z + q.y * q.w;
+  float angle = q.z + (q.w<-5. ? 0. : q.y*q.w);
   vec2 p = mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*v;
   vec2 off = vec2(q.z*.73,q.z*.21);
   float a = texture2D(noiseMap,p*.49+off+vec2(0.,q.y*.23)).r;
@@ -81,6 +81,7 @@ void main(){
   float density = smoothstep(.12,.88,a*.66+b*.34);
   float edge = 1.-smoothstep(.02,.65+.33*density,r2);
   vec3 shade = mix(vec3(.36,.37,.46),vec3(.86,.84,.83),clamp(.54+.25*v.y+.42*(a-.5),0.,1.));
+  if (q.w<-5.) shade = mix(vec3(.66,.72,.8),vec3(.95,.97,1.),clamp(.6+.3*v.y+.3*(a-.5),0.,1.));// qor kukuni
   if (q.w>5.) {
     vec3 hot=q.w>15.?vec3(.055,.52,2.6):vec3(2.8,.28,.023);
     shade=mix(hot,vec3(3.2,2.8,2.),(1.-q.y)*density);
@@ -136,6 +137,10 @@ export class Tutun {
     if (gaz===4) {
       p.max=.24+t*.22; p.growth=.94; p.size=.29; p.opacity=.135*k;
       p.vy=.46+t*1.27;
+    }
+    if (gaz===5) {
+      p.max=.36+t*.4; p.growth=1.9; p.size=.34; p.opacity=.13*k;
+      p.vy=.35+t*.8; p.rotation=-9;
     }
   }
 
@@ -320,14 +325,15 @@ export class MashinaEffekti {
           (h.vx||0)*.84-6*c,(h.vz||0)*.84+6*s,h.nitro||fire,h.nitro?3:2);
       }
     }
-    if (scene.obHavo && scene.nam.value>.2 && v>11 && near && !past) {
+    const qor=scene.zona?.qor>0;
+    if (scene.obHavo && (qor || scene.nam.value>.2) && v>11 && near && !past) {
       this.sprayTime+=dt*(scene.past?14:36);
       const n=Math.min(3,Math.floor(this.sprayTime));
       this.sprayTime%=1;
       for(let j=0;j<n;j++) for(const sign of [-1,1]) {
         const a=sign*o.p.iz*.54,d=-o.p.b-.56-v*dt*j/n;
         scene.tutun.chiqar(h.x+d*c+a*s,.12,h.z-d*s+a*c,
-          (h.vx||0)*.41+s*sign*2.35,(h.vz||0)*.41+c*sign*2.35,smooth(v,9,45),4);
+          (h.vx||0)*.41+s*sign*2.35,(h.vz||0)*.41+c*sign*2.35,smooth(v,9,45),qor?5:4);
       }
     }
     if (near && !past && (launch||shift||lift||(gaz>.32 && v<5 && rpm>.25))) {

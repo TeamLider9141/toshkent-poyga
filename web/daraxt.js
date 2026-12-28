@@ -42,6 +42,7 @@ const TUR = {
   chinor: { postloq: 'chinor', barg: { shakl: 'panja', olcham: 40, rang: [82, 32, 28], soni: 620 }, fon: [58, 70, 38] },
   qayrag: { postloq: 'qora', barg: { shakl: 'oddiy', olcham: 38, rang: [94, 30, 24], soni: 860 }, fon: [42, 58, 32] },
   qayin: { postloq: 'qayin', barg: { shakl: 'yumaloq', olcham: 24, rang: [72, 44, 39], soni: 900 }, fon: [104, 110, 48] },
+  qishQayin: { postloq: 'qayin', barg: { shakl: 'yumaloq', olcham: 17, rang: [32, 26, 34], soni: 34 }, fon: [104, 92, 78] },// qishda: yalang‘och shoxlar, qurigan barg qoldiqlari
   terak: { postloq: 'terak', barg: { shakl: 'yumaloq', olcham: 29, rang: [80, 38, 33], soni: 900 }, fon: [74, 88, 40] },
   archa: { postloq: 'qora', igna: [122, 24, 22], fon: [30, 50, 34] },
   saksovul: { postloq: 'kul', barg: { shakl: 'oddiy', olcham: 30, rang: [66, 22, 42], soni: 420 }, fon: [112, 114, 78] },
@@ -137,7 +138,7 @@ const YASA = {
 // Tur uchun [{ yaqin, uzoq }] geometriyalar va bitta material.
 export function daraxtTuri(tur, sozlama) {
   const mat = bargMaterial(bargRasmi(tur), sozlama), f = tur === 'archa' ? ignali : bargli;
-  return { mat, shakl: YASA[tur].map(([u, o]) => ({ yaqin: f(u, o, false), uzoq: f(u, o, true) })) };
+  return { mat, shakl: (YASA[tur] ?? YASA.qayin).map(([u, o]) => ({ yaqin: f(u, o, false), uzoq: f(u, o, true) })) };
 }
 
 // ---------- To‘da ----------
