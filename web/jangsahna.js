@@ -47,7 +47,7 @@ export class JangSahna {
       shunt: () => { const g = new T.Group(), k = new T.Mesh(N.yadroG, N.yadroM), n = S1(sM.shunt, 3.6, .95); k.position.y = .95; k.renderOrder = 5; g.add(k, n, Y1(yM.shunt, 8)); g.nur1 = n; g.ayl = k; return g },
       bolt: () => { const g = new T.Group(), k = new T.Mesh(N.kvad, N.oqM); k.position.y = .72; k.renderOrder = 6; g.add(k, S1(sM.bolt, 1.9, .72), Y1(yM.bolt, 3, 2.2)); return g },
       mine: () => { const g = new T.Group(), k = new T.Mesh(minaG, mat), n = S1(sM.mine, 2.4, .62); k.position.y = .247; g.add(k, n, Y1(yM.mine, 2.8)); g.nur1 = n; g.ayl = k; return g },
-      shock: () => new T.Group(),
+      shock: () => { const g = new T.Group(), k = new T.Mesh(N.g.quyun, N.yasa.quyun()); k.material.uniforms.c.value.copy(R.shock); k.renderOrder = 6; g.add(k); g.ayl = k; return g },
     };
     this.bosh = Object.fromEntries(Object.keys(this.yasa).map(t => [t, Array.from({ length: 2 }, this.yasa[t])])); this.auraB = Array.from({ length: 4 }, () => this._aura()); this.kor = new Map(); this.zarbaJoy = { t: -9, x: 0, z: 0 }; this.buz = []; S.buzilish = [];
     // Shaderlar oldindan tayyorlanadi, aks holda birinchi otishda ekran qotib olardi. Ob-havo yoqilganda sahna boshqa nishonga
@@ -193,6 +193,9 @@ export class JangSahna {
       for (j.iz += dt * this._n(80); j.iz > 1; j.iz--) { const a = w * 23 + j.iz * 2, q = Math.random(), v = Math.hypot(j.vx, j.vz) || 1, sx = -j.vz / v, sz = j.vx / v, c = Math.cos(a) * .62, s = Math.sin(a) * .62; if (q < .55) N.z(TUR.uchqun, x + sx * c, .95 + s, z + sz * c, j.vx * .55 + sx * c * 5, s * 5, j.vz * .55 + sz * c * 5, .045, .015, tas(.16, .34), q < .16 ? OQ : R.shunt, 2, 3, 2); else if (q < .85) N.z(TUR.olov, x, .95, z, j.vx * .35 + tas(-1, 1), tas(-.4, 1), j.vz * .35 + tas(-1, 1), .4, .8, .22, R.shunt, 1.1, 0, 3); else N.z(TUR.tutun, x, .9, z, j.vx * .12, tas(.4, 1.4), j.vz * .12, .3, .95, .55, KUL, .8, 0, 2) } return;
     }
     if (j.tur === 'shock') {
+      // Chaqmoq quyuni: urilgan zahoti yerdan ko‘tariladi, muddati tugaguncha joyida aylanib turadi.
+      const y = (t - j.tayyor) / 1000, q = Math.max(0, Math.min(1, y * 3.2)), u = g.ayl.material.uniforms.kuch; g.ayl.visible = y > 0 && yaqin; g.ayl.rotation.y = -w * 6.5; g.ayl.scale.set(1, .05 + .95 * q * (2 - q), 1); u.value = Math.min(1, y * 6) * Math.max(0, Math.min(1, (5.75 - y) * 2.5));
+      if (g.ayl.visible) for (j.iz += dt * this._n(46); j.iz > 1; j.iz--) { const a = Math.random() * PI2, h = tas(0, 5), r = 1.2 + h * .2; N.z(TUR.uchqun, j.x + Math.cos(a) * r, h, j.z + Math.sin(a) * r, -Math.sin(a) * 9, tas(4, 9), Math.cos(a) * 9, .05, .015, tas(.2, .4), Math.random() < .3 ? OQ : R.shock, 1.8, 0, 1) }
       if (!j.boshl) { j.boshl = true; const q = Math.max(.02, (j.tayyor - t) / 1000 || .02); if (q > .05) j.belgi = N.y(IZ.belgi, j.x, j.z, 2.6, 2.3, q + .06, R.shock, 2.4); j.maydon = N.y(IZ.tok, j.x, j.z, 2.2, 2.3, Math.max(.5, (j.tayyor + 5650 - t) / 1000 + .2 - q), R.shock, 1, 0, q); j.kech = q < .05; j.yoy = w }
       if (t < j.tayyor) { if (yaqin && Math.random() < dt * 60) N.z(TUR.uchqun, j.x + tas(-2, 2), .1, j.z + tas(-2, 2), 0, tas(4, 12), 0, .05, .015, .3, R.shock, 2); if (yaqin && w > j.yoy) { j.yoy = w + .07; N.ch([j.x + tas(-2, 2), 26, j.z + tas(-2, 2)], [j.x + tas(-2, 2), 0, j.z + tas(-2, 2)], 1.4, .1, R.shock, .9) } return } if (!j.urildi) { j.urildi = true; if (!j.kech) this._ur(j.x, j.z) }
       // Xavf davom etayotgani ko‘rinib tursin: yer bo‘ylab yoylar, ora-sira osmondan ingichka chaqmoq.

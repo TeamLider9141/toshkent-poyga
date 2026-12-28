@@ -227,6 +227,17 @@ const mayVert = 'attribute vec3 d,w;uniform float piksel;varying vec3 q;void mai
 const mayFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;varying vec3 q;void main(){float e=1.-q.x*q.x,p=dar(fract(q.y*1.5-vaqt*1.7+q.z*.37),5.),t=.6+.4*sin(vaqt*11.+q.z*2.);float n=(dar(e,8.)*.55+e*e*.12)*t+(dar(e,3.)*1.5)*p;n*=smoothstep(0.,.08,q.y)*smoothstep(1.,.93,q.y);gl_FragColor=vec4(mix(c,vec3(3.2,2.7,1.8),p*dar(e,4.)*.7)*n*kuch*(1.-step(kuch,fract(q.z*.618))),0.);${OXIR}}`;
 const mayYerFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;uniform vec2 olch;varying vec3 p;void main(){vec2 q=p.xz*2.*olch,b=abs(q)-olch*.52;float d=length(max(b,0.))+min(max(b.x,b.y),0.),n=dar(.5+.5*sin(d*9.+vaqt*9.),7.)*.8+exp(-max(d,0.)*3.)*.35;n*=smoothstep(-.35,.05,d)*(1.-smoothstep(.1,olch.y*.46,d))*(.6+.6*sh(q*.12+vaqt*.07));gl_FragColor=vec4(c*n*kuch,0.);${OXIR}}`;
 
+// Chaqmoq quyuni (Shock maydoni): yerdan tepaga o‘ralib chiqadigan chaqmoq tasmalari. Mesh o‘z o‘qida aylanadi, zaryad esa tasma bo‘ylab yuqoriga yuradi.
+function quyunShakl() {
+  const P = [], D = [], E = [], I = [], S = 44, bal = 8.5, nuq = (u, k, id) => { const r = k * (1.15 + .75 * (1 - Math.min(1, u * 4)) ** 2 + 1.35 * u ** 1.4), a = id * 1.2566 + u * (k > .8 ? 8.4 : 11); return [r * Math.cos(a), .06 + bal * u, r * Math.sin(a)] };
+  for (let id = 0; id < 8; id++) { const k = id < 5 ? 1 : .5, b = P.length / 3; for (let i = 0; i <= S; i++) { const u = i / S, p = nuq(u, k, id), q = nuq(u + .01, k, id), o = nuq(u - .01, k, id); for (const s of [-1, 1]) { P.push(...p); D.push(q[0] - o[0], q[1] - o[1], q[2] - o[2]); E.push(s, u, id) } if (i < S) { const a = b + i * 2; I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3) } } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('d', new T.Float32BufferAttribute(D, 3)); g.setAttribute('w', new T.Float32BufferAttribute(E, 3)); g.setIndex(I); g.boundingSphere = new T.Sphere(new T.Vector3(0, 4, 0), 6); return g;
+}
+const quyVert = 'attribute vec3 d,w;uniform float piksel;varying vec3 q;void main(){vec3 m=(modelViewMatrix*vec4(position,1.)).xyz,t=(modelViewMatrix*vec4(d,0.)).xyz,n=cross(t,m);float l=length(n);n=l>1e-6?n/l:vec3(0.);q=w;gl_Position=projectionMatrix*vec4(m+n*w.x*max(w.z<4.5?.46:.3,-m.z*piksel*3.),1.);}';
+const quyFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;varying vec3 q;void main(){float u=floor(vaqt*20.+q.z*3.)*.317,p=(sh(vec2(q.y*1.3+u,q.z*.37))-.5)*1.5+(sh(vec2(q.y*4.7-u,q.z*.71))-.5)*.6,d=abs(q.x-p),chet=1.-smoothstep(.55,1.,abs(q.x));
+  float n=(.05/(d+.03)+dar(1.-min(1.,d),3.)*.35)*chet,z=dar(fract(q.y*1.4-vaqt*2.1+q.z*.23),3.);n*=(.4+1.5*z)*(.75+.25*sin(vaqt*70.+q.z*9.))*smoothstep(0.,.03,q.y)*smoothstep(1.,.72,q.y);
+  gl_FragColor=vec4(mix(c,vec3(3.4),smoothstep(.7,1.7,n))*n*kuch,0.);${OXIR}}`;
+
 // Orqaga nitro: old bamper oldida siqilgan havo qalqoni.
 const havoFrag = SHOVQIN + `uniform float kuch;uniform vec3 c;varying vec3 n,e,p;void main(){if(p.x<0.) discard;float r=1.-abs(dot(n,e)),a=atan(p.z,p.y),o=1.-p.x,t=sh(vec2(a*.95,o*.55-vaqt*1.6)),chiz=smoothstep(.55,.85,t)*smoothstep(0.,.25,o);float h=dar(.5+.5*sin(o*16.-vaqt*34.),5.)*.35;gl_FragColor=vec4(mix(c,vec3(2.4),chiz*.5)*(dar(r,2.)*.55+chiz*.75+h*(1.-o))*(1.-smoothstep(.45,1.,o))*kuch,0.);${OXIR}}`;
 // Bolt o‘qi: uzun kapsula, boshi keskin, ichida oq o‘zak.
@@ -243,8 +254,8 @@ export class Nur {
     this.olov = hovuz(5, () => M(olovVert, olovFrag, { f: 0, urug: 0, c: C() })); this.gumbaz = hovuz(5, () => M(SHAR, gumbazFrag, { f: 0, kuch: 1, c: C() }), true); this.oi = this.gi = 0;
     this.yadroG = new T.IcosahedronGeometry(.6, 4); this.yadroM = M(SHAR, yadroFrag, { c: C() }, { side: T.FrontSide }); this.oqM = M(oqVert, oqFrag, { c: C() });
     const k = this.kvad = new T.BufferGeometry(); k.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0], 3)); k.setIndex([0, 1, 2, 2, 1, 3]); k.boundingSphere = new T.Sphere(new T.Vector3(), 5);
-    this.g = { qalqon: oltiShar(), skan: halqaDevor(), may: maydonShakl(), yer: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), havo: sh };
-    this.yasa = { qalqon: () => M(qalVert, qalFrag, { yig: 0, sin_: 0, ogoh: 0, c: C(), ur: new T.Vector3(1, 0, 0), urT: -9 }), skan: () => M(SHAR, skanFrag, { f: 0, c: C(), c2: C() }), may: () => M(mayVert, mayFrag, { kuch: 0, c: C() }), yer: () => M(SHAR, mayYerFrag, { kuch: 0, c: C(), olch: new T.Vector2(1, 1) }), havo: () => M(SHAR, havoFrag, { kuch: 0, c: C() }) };
+    this.g = { quyun: quyunShakl(), qalqon: oltiShar(), skan: halqaDevor(), may: maydonShakl(), yer: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), havo: sh };
+    this.yasa = { quyun: () => M(quyVert, quyFrag, { kuch: 0, c: C() }), qalqon: () => M(qalVert, qalFrag, { yig: 0, sin_: 0, ogoh: 0, c: C(), ur: new T.Vector3(1, 0, 0), urT: -9 }), skan: () => M(SHAR, skanFrag, { f: 0, c: C(), c2: C() }), may: () => M(mayVert, mayFrag, { kuch: 0, c: C() }), yer: () => M(SHAR, mayYerFrag, { kuch: 0, c: C(), olch: new T.Vector2(1, 1) }), havo: () => M(SHAR, havoFrag, { kuch: 0, c: C() }) };
   }
   meshlar() { return [this.zarra.mesh, this.iz.mesh, this.chaq.mesh, this.lenta.mesh, ...this.olov.map(q => q.m), ...this.gumbaz.map(q => q.m)] }
   // tur: TUR; o0, o1: boshi va oxiridagi o‘lcham; og: tortish kuchi; ish: havo qarshiligi; kech: necha soniyadan keyin tug‘iladi.
