@@ -207,7 +207,7 @@ export class Sahna {
     const e = this.mash.get(id); if (e && e.maxsus===maxsus && e.tur === tur && e.rang === rang && e.ism === ism) return e; if (e) this.ol(id); const p = MASHINALAR[tur], g = new T.Group(), yaqinM = this._nusxa(tur, tur, rang,maxsus), uzoqM = this._nusxa(tur + '-uzoq', tur, rang, maxsus); g.add(yaqinM.G, uzoqM.G); uzoqM.G.visible = false;
     const tekis = (w, h, m, x, y) => { const q = new T.Mesh(new T.PlaneGeometry(w, h).rotateX(-Math.PI / 2), m); q.position.set(x, y, 0); q.layers.set(1); g.add(q); return q }, qo = (r, o) => new T.MeshBasicMaterial({ map: this.nurT, color: r, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, fog: false });
     const soya = tekis(p.uzun * 1.24, p.en * 1.46, new T.MeshBasicMaterial({ map: this.soyaT, color: 0x030312, transparent: true, opacity: .96, depthWrite: false }), p.mx, .03); soya.renderOrder = 1;
-    const nur = tekis(p.uzun * 1.75, p.en * 2.5, qo(rang, .065), p.mx, .045); nur.renderOrder = 2; const fara = tekis(19, 8, qo(0xfff0cf, .3), p.mx + p.uzun / 2 + 7.5, .05); fara.renderOrder = 2;
+    const nur = tekis(p.uzun * 1.75, p.en * 2.5, qo(rang, .065), p.mx, .045); nur.renderOrder = 2; const fara = tekis(19, 8, qo(0xe2ecff, .24), p.mx + p.uzun / 2 + 7.5, .05); fara.renderOrder = 2;
     let yor = null; if (ism) { const mt = new T.SpriteMaterial({ depthTest: false, transparent: true, map: rasm(512, 96, (c, w, h) => { c.font = '600 54px Barlow, sans-serif'; const L = Math.min(w - 20, c.measureText(ism).width + 56), x = (w - L) / 2; c.fillStyle = 'rgba(14,20,44,.78)'; c.beginPath(); c.roundRect(x, 8, L, 78, 14); c.fill(); c.fillStyle = rang; c.fillRect(x + 14, 22, 9, 50); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ism, w / 2 + 10, 50, w - 90) }) }); yor = new T.Sprite(mt); yor.scale.set(4.2, .79, 1); yor.position.set(0, 2.35, 0); yor.renderOrder = 9; g.add(yor) }
     const lampalar=new T.Group();
     const lens=new T.SpriteMaterial({color:new T.Color(1.18,1.46,1.62),map:this.faraNur,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
@@ -229,6 +229,7 @@ export class Sahna {
     const view=((this.kam.position.x-h.x)*Math.cos(h.yaw)-(this.kam.position.z-h.z)*Math.sin(h.yaw))/Math.max(1,Math.sqrt(uz));
     o.lampalar.visible=view>.24 && uz<9600;
     o.lens.opacity=T.MathUtils.smoothstep(view,.24,.94)*(this.zona.quyosh&&!this.zona.nam?.1:.85);// kunduzi fara nuri deyarli bilinmaydi
+    o.fara.material.opacity=o.oz?.24:.07;// raqiblarniki kuchsiz: 8 mashinaning nuri ustma-ust tushib, yo‘lni bo‘yab yubormasin
     o.fara.visible=!this.zona.quyosh||this.zona.nam>0;// quruq kunduzda yerda chiroq dog‘i bilinmaydi
     o.nur.material.opacity=h.nitro ? .58:.065;
     o.nur.material.color.set(h.nitro?0x19ceff:o.rang);
