@@ -2,21 +2,22 @@
 
 Brauzerda o‘ynaladigan mashina poygasi, Blur (2010) uslubidagi aslahalar bilan. Bir kishi xona ochadi va 3 xonali kod oladi, qolganlar shu kod va ismi bilan kiradi. Bitta xonada 8 tagacha o‘yinchi.
 
-![Poyganing boshlanishi: garaj, svetofor va birinchi burilish](rasm/boshlanish.webp)
+![Poyganing boshlanishi: svetofor, start va birinchi burilish](rasm/boshlanish.webp)
 
-| Garaj | Poyga | Tog‘ yo‘li |
+| Toshkent | Toshkent City | Chimyon |
 |---|---|---|
-| ![Garajda Bo‘ron GT](rasm/garaj.jpg) | ![Besh kishilik poyga, yo‘lda qalqon va magnit](rasm/poyga.jpg) | ![Tog‘ orasidagi burilish](rasm/tog.jpg) |
+| ![Toshkent: kechki yomg‘ir, yo‘l oxirida teleminora](rasm/shahar.jpg) | ![Toshkent City: tungi neon va ho‘l asfalt](rasm/tungi.jpg) | ![Chimyon: kunduzgi yengil qor](rasm/chimyon.jpg) |
+| **Samarqand** | **Qizilqum** | **Garaj** |
+| ![Samarqand: Registon va koshinli uylar](rasm/samarqand.jpg) | ![Qizilqum: cho‘l va qal’a](rasm/qizilqum.jpg) | ![Xona: o‘yinchilar ro‘yxati va mashina](rasm/garaj.jpg) |
 
-## Yangi
+## Nimalar bor
 
-- Yomg‘ir: nam asfaltda akslar, tuman va g‘ildirakdan sachragan suv.
-- Chimyon: qishki kun, yengil qor yog‘adi. Tog‘, daraxt, tom va yo‘l chetida yupqa qor, asfalt ochiq, g‘ildirakdan qor kukuni ko‘tariladi. Yo‘l tutishi boshqa zonalardagidek.
-- Yomg‘ir ham, yog‘ayotgan qor ham sozlamadagi **Nam asfalt, qor, tuman va yorug‘lik** bilan o‘chiriladi. Past sifatda qor siyraklashadi.
-- Bo‘ron GT: Aventador shassisidagi maxsus kuzov. Yurishi Aventador bilan bir xil, ko‘rinishi xonadagi hammaga chiqadi.
-- To‘qqizta aslahaning har biri yo‘lda va sumkada 3D model bilan ko‘rinadi.
-- Trassaning bir qismi tog‘ orasidan o‘tadi, yon ko‘chada mashinalar qatnaydi.
-- Garajda mashina nomi yonidagi tugma dvigatel ovozini eshittiradi.
+- Beshta zona: Toshkent (kechki yomg‘ir), Toshkent City (tungi neon), Chimyon (kunduz, yengil qor), Samarqand va Qizilqum (quyoshli). Har birining trassasi va manzarasi boshqa.
+- To‘rt klass: S, A, B, C. Jigulidan Chirongacha, har mashinaning o‘z yurishi va dvigatel ovozi bor. Garajda mashina nomi yonidagi tugma ovozni eshittiradi.
+- Tez o‘yin: mashinalar burilishni yuqori tezlikda oladi, devorga tekkan esa vaqt yo‘qotadi.
+- Kimga nima tekkani ko‘rinadi: o‘ng tomonda ro‘yxat, raqib ustida zarar soni.
+- Do‘stlar bilan o‘ynashga mo‘ljallangan: Wi-Fi uzilsa, mashinangiz 25 soniya poygada kutadi, xonadagi joyingiz esa 2 daqiqa saqlanadi. Xona egasi chiqib ketsa, egalik boshqa odamga o‘tadi.
+- Yomg‘ir, qor, tuman va akslar sozlamadagi **Nam asfalt, qor, tuman va yorug‘lik** bilan o‘chiriladi.
 
 ## Ishga tushirish
 
