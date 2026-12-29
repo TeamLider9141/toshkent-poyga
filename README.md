@@ -2,7 +2,7 @@
 
 Brauzerda o‘ynaladigan mashina poygasi, Blur (2010) uslubidagi aslahalar bilan. Bir kishi xona ochadi va 3 xonali kod oladi, qolganlar shu kod va ismi bilan kiradi. Bitta xonada 8 tagacha o‘yinchi.
 
-![Poyganing boshlanishi: svetofor, start va birinchi burilish](rasm/boshlanish.webp)
+https://github.com/user-attachments/assets/87e57b18-98b3-4396-94c0-75652c8def0f
 
 | Toshkent | Toshkent City | Chimyon |
 |---|---|---|
