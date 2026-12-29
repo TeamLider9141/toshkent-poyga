@@ -19,5 +19,5 @@ Ochiq:
 
 - Haqiqiy telefon, haqiqiy Wi-Fi va bir necha odam bilan hali o‘ynalmagan, faqat taqlid qilingan.
 - Chiron, Aventador va 458 Italia modellarining manbasi noma’lum: o‘zimiznikiga almashtirish kerak.
-- Past sport mashinalarning old ko‘rinishi bir-biriga o‘xshash. Yaqindan qaralganda Jigulining old g‘ildirak kamarida osma ko‘rinadi.
+- Past sport mashinalarning old ko‘rinishi bir-biriga o‘xshash.
 - 25 soniyadan uzoq uzilgan o‘yinchi shu poygadan chiqadi (xonada qoladi).

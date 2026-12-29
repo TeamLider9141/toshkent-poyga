@@ -210,13 +210,15 @@ export function gildirakQoy(g, q, muhit, uzoq) {
   g.updateMatrixWorld(true); const qora = []; for (const o of [...g.children]) {
     if (!o.name.startsWith('gild')) continue; const b = new T.Box3().setFromObject(o), c = b.getCenter(new T.Vector3()), e = new T.Group(); e.name = o.name; e.position.copy(c); e.add(...gildirak({ ...q, r: (b.max.x - b.min.x) / 2, w: b.max.z - b.min.z }, c.z > 0 ? 1 : -1, muhit, uzoq)); g.remove(o); g.add(e);
     const r = (b.max.x - b.min.x) / 2; qora.push(new T.CircleGeometry(r * 1.16, 20, .3, Math.PI - .6).translate(c.x, c.y, c.z - Math.sign(c.z) * (b.max.z - b.min.z) * .55));
+    // Oldingi arka ochiq bo‘lsa, shina ustidagi tirqishda osma qismlari ko‘rinadi: tirqish qora halqa bilan yopiladi.
+    if (q.arka && c.x > 0) qora.push(new T.RingGeometry(r * .76, r * q.arka, 24, 1, .62, Math.PI - .74).scale(1, 1.17, 1).translate(c.x, c.y, c.z + Math.sign(c.z) * (b.max.z - b.min.z) * .2));
   }
   // Arka ichi qora: g‘ildirak ustidan mashinaning narigi tomoni ko‘rinib turmasin.
   const p = [], ind = []; for (const e of qora) { const b = p.length / 3; p.push(...e.attributes.position.array); for (const i of e.index.array) ind.push(b + i); e.dispose() }
   const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(p, 3)); e.setAttribute('color', new T.Float32BufferAttribute(p.map(() => .002), 3)); e.setIndex(ind); const m = new T.Mesh(e, yorug); m.name = 'arka'; g.add(m);
 }
 export const GILDIRAKLAR = {
-  jiguli: { disk: { tur: 'temir', n: 12, rang: 0x8f959c, qalpoq: 0xe4e8ec, d: .7 } },
+  jiguli: { disk: { tur: 'temir', n: 12, rang: 0x8f959c, qalpoq: 0xe4e8ec, d: .7 }, arka: 1.3 },
   bmw: { disk: { tur: 'y', n: 7, rang: 0x9aa1aa, d: .82 }, support: 0xc21d18 },
 };
 // Uzoqdagi tayyor modelda oyna alohida material emas, qora bo‘yalgan uchlar. Bel chizig‘idan yuqoridagi qora uchlar osmon rangini oladi,
