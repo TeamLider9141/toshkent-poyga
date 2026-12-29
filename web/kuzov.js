@@ -220,14 +220,24 @@ export const GILDIRAKLAR = {
   bmw: { disk: { tur: 'y', n: 7, rang: 0x9aa1aa, d: .82 }, support: 0xc21d18 },
 };
 // Uzoqdagi tayyor modelda oyna alohida material emas, qora bo‘yalgan uchlar. Bel chizig‘idan yuqoridagi qora uchlar osmon rangini oladi,
-// Jiguli tomida esa bo‘yoq qatlami tushib qolgan: tomga qaragan yuzlar bo‘yoqqa o‘tadi. [bel, tom, orqa chegara]
-const UZOQ_OYNA = { jiguli: [.93, 1.33, -1.6], chiron: [.86, 9, -.9], aventador: [.8, 9, -.7], italia: [.84, 9, -.8] };
+// Jiguli tomida bo‘yoq qatlami tushib qolgan: tomga qaragan yuzlar bo‘yoqqa qaytadi. [bel, orqa chegara, bo‘yaladigan yuzlar]
+const UZOQ_OYNA = { jiguli: [.93, -1.6, (m, n) => m.y > 1.33 && Math.abs(n.y) > .5], bmw: [9, 0], chiron: [.86, -.9], aventador: [.8, -.7], italia: [.84, -.8] };
+// Soddalashganda ochilib qolgan joylar: BMW kapoti va Jiguli old eshigi. Yamoq balandliklari yaqin modeldan o‘lchangan: [x lar, ikkinchi o‘q, qiymatlar].
+const YAMOQ = {
+  bmw: [[.95, 1.2, 1.4, 1.6, 1.8, 2, 2.12], [0, .25, .5, .7, .8, .89], [[.955, .96, .955, .935, .885, .78], [.962, .956, .944, .915, .87, .78], [.947, .94, .924, .894, .855, .77], [.928, .92, .899, .865, .831, .75], [.894, .885, .861, .823, .79, .69], [.836, .826, .792, .744, .7, .6], [.785, .78, .73, .66, .6, .5]]],
+  jiguli: [[-.2, .1, .5, .97], [.33, .5, .65, .8, .92], [[.798, .834, .831, .816, .8], [.8, .834, .838, .822, .806], [.79, .828, .837, .822, .808], [.777, .82, .829, .818, .806]]],
+};
+function yamoq(f) {
+  const [X, B, V] = YAMOQ[f], p = [], ind = [], n = B.length; for (const t of [-1, 1]) { const b = p.length / 3; X.forEach((x, i) => B.forEach((k, j) => p.push(...(f === 'bmw' ? [x, V[i][j] + .002, k * t] : [x, k, (V[i][j] + .002) * t])))); for (let i = 1; i < X.length; i++) for (let j = 1; j < n; j++) { const a = b + i * n + j; ind.push(...(t * (f === 'bmw' ? 1 : -1) > 0 ? [a - n - 1, a - n, a, a - n - 1, a, a - 1] : [a - n - 1, a, a - n, a - n - 1, a - 1, a])) } }
+  const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(p, 3)); e.setIndex(ind); e.computeVertexNormals(); return e;
+}
 export function uzoqRang(g, f) {
-  const K = UZOQ_OYNA[f]; if (!K) return; g.updateMatrixWorld(true); const v = new T.Vector3(), U = new T.Triangle(), hamma = []; let boyoq = null; g.traverse(o => { if (o.isMesh) hamma.push(o); if (o.material?.name === 'boyoq') boyoq = o.material });
+  const K = UZOQ_OYNA[f]; if (!K) return; g.updateMatrixWorld(true); const v = new T.Vector3(), n = new T.Vector3(), U = new T.Triangle(), hamma = []; let boyoq = null; g.traverse(o => { if (o.isMesh) hamma.push(o); if (o.material?.name === 'boyoq') boyoq = o.material });
+  if (YAMOQ[f]) { const m = new T.Mesh(yamoq(f), boyoq); m.name = 'yamoq'; g.add(m) }
   for (const o of hamma) {
     const e = o.geometry, c = e.attributes.color, p = e.attributes.position; if (!c || !e.index || o.material === boyoq || o.name.startsWith('gild') || o.parent.name.startsWith('gild')) continue;
-    const W = []; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); W.push(v.clone()); if (v.y > K[0] && v.x > K[2] && c.getX(i) + c.getY(i) + c.getZ(i) < .15) c.setXYZ(i, .045, .078, .125) }
-    const t = [], q = [], a = e.index.array; for (let i = 0; i < a.length; i += 3) (U.set(W[a[i]], W[a[i + 1]], W[a[i + 2]]).getMidpoint(v).y > K[1] && Math.abs(U.getNormal(v).y) > .5 ? t : q).push(a[i], a[i + 1], a[i + 2]);
+    const W = []; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); W.push(v.clone()); if (v.y > K[0] && v.x > K[1] && c.getX(i) + c.getY(i) + c.getZ(i) < .15) c.setXYZ(i, .045, .078, .125); if (f === 'bmw' && v.y > 1.2) c.setXYZ(i, .008, .009, .011) }
+    const t = [], q = [], a = e.index.array; for (let i = 0; i < a.length; i += 3) (K[2]?.(U.set(W[a[i]], W[a[i + 1]], W[a[i + 2]]).getMidpoint(v), U.getNormal(n)) ? t : q).push(a[i], a[i + 1], a[i + 2]);
     if (t.length) { const G = e.clone(); G.deleteAttribute('color'); G.setIndex(t); e.setIndex(q); const m = new T.Mesh(G, boyoq); m.name = 'tom'; o.add(m) }
   }
 }
