@@ -9,6 +9,13 @@ function yur(m, x, v, toxta = Infinity) {
 const toxtat = c => c.forEach(m => clearInterval(m.yurish));
 
 describe('xona', { concurrency: true }, () => {
+test('sahifa va xona bir xil versiyani aytadi, tanlangan daraja yangi xonada saqlanadi', async t => {
+  const s = await yoq(); t.after(() => s.p.kill()); const html = await (await fetch(`http://localhost:${s.port}/`)).text(), v = html.match(/name="versiya" content="(\w{12})"/)?.[1]; assert.ok(v, 'sahifada versiya bor');
+  const och = async m => { const c = new Mijoz(s.port); await c.ochiq; const q = c.kutish('kirdi'), x = c.kutish('xona'); c.yubor(m); const k = await q; await x; return [c, k] };
+  const [a, k] = await och({ t: 'yarat', ism: 'A', mashina: 'p1', botlar: 3, daraja: 'usta' }); assert.equal(k.versiya, v); await kut(80); assert.equal(a.xona.daraja, 'usta'); assert.equal(a.xona.oy.length, 4);
+  const [b] = await och({ t: 'yarat', ism: 'B', mashina: 'p1', daraja: 'qiyin' }); await kut(80); assert.equal(b.xona.daraja, 'qiyin'); assert.equal(b.xona.oy.length, 1);
+  const [d] = await och({ t: 'yarat', ism: 'D', mashina: 'p1', daraja: null }); await kut(80); assert.equal(d.xona.daraja, 'orta'); for (const m of [a, b, d]) m.ws.terminate();
+});
 test('xona, ro‘yxat, ranglar, xatolar', async t => {
   const s = await yoq(); t.after(() => s.p.kill()); const c = await xonaOch(s.port, 8); const x = c[7].xona;
   assert.match(c[0].kod, /^\d{3}$/); assert.equal(x.oy.length, 8); assert.equal(new Set(x.oy.map(o => o.rang)).size, 8, 'ranglar takrorlanmaydi'); assert.equal(x.klass, 'C'); assert.ok(x.oy.every(o => MASHINALAR[o.mashina].klass === 'C'), 'boshqa klass bilan kirganlar xona klassiga o‘tadi');

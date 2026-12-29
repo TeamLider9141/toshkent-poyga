@@ -1,7 +1,7 @@
 // Toshkent poyga serveri: sahifani beradi, o‘yinchilarni 3 xonali kod bilan xonaga yig‘adi, holatlarni tarqatadi.
 // Har mashinani egasining qurilmasi hisoblaydi (boshqaruvda kechikish yo‘q), aylana va marra hisobini esa server yuritadi.
 import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import zlib from 'node:zlib';
-import { randomInt, randomBytes } from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { WebSocketServer } from 'ws';
+import { randomInt, randomBytes, createHash } from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { WebSocketServer } from 'ws';
 import { MASHINALAR, RANGLAR } from './umumiy/mashinalar.js'; import { klassga, klassmi, mashinami } from './umumiy/klass.js'; import { UZUNLIK, yaqin, startJoy, yolTanla } from './umumiy/yol.js'; import { ZONALAR, ASOSIY_ZONA } from './umumiy/zonalar.js'; import { HOLAT, VAQT, BIR, HAMMA, HZ, KOD, oqi } from './umumiy/tarmoq.js'; import { Jang } from './jang.js'; import { Botlar } from './bot.js'; import { Yozuv } from './yozuv.js'; import { DARAJALAR, ASOSIY_DARAJA, botMosla } from './umumiy/bot.js';
 
 const PORT = +(process.env.PORT ?? 3200), ILDIZ = path.dirname(fileURLToPath(import.meta.url)), ENG_KOP = 8, XONALAR = 300, AYLANALAR = [1, 2, 3, 5];
@@ -18,17 +18,19 @@ const hozir = () => performance.now(), cheg = (x, a, b) => Math.max(a, Math.min(
 
 // Fayllar xotiraga bir marta o‘qiladi: diskdan faqat shu ro‘yxatdagilar beriladi.
 const TUR = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.wav': 'audio/wav' };
-const fayl = new Map();
+const fayl = new Map(); let versiya = '';
 function qosh(url, joy) {
   const t = TUR[path.extname(joy)]; if (!t) return; const b = fs.readFileSync(joy), siq = /text|svg|gltf/.test(t) ? zlib.gzipSync(b, { level: 9 }) : null;
   fayl.set(url, { t, b, siq: siq && siq.length < b.length * 0.95 ? siq : null, tag: `"${b.length.toString(36)}-${zlib.crc32?.(b).toString(36) ?? Math.trunc(fs.statSync(joy).mtimeMs).toString(36)}"` });
 }
 function oqiFayllar() {
   for (const p of ['web', 'umumiy', 'modellar', 'ovozlar']) for (const f of fs.readdirSync(path.join(ILDIZ, p))) qosh(`/${p}/${f}`, path.join(ILDIZ, p, f));
-  qosh('/', path.join(ILDIZ, 'web/index.html'));
   const T = path.join(ILDIZ, 'node_modules/three'); if (!fs.existsSync(T)) { console.error('Kutubxonalar yo‘q. Avval shu papkada "npm install" buyrug‘ini bering.'); process.exit(1) }
   qosh('/three/three.js', path.join(T, 'build/three.module.min.js'));
   for (const f of ['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js', 'libs/meshopt_decoder.module.js']) qosh('/three/' + f, path.join(T, 'examples/jsm', f));
+  // Sahifa o‘z versiyasini biladi: server yangilanganda ochiq qolgan sahifa eski fizika bilan o‘ynab yurmasin.
+  const h = createHash('sha1'); for (const [u, f] of fayl) if (u !== '/') h.update(u + f.tag); versiya = h.digest('hex').slice(0, 12);
+  const f = fayl.get('/web/index.html'), b = Buffer.from(f.b.toString().replace('name="versiya" content=""', `name="versiya" content="${versiya}"`)); fayl.set('/', { t: f.t, b, siq: zlib.gzipSync(b, { level: 9 }), tag: `"${versiya}"` });
 }
 oqiFayllar();
 const server = http.createServer((q, r) => {
@@ -71,7 +73,7 @@ function joyla(ws, X, m) {
   const o = { id, ism, mashina: mashinami(m.mashina) ? m.mashina : 'jiguli', gt: m.mashina === 'aventador' && m.gt === true, rang: null, tayyor: false, ping: null, kalit: randomBytes(12).toString('hex'), ws, bot: false, uzildi: 0, poygada: false }; o.rang = boshRang(X, m.rang, o);
   X.klass ??= MASHINALAR[o.mashina].klass; klassga(o, X.klass);// xona egasi mashinasining klassi butun xonaga; boshqa klass bilan kirgan shu klassga o‘tadi
   const b = X.oy.findIndex(q => q.bot); X.oy.splice(b < 0 ? X.oy.length : b, 0, o); ws.x = X; ws.o = o; if (X.bosh == null) X.bosh = id;
-  yubor(ws, { t: 'kirdi', kod: X.kod, id, kalit: o.kalit, manzil: ws.mahalliy ? manzillar() : [] }); royxat(X);
+  yubor(ws, { t: 'kirdi', kod: X.kod, id, kalit: o.kalit, versiya, manzil: ws.mahalliy ? manzillar() : [] }); royxat(X);
 }
 function chiqar(X, o) {
   yolTanla(X.zona);
@@ -100,7 +102,7 @@ const AMAL = {
   yarat(ws, m) {
     if (ws.x) return; if (xonalar.size >= XONALAR) return xato(ws, 'Server to‘la. Birozdan keyin urinib ko‘ring.');
     let kod; do kod = String(randomInt(10 ** KOD)).padStart(KOD, '0'); while (xonalar.has(kod));
-    const X = { kod, bosh: null, holat: 'lobbi', aylana: 3, zona: ASOSIY_ZONA, klass: null, daraja: ASOSIY_DARAJA, oy: [], natija: new Map(), vaqt: hozir(), keyingi: 0, start: 0, muddat: 0 }; xonalar.set(kod, X); joyla(ws, X, m); if (Number.isInteger(m.botlar)) AMAL.sozla(ws, m); log(`xona ${kod}: ochildi`);
+    const X = { kod, bosh: null, holat: 'lobbi', aylana: 3, zona: ASOSIY_ZONA, klass: null, daraja: ASOSIY_DARAJA, oy: [], natija: new Map(), vaqt: hozir(), keyingi: 0, start: 0, muddat: 0 }; xonalar.set(kod, X); joyla(ws, X, m); AMAL.sozla(ws, { botlar: m.botlar, daraja: m.daraja }); log(`xona ${kod}: ochildi`);
   },
   kir(ws, m) {
     if (ws.x) return; if (ws.xatoKod >= 12) return xato(ws, 'Juda ko‘p noto‘g‘ri kod. Bir daqiqa kuting.');
@@ -114,7 +116,7 @@ const AMAL = {
   qayt(ws, m) {
     const X = xonaTop(m.kod), o = typeof m.kalit === 'string' && X?.oy.find(q => q.kalit === m.kalit); if (!o || ws.x) return yubor(ws, { t: 'yopiq' }); yolTanla(X.zona);
     const e = o.ws; if (e) { yubor(e, { t: 'yopiq', m: 'O‘yin boshqa oynada ochildi.' }); e.x = e.o = null; e.close(); setTimeout(() => e.terminate(), 1000) } o.ws = ws; o.uzildi = 0; ws.x = X; ws.o = o;
-    yubor(ws, { t: 'kirdi', kod: X.kod, id: o.id, kalit: o.kalit, manzil: ws.mahalliy ? manzillar() : [], qaytdi: true }); if (X.holat === 'natija') yubor(ws, X.jadval); royxat(X);
+    yubor(ws, { t: 'kirdi', kod: X.kod, id: o.id, kalit: o.kalit, versiya, manzil: ws.mahalliy ? manzillar() : [], qaytdi: true }); if (X.holat === 'natija') yubor(ws, X.jadval); royxat(X);
     for (const p of X.oy) if (p.paket && p.poygada) p.yangi ??= p.paket;// to‘xtagan bot yoki uzilgan odam holat yubormaydi, qaytgan o‘yinchiga joyi kerak
     if (o.poygada) yubor(ws, { t: 'start', vaqt: X.start, aylana: X.aylana, zona: X.zona, joy: [...X.natija.keys()], davom: { bosib: o.bosib, n: o.n, marra: o.marra, marralar: X.marralar, muddat: X.muddat } }), yubor(ws, X.jang.manzara(o.id));// sahifa yangilangan bo‘lsa ham poyga davom etadi
   },
