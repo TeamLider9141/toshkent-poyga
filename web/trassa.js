@@ -1,7 +1,7 @@
 // Trassaning o‘zi: asfalt, yo‘lak, bordyur, devor, burilish belgilari, start darvozasi va chiroqlar. Ranglari zonaning uslubidan keladi.
 import * as T from 'three';
 import { N, TX, TZ, K, EN, DEVOR, UZUNLIK, nuqta } from '/umumiy/yol.js';
-import { V, rasm, lateral, tasma, bolak, tort, don, dog, tasodif, rgb } from './asos.js';
+import { V, aralash, rasm, lateral, tasma, bolak, tort, don, dog, tasodif, rgb } from './asos.js';
 
 // Devor kesimi bo‘ylab tasma: [[d, y], ...]. Har bo‘lakning normali alohida, qirrasi aniq ko‘rinadi.
 function kesim(t, Q, qadam, r) {
@@ -20,22 +20,33 @@ const DEVORLAR = {
 // Bir necha geometriyani (faqat joy va normal) bittaga qo‘shadi.
 function yig(G) { const g = new T.BufferGeometry(), P = [], M = []; for (const q of G) { const e = q.toNonIndexed(); for (const v of e.attributes.position.array) P.push(v); for (const v of e.attributes.normal.array) M.push(v); q.dispose(); e.dispose() } g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(M, 3)); return g }
 
-// u: { asfalt: [r, g, b], chiziq, chet: [chap, ong], plitka: [a, b], bordyur: [a, b], devor, devorR, led, ledUzun, belgi: [fon, strelka], yolak }
+// u: { asfalt: [r, g, b], iz (shina izining quyuqligi), chiziq, chet: [chap, ong], chetEni (chet rangi yo‘l yarmining qancha qismiga yoyiladi), plitka: [a, b], bordyur: [a, b], devor, devorR, led, ledUzun, belgi: [fon, strelka], yolak }
 export function yolQur(s, u) {
   const qosh = (g, m) => { const o = new T.Mesh(g, m); o.receiveShadow = true; o.layers.set(1); o.renderOrder = 2; s.add(o); return o };
   const asfalt = rasm(1024, 1024, (g, w, h) => {
     g.scale(2, 2); w /= 2; h /= 2; const t = tasodif(5), [r0, g0, b0] = u.asfalt; g.fillStyle = `rgb(${r0},${g0},${b0})`; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 26000; i++) { const q = t(-17, 21); g.fillStyle = `rgba(${r0 + q | 0},${g0 + q | 0},${b0 + q * 1.1 | 0},.6)`; g.fillRect(t(0, w), t(0, h), t(.6, 1.9), t(.6, 1.9)) }
     // Shina yurgan ikki iz har qatorda silliqroq va to‘qroq.
-    for (const x of [.1, .24, .41, .59, .76, .9]) { const q = g.createLinearGradient((x - .055) * w, 0, (x + .055) * w, 0); q.addColorStop(0, 'rgba(12,12,14,0)'); q.addColorStop(.5, 'rgba(12,12,14,.3)'); q.addColorStop(1, 'rgba(12,12,14,0)'); g.fillStyle = q; g.fillRect((x - .055) * w, 0, .11 * w, h) }
-    for (const side of [0, 1]) { const x = w * side, q = g.createLinearGradient(x, 0, w * .5, 0); q.addColorStop(0, u.chet[side]); q.addColorStop(1, 'rgba(22,22,21,0)'); g.fillStyle = q; g.fillRect(side ? w / 2 : 0, 0, w / 2, h) }
+    for (const x of [.1, .24, .41, .59, .76, .9]) { const q = g.createLinearGradient((x - .055) * w, 0, (x + .055) * w, 0); q.addColorStop(0, 'rgba(12,12,14,0)'); q.addColorStop(.5, `rgba(12,12,14,${u.iz ?? .3})`); q.addColorStop(1, 'rgba(12,12,14,0)'); g.fillStyle = q; g.fillRect((x - .055) * w, 0, .11 * w, h) }
+    for (const side of [0, 1]) { const x = w * side, q = g.createLinearGradient(x, 0, aralash(x, w * .5, u.chetEni ?? 1), 0); q.addColorStop(0, u.chet[side]); q.addColorStop(1, u.chetEni ? u.chet[side].replace(/[\d.]+\)$/, '0)') : 'rgba(22,22,21,0)'); g.fillStyle = q; g.fillRect(side ? w / 2 : 0, 0, w / 2, h) }
     // Moy dog‘lari.
     for (let i = 0; i < (u.moy ?? 5); i++) { const x = t(.1, .9) * w, y = t(.1, .9) * h, r = t(6, 18), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(6,6,9,.3)'); q.addColorStop(1, 'rgba(6,6,9,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r) }
     g.fillStyle = u.chiziq; g.fillRect(.022 * w, 0, 7, h); g.fillRect(.978 * w - 7, 0, 7, h); g.fillRect(w / 3 - 3, h * .1, 4, h * .42); g.fillRect(w * 2 / 3 - 3, h * .1, 4, h * .42);
     g.fillStyle = `rgba(${r0},${g0},${b0},.32)`; for (let i = 0; i < 2600; i++) g.fillRect(t.dan([.022, .964, 1 / 3 - .006, 2 / 3 - .006]) * w + t(0, 6), t(0, h), t(.5, 1.6), t(.5, 1.6));// bo‘yoq yeyilgan
   }, true, 4);
   // Material nomlari zona fayliga kerak: Chimyon har sirtga qorni nomiga qarab yotqizadi.
-  qosh(tasma(-EN, EN, 0, 0, 13), new T.MeshLambertMaterial({ name: 'asfalt', map: asfalt, side: T.DoubleSide }));
+  const ma = new T.MeshLambertMaterial({ name: 'asfalt', map: asfalt, side: T.DoubleSide }); qosh(tasma(-EN, EN, 0, 0, 13), ma);
+  // Shamol yo‘lga surgan qum: chetdan boshlanib yelkanday torayadigan tillar. Uzunligi 160 m, takrori sezilmaydi. Asfaltning o‘z shaderida qo‘shiladi: alohida shaffof qatlam qimmatga tushardi.
+  if (u.qum) {
+    const t = tasodif(31), mk = rasm(512, 2048, (G, w, h) => {
+      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h;
+      const til = (k, y, b, e, a) => { for (const d of [0, h, -h]) { const x = k ? w : 0, z = k ? -1 : 1, q = g.createLinearGradient(x, 0, x + z * e, 0); q.addColorStop(0, `rgba(${u.qum},${a})`); q.addColorStop(.45, `rgba(${u.qum},${a * .62})`); q.addColorStop(1, `rgba(${u.qum},0)`); g.fillStyle = q; g.beginPath(); g.moveTo(x, y + d - b); g.bezierCurveTo(x + z * e * .3, y + d - b * .5, x + z * e * .5, y + d + b * .3, x + z * e, y + d + b * 1.5); g.bezierCurveTo(x + z * e * .55, y + d + b * .75, x + z * e * .25, y + d + b * .6, x, y + d + b); g.fill() } };
+      for (const k of [0, 1]) { for (let i = 0; i < 7; i++) { const y = t(0, h), b = t(26, 60), e = t(.16, .4) * w; for (let j = 0; j < 9; j++) til(k, y + t(-b, b), b * t(.35, .9), e * t(.4, 1), .26) } for (let i = 0; i < 150; i++) til(k, t(0, h), t(5, 22), t(.02, .1) * w, .5) } G.filter = 'blur(5px)'; G.drawImage(c, 0, 0); G.filter = 'none';// bir marta xiralashtiriladi
+      for (let i = 0; i < 5000; i++) { const k = t() < .5, e = t() * t() * .4 * w; G.fillStyle = `rgba(${u.qum},${t(.08, .24)})`; G.fillRect(k ? w - e : e, t(0, h), t(1, 2.5), 1) }
+    }, true, 8);
+    ma.onBeforeCompile = q => { q.uniforms.qum = { value: mk }; q.uniforms.qumRang = { value: new T.Color(`rgb(${u.qum})`) }; q.fragmentShader = 'uniform sampler2D qum;uniform vec3 qumRang;\n' + q.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      diffuseColor.rgb=mix(diffuseColor.rgb,qumRang,texture2D(qum,vec2(vMapUv.x,vMapUv.y*${(Math.round(UZUNLIK / 160) / Math.round(UZUNLIK / 13)).toFixed(6)})).a);`) }; ma.customProgramCacheKey = () => 'qumli'; ma.addEventListener('dispose', () => mk.dispose());// uniformdagi rasmni zona tozalagichi ko‘rmaydi
+  }
   const [pa, pb] = u.plitka, plitka = rasm(256, 256, (g, w) => { g.fillStyle = pb; g.fillRect(0, 0, w, w); const n = 4, a = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? pa : pb; g.fillRect(i * a + 1, j * a + 1, a - 2, a - 2); g.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,255,255'},${Math.random() * .12})`; g.fillRect(i * a + 1, j * a + 1, a - 2, a - 2) } don(g, w, w, 5000, .2) }, true), mp = new T.MeshLambertMaterial({ name: 'plitka', map: plitka, side: T.DoubleSide });
   for (const t of [-1, 1]) { qosh(tasma(t * EN, t * (DEVOR + .1), -.01, .06, 2.7), mp); if (u.yolak) qosh(tasma(t * (DEVOR + .5), t * (DEVOR + 5), .1, .02, 5), new T.MeshLambertMaterial({ color: u.yolak, map: plitka, side: T.DoubleSide })) }
   // Bordyur: burilishlarda ikki rangli.
@@ -66,16 +77,33 @@ export function darvoza(s, yozuv, { fon = '#101834', ustun = 0x2a3350, nur = '#f
   const my = new T.MeshBasicMaterial({ map: rasm(1024, 96, (g, w, h) => { g.fillStyle = fon; g.fillRect(0, 0, w, h); for (const t of [-1, 1]) { g.fillStyle = nur; g.fillRect(w / 2 + t * w / 4 - w / 4, 0, w / 2, 6); for (let j = 0; j < 5; j++) { g.save(); g.translate(w / 2 + t * (330 + 38 * j), 0); g.transform(1, 0, -t * .32, 1, 0, 0); g.fillRect(0, 19, 22, 60); g.restore() } } g.fillStyle = '#fff'; g.font = 'italic 700 63px Barlow, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(yozuv, w / 2, h / 2 + 4, 590) }) }), to2 = new T.Mesh(new T.BoxGeometry(.5, 2, k * 2 - .9), [my, my, m, m, m, m]); to2.position.y = 7.65; to2.castShadow = true;
   const svet = [0, 1, 2].map(i => { const q = new T.Mesh(new T.SphereGeometry(.42, 14, 10), new T.MeshBasicMaterial({ color: 0x2a1115 })); q.position.set(-.35, 5.75, (i - 1) * 1.25); dv.add(q); return q }), qt = new T.Mesh(new T.BoxGeometry(.3, 1.15, 3.9), new T.MeshLambertMaterial({ color: 0x14161c })); qt.position.set(-.05, 5.75, 0); dv.add(to2, qt); dv.position.set(b.x + 1.5 * Math.cos(b.yaw), 0, b.z - 1.5 * Math.sin(b.yaw)); dv.rotation.y = b.yaw; s.add(dv); return svet;
 }
+// Yerga va devorga tushgan nur dog‘lari: hammasi bitta qo‘shiluvchi to‘r. L: [{ x, y, z, a, w, d, r (rang), yarim (uy oldidagi yarim doira, +z ga yoyiladi) } yoki { i, q, r }: i nuqtadagi devorning ichki yuzi, egriligi bo‘ylab].
+export function yerNur(s, nurT, L) {
+  const P = [], U = [], C = []; for (const { x, y = .13, z, a, w, d, r, yarim, i, q: yon } of L) {
+    if (yon) { for (let j = -4; j < 4; j++) { const f = k => lateral(i + k, yon * (DEVOR + .06), 0), g = k => lateral(i + k, yon * (DEVOR + .18), .96); tort(P, g(j), f(j), g(j + 1), f(j + 1)); for (const [k, v] of [[j, .5], [j, .12], [j + 1, .5], [j, .12], [j + 1, .12], [j + 1, .5]]) { U.push(.5 + k / 8, v); C.push(...r) } } continue }
+    const c = Math.cos(a), e = Math.sin(a), q = (u, v) => (v = yarim ? (v + 1) * d / 2 : v * d / 2, [x + u * w / 2 * c + v * e, y, z - u * w / 2 * e + v * c]), f = v => yarim ? .5 + (v + 1) * .25 : (v + 1) / 2;
+    tort(P, q(-1, 1), q(-1, -1), q(1, 1), q(1, -1)); for (const [u, v] of [[-1, 1], [-1, -1], [1, 1], [-1, -1], [1, -1], [1, 1]]) { U.push((u + 1) / 2, f(v)); C.push(...r) }
+  }
+  const o = new T.Mesh(bolak(P, U, C), new T.MeshBasicMaterial({ map: nurT, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); o.layers.set(1); o.renderOrder = 4; s.add(o); return o;
+}
+// Aks kamerasi yer ostida turadi: o‘sha tasvirda lampa nuri yumaloq dog‘ emas, ho‘l yo‘ldagidek tik cho‘zilgan iz bo‘ladi.
+const tikAks = m => { m.onBeforeCompile = q => {
+  q.vertexShader = 'varying float oynada;\n' + q.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\noynada=step(cameraPosition.y,0.);gl_PointSize*=1.+1.3*oynada;');
+  q.fragmentShader = 'varying float oynada;\n' + q.fragmentShader.replace('#include <map_particle_fragment>', 'vec2 uv=gl_PointCoord-.5;uv.x*=1.+6.5*oynada;if(abs(uv.x)>.5)discard;diffuseColor*=texture2D(map,uv+.5);diffuseColor.rgb*=1.-.45*oynada;');
+}; m.customProgramCacheKey = () => 'tikAks'; return m };
 // Ko‘cha chiroqlari. Qaytadi: lampalarning joyi (mashina laki uchun), kunduzi bo‘sh.
+// yerga: { rang, devor } li ro‘yxat berilsa, unga ustun atrofidagi nur dog‘lari qo‘shiladi.
 // yadro: chiroqning o‘z nur teksturasi (lampaNur), berilsa lampa oynasi ham yonadi va yassi oq shar o‘rniga mayda o‘zak bilan keng halo ko‘rinadi.
 export const lampaNur = () => rasm(128, 128, (g, w) => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [a, k] of [[0, 1], [.05, .8], [.1, .3], [.2, .13], [.4, .05], [.7, .012], [1, 0]]) q.addColorStop(a, `rgba(255,255,255,${k})`); g.fillStyle = q; g.fillRect(0, 0, w, w) });
-export function chiroqlar(s, nurT, { yadro = null, halo = 7, oraliq = 17, rang = 0x3a3f4a, nur = [4, 2.84, 1.61], dog = 0xffc087, juft = false, yoniq = true, boy = 7.8 } = {}) {
-  const ch = []; for (let i = 4, t = 1; i < N - 6; i += oraliq, t = -t) for (const q of juft ? [t, -t] : [t]) ch.push([lateral(i, q * (DEVOR + 1.1)), Math.atan2(-TZ[i], TX[i]) + (q > 0 ? 0 : Math.PI), lateral(i, q * 4.2), lateral(i, q * (DEVOR - 1.35), boy - .06)]);
+export function chiroqlar(s, nurT, { yadro = null, halo = 7, oraliq = 17, rang = 0x3a3f4a, nur = [4, 2.84, 1.61], dog = 0xffc087, juft = false, yoniq = true, boy = 7.8, yerga = null } = {}) {
+  const ch = []; for (let i = 4, t = 1; i < N - 6; i += oraliq, t = -t) for (const q of juft ? [t, -t] : [t]) ch.push([lateral(i, q * (DEVOR + 1.1)), Math.atan2(-TZ[i], TX[i]) + (q > 0 ? 0 : Math.PI), lateral(i, q * 4.2), lateral(i, q * (DEVOR - 1.35), boy - .06), lateral(i, q * (DEVOR + 5.8)), i, q]);
   const us = new T.InstancedMesh(yig([new T.CylinderGeometry(.07, .12, boy, 7).translate(0, boy / 2, 0), new T.CylinderGeometry(.16, .22, .9, 8).translate(0, .45, 0), new T.BoxGeometry(.1, .1, 2.2).rotateX(-.05).translate(0, boy + .02, 1.05), new T.BoxGeometry(.3, .1, .85).translate(0, boy + .06, 2.4)]), new T.MeshLambertMaterial({ color: rang }), ch.length), o = new T.Object3D(); us.castShadow = true; us.frustumCulled = false; s.add(us);
   const dg = yoniq && new T.InstancedMesh(new T.PlaneGeometry(17, 15).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: nurT, color: dog, transparent: true, opacity: .11, blending: T.AdditiveBlending, depthWrite: false, fog: false }), ch.length), Q = [];
   ch.forEach(([[x, , z], a, p, g], i) => { o.position.set(x, 0, z); o.rotation.y = a; o.updateMatrix(); us.setMatrixAt(i, o.matrix); if (dg) { o.position.set(p[0], .035, p[2]); o.updateMatrix(); dg.setMatrixAt(i, o.matrix); Q.push(...g) } });
-  if (!dg) return []; dg.layers.set(1); dg.frustumCulled = false; const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(Q, 3)); s.add(dg, new T.Points(gg, new T.PointsMaterial({ map: yadro ?? nurT, color: new T.Color(...nur), size: yadro ? halo : 3.2, transparent: true, blending: T.AdditiveBlending, depthWrite: false })));
+  if (!dg) return []; const lampaM = new T.PointsMaterial({ map: yadro ?? nurT, color: new T.Color(...nur), size: yadro ? halo : 3.2, transparent: true, blending: T.AdditiveBlending, depthWrite: false }); if (yadro) tikAks(lampaM); dg.layers.set(1); dg.frustumCulled = false; const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(Q, 3)); s.add(dg, new T.Points(gg, lampaM));
   if (yadro) { const m = new T.InstancedMesh(new T.BoxGeometry(.24, .05, .7).translate(0, boy - .01, 2.4), new T.MeshBasicMaterial({ color: new T.Color(...nur) }), ch.length); ch.forEach(([[x, , z], a], i) => { o.position.set(x, 0, z); o.rotation.y = a; o.updateMatrix(); m.setMatrixAt(i, o.matrix) }); m.frustumCulled = false; s.add(m) }
+  // yerga: nur dog‘lari ro‘yxati (yerNur uchun). Ustun atrofidagi maysa va devorning ichki yuzi yoritiladi.
+  if (yerga) for (const [, a, , , [x, , z], i, q] of ch) yerga.push({ x, z, a, w: 18, d: 10.4, r: yerga.rang }, { i, q, r: yerga.devor ?? yerga.rang });
   return ch.map(l => V(...l[3]));
 }
 // Yo‘l yonidagi reklama ekranlari: [yozuv, s, tomon, rang]. Qaytadi: egallagan joylari (oldiga daraxt tushmasin).

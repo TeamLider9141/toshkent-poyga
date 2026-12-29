@@ -105,7 +105,7 @@ const AMAL = {
   kir(ws, m) {
     if (ws.x) return; if (ws.xatoKod >= 12) return xato(ws, 'Juda ko‘p noto‘g‘ri kod. Bir daqiqa kuting.');
     const X = xonaTop(m.kod); if (!X) { ws.xatoKod++; return xato(ws, 'Bunday xona yo‘q. Kodni tekshiring.') }
-    if (typeof m.kalit === 'string' && X.oy.some(o => o.kalit === m.kalit && !o.ws)) return AMAL.qayt(ws, m);// brauzeri yopilib, kod bilan qayta kirgan odam eski joyiga (poygada bo‘lsa, mashinasiga) qaytadi
+    if (typeof m.kalit === 'string' && X.oy.some(o => o.kalit === m.kalit && (!o.ws || o.ws.jim > 1))) return AMAL.qayt(ws, m);// brauzeri yopilib, kod bilan qayta kirgan odam eski joyiga (poygada bo‘lsa, mashinasiga) qaytadi
     // To‘la xonada bot (poygada eng orqadagisi), bo‘lmasa uzilib ketgan odam joy beradi.
     if (X.oy.length >= ENG_KOP) { const b = X.holat === 'poyga' ? botlari(X).sort((p, q) => p.bosib - q.bosib)[0] : X.oy.findLast(o => o.bot), u = b ?? X.oy.find(o => !o.ws && !o.poygada && hozir() - o.uzildi > EGA_KUTISH); if (u) chiqar(X, u) }
     if (X.oy.length >= ENG_KOP) return xato(ws, `Xona to‘la: ${ENG_KOP} kishi.`); joyla(ws, X, m);
@@ -152,7 +152,9 @@ function holat(ws, b) {
   if (![h.x, h.z].every(Number.isFinite) || h.t > n + 250 || h.t < n - 5000 || h.t < X.start || (e && h.t <= e.t)) return;
   const y = yaqin(h.x, h.z, o.i), dt = e ? (h.t - e.t) / 1000 : 0; if (Math.abs(y.d) > 14 || Math.hypot(h.vx, h.vz) > ENG_TEZ) return;
   if (e && Math.hypot(h.x - e.x, h.z - e.z) > ENG_TEZ * dt + 5 && !(h.sakrash !== e.sakrash && Math.hypot(h.x - e.x, h.z - e.z) < 40)) { o.rad = (o.rad || 0) + 1; return }
-  const ds = ((y.s - o.s + UZUNLIK * 1.5) % UZUNLIK) - UZUNLIK / 2, oldin = o.bosib; if (!e && Math.abs(ds) > 30) return;
+  let ds = ((y.s - o.s + UZUNLIK * 1.5) % UZUNLIK) - UZUNLIK / 2; const oldin = o.bosib;
+  // Uzoq uzilishda mashina yarim aylanadan ko‘p yurgan bo‘lishi mumkin: bu orqaga emas, oldinga yurish.
+  if (dt > 5 && ds < -100 && UZUNLIK + ds < ENG_TEZ * dt) ds += UZUNLIK; if (!e && Math.abs(ds) > 30) return;
   o.s = y.s; o.i = y.i; o.bosib += ds; o.oxir = h; o.yangi = o.paket = b.subarray(1); if (!o.bot) X.jonli = n; if (o.bosib > o.olgaB + 3) { o.olgaB = o.bosib; o.olgaT = n } if (o.marra) return; X.yozuv?.holat(o.id, h, y.s, y.d, o.bosib);
   const N = X.natija.get(o.id); N.bosib = o.bosib; X.jang.harakat(o.id, h, o.bosib, n);
   while (o.bosib >= UZUNLIK * (o.n + 1)) {

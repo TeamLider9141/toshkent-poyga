@@ -35,7 +35,7 @@ test('marradan o‘tgan bot yo‘l chetida to‘xtaydi va boshqa hisoblanmaydi',
   assert.equal(p.B.b.size, 0); for (const d of oxir.values()) assert.equal(d.getInt16(18, true), 0, 'oxirgi paketda tezlik nol');
 });
 
-const muhit = async (e, t) => { Object.assign(process.env, e); const s = await yoq(); for (const k in e) delete process.env[k]; t.after(() => s.p.kill()); return s };
+const muhit = async (e, t) => { const s = await yoq(e); t.after(() => s.p.kill()); return s };
 const kir = async (s, m) => { const c = new Mijoz(s.port); await c.ochiq; const q = c.kutish('kirdi'); c.yubor(m); await q; await c.vaqt(); return c }, botli = (s, n = 7, q = {}) => kir(s, { t: 'yarat', ism: 'Aziz', mashina: 'aventador', rang: '#ff6500', botlar: n, daraja: 'oson', ...q });
 const boshla = async c => { c.yubor({ t: 'sozla', aylana: 1 }); const q = c.kutish('start'); c.yubor({ t: 'boshla' }); return q }, holat = s => fetch(`http://127.0.0.1:${s.port}/holat`).then(r => r.text());
 const yur = (c, x, v) => { const s0 = startJoy(x.joy.indexOf(c.id)).s; c.yurish = setInterval(() => { const t = c.soat.hozir(hozir()), T = (t - x.vaqt) / 1000; if (T < 0 || c.ws.readyState !== 1) return; yolTanla(x.zona); const n = nuqta(s0 + v * T, 0); c.yubor(yoz({ x: n.x, z: n.z, yaw: n.yaw, vx: Math.cos(n.yaw) * v, vz: -Math.sin(n.yaw) * v, r: 0, rul: 0, ayl: 5000, iz: 0, uz: 3, orqaga: false }, { gaz: 1 }, t, 0)) }, 30) };

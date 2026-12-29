@@ -36,7 +36,8 @@ export class JangMijoz {
   paket(d, t) { for (const j of oqiJism(d)) this.js.jismJoy(j, t) }
   xabar(m) { const f = this[`_${m.t}`]; if (!f || this.id == null) return false; f.call(this, m); return true }
   joy(id) { return this.kor.get(id) } yaqinlik(p) { const o = this.kor.get(this.id); return !p || !o ? .5 : 1 / (1 + (Math.hypot(p.x - o.x, p.z - o.z) / 28) ** 2) }
-  _jang(m) { m.buyum.forEach((t, b) => this.js.buyumQoy(b, t)); for (const j of m.jism) this.js.jismQoy(j); this.H = new Map(m.oy.map(o => [o.id, o])); this.sumka = m.sumka; this.sumkaChiz(); this.jonChiz() }
+  // Qayta ulanganda ham keladi: uzilish paytida yo‘qolgan snaryadlar ekranda qolib ketmasin.
+  _jang(m) { for (const n of [...this.js.jism.keys()]) this.js._ol(n); this.tan = Math.max(0, Math.min(this.tan, m.sumka.length - 1)); m.buyum.forEach((t, b) => this.js.buyumQoy(b, t)); for (const j of m.jism) this.js.jismQoy(j); this.H = new Map(m.oy.map(o => [o.id, o])); this.sumka = m.sumka; this.sumkaChiz(); this.jonChiz() }
   _oldi(m) { this.js.buyumQoy(m.b, null); if (m.id === this.id) this.ovoz.aslaha('oldi') }
   _buyum(m) { this.js.buyumQoy(m.b, m.tur) }
   _sumka(m) { this.sumka = m.q; if (m.yangi && m.q.length === 1) this.tan = 0; this.tan = Math.max(0, Math.min(this.tan, m.q.length - 1)); this.sumkaChiz(); if (m.yangi) this.izoh(m.q.at(-1), '+ '); if (m.tashlandi) { $('aslahaIzoh').textContent = `${QUROL[m.tashlandi].nom} tashlandi`; this.izT = performance.now() + 1100 } }

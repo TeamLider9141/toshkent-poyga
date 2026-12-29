@@ -1,8 +1,8 @@
 // Bir necha haqiqiy odam: uzilish, sahifani yangilash, egasi ketishi, tayyor bo‘lmagan mehmon, kutish vaqti va buzuq xabarlar.
-import { describe, test } from 'node:test'; import assert from 'node:assert/strict'; import WebSocket from 'ws';
+import { describe, test } from 'node:test'; import assert from 'node:assert/strict'; import WebSocket from 'ws'; import net from 'node:net'; import { once } from 'node:events';
 import { yoq, Mijoz, kut, hozir } from './mijoz.mjs'; import { YOL, nuqta, startJoy, UZUNLIK } from '../umumiy/yol.js'; import { BUYUMLAR } from '../umumiy/qurol.js'; import { yoz, oqi, Uzoq, Soat } from '../umumiy/tarmoq.js'; import { Mashina } from '../umumiy/fizika.js'; import { haydovchi } from './avtopilot.mjs'; import { Jang } from '../jang.js'; import { urug } from './bot-poyga.mjs';
 
-const muhit = async (t, e = {}) => { Object.assign(process.env, e); const s = await yoq(); for (const k in e) delete process.env[k]; s.mij = []; t.after(() => { for (const m of s.mij) { clearInterval(m.yurish); m.ws.terminate() } s.p.kill() }); return s };
+const muhit = async (t, e = {}) => { const s = await yoq(e); s.mij = []; t.after(() => { for (const m of s.mij) { clearInterval(m.yurish); m.ws.terminate() } s.p.kill() }); return s };
 const kir = async (s, m, k) => { const c = new Mijoz(s.port, k); s.mij.push(c); await c.ochiq; const q = c.kutish(x => x.t === 'kirdi' || x.t === 'yopiq' || x.t === 'xato'); c.yubor(m); c.javob = await q; await c.vaqt(4); return c };
 const xona = async (s, n, q = {}) => { const c = [await kir(s, { t: 'yarat', ism: 'Bosh', mashina: 'jiguli', ...q })]; while (c.length < n) c.push(await kir(s, { t: 'kir', kod: c[0].kod, ism: 'Mehmon' + c.length, mashina: 'jiguli' })); return c };
 const qayt = (s, c) => kir(s, { t: 'qayt', kod: c.kod, kalit: c.kalit }), uz = async c => { clearInterval(c.yurish); c.ws.terminate(); await kut(60) };
@@ -52,6 +52,16 @@ test('to‘la xonada uzilib qolganning joyi yangi odamga beriladi', { timeout: 2
 test('brauzer yopilib, kod bilan qayta kirilsa eski joyiga qaytadi', { timeout: 20000 }, async t => {
   const s = await muhit(t), c = await xona(s, 2), x = await boshla(c); await uz(c[1]); const b = await kir(s, { t: 'kir', kod: c[0].kod, ism: 'Mehmon1', mashina: 'jiguli', kalit: c[1].kalit }); assert.equal(b.id, c[1].id); assert.equal(b.xona.oy.length, 2); assert.ok(b.kel.some(k => k.t === 'start' && k.vaqt === x.vaqt));
   const d = await kir(s, { t: 'kir', kod: c[0].kod, ism: 'Mehmon1', kalit: c[1].kalit }); assert.notEqual(d.id, b.id, 'joyida o‘tirganning o‘rni olinmaydi'); assert.equal(b.ws.readyState, 1);
+});
+test('aloqa jimgina o‘lgan bo‘lsa ham, kalit bilan qayta kirgan odam ikkinchi joy olmaydi', { timeout: 30000 }, async t => {
+  const s = await muhit(t), a = (await xona(s, 1))[0], S = [], p = net.createServer(c => { const u = net.connect(s.port, '127.0.0.1'); for (const q of [c, u]) q.on('error', () => { }); c.pipe(u); u.pipe(c); S.push([c, u]) }).listen(0); await once(p, 'listening'); t.after(() => { p.close(); for (const q of S.flat()) q.destroy() });
+  const b = await kir({ port: p.address().port, mij: s.mij }, { t: 'kir', kod: a.kod, ism: 'Vali', mashina: 'jiguli' }); for (const [c, u] of S) { c.unpipe(u); u.unpipe(c); c.pause(); u.pause() }
+  await kut(5000); const q = await kir(s, { t: 'kir', kod: a.kod, ism: 'Vali', mashina: 'jiguli', kalit: b.kalit }); assert.equal(q.id, b.id); assert.equal(q.xona.oy.length, 2);
+});
+test('uzilishda yarim aylanadan ko‘p yurgan o‘yinchi aylanasini yo‘qotmaydi', { timeout: 60000 }, async t => {
+  const s = await muhit(t), c = await xona(s, 2), x = await boshla(c), v = 80, joy = m => -6 + v * (m.soat.hozir(hozir()) - x.vaqt) / 1000, yurgiz = m => { m.yurish = setInterval(() => { const p = joy(m); if (p > -6 && m.ws.readyState === 1) m.yubor(holat(m, x, p, v)) }, 33) };
+  yurgiz(c[1]); await startgacha(c[1], x, 2000); await uz(c[1]); await kut(14000); const q = await qayt(s, c[1]); assert.equal(q.id, c[1].id); assert.ok(v * 14 > UZUNLIK / 2); yurgiz(q); await kut(700);
+  const b = c[0].bosib.get(q.id), h = joy(c[0]); assert.ok(Math.abs(b - h) < 40, `server ${b?.toFixed(0)} m, haqiqiy ${h.toFixed(0)} m`);
 });
 test('tayyor bo‘lmagan mehmon hammani ushlab turmaydi', { timeout: 20000 }, async t => {
   const s = await muhit(t), [a, b, d] = await xona(s, 3); b.yubor({ t: 'tayyor', v: true }); await kut(60); let q = a.kutish('xato'); a.yubor({ t: 'boshla' }); assert.match((await q).m, /tayyor emas: Mehmon2/);
