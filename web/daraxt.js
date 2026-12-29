@@ -44,13 +44,14 @@ const TUR = {
   qayin: { postloq: 'qayin', barg: { shakl: 'yumaloq', olcham: 24, rang: [72, 44, 39], soni: 900 }, fon: [104, 110, 48] },
   qishQayin: { postloq: 'qayin', barg: { shakl: 'yumaloq', olcham: 22, rang: [28, 48, 40], soni: 7, novda: '#8d7d72' }, fon: [141, 125, 114] },// qishda: yalang‘och shoxlar, qurigan barg qoldiqlari
   terak: { postloq: 'terak', barg: { shakl: 'yumaloq', olcham: 29, rang: [80, 38, 33], soni: 900 }, fon: [74, 88, 40] },
+  majnuntol: { postloq: 'qora', barg: { shakl: 'oddiy', olcham: 34, rang: [76, 42, 34], soni: 780 }, fon: [84, 98, 42] },// osilgan shoxlar
   archa: { postloq: 'qora', igna: [122, 24, 22], fon: [30, 50, 34] },
   saksovul: { postloq: 'kul', barg: { shakl: 'oddiy', olcham: 30, rang: [66, 22, 42], soni: 420 }, fon: [112, 114, 78] },
 };
 export function bargRasmi(tur) {
   const q = TUR[tur], t = tasodif(tur.length * 911 + 5); return shaffof(EN, BO, g => { postloq(g, t, q.postloq); for (const k of [0, 1]) q.igna ? ignaShox(g, t, k, q.igna) : bargTopi(g, t, k, q.barg) }, q.fon);
 }
-export function bargMaterial(map, { kesim = .42, orqaNur = .55 } = {}) {
+export function bargMaterial(map, { kesim = .42, orqaNur = .55, past = null } = {}) {// past: [r, g, b], kechqurun ko‘cha chiroqlari tojni pastdan yoritadi
   const m = new T.MeshLambertMaterial({ map, alphaTest: kesim, side: T.DoubleSide, vertexColors: true });
   m.onBeforeCompile = s => {
     s.uniforms.shamol = shamol;
@@ -71,7 +72,12 @@ export function bargMaterial(map, { kesim = .42, orqaNur = .55 } = {}) {
       { float orqa=max(0.,dot(normalize(vViewPosition),-directionalLights[0].direction)); reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*(${orqaNur.toFixed(2)}*orqa*orqa*step(${(PO / EN).toFixed(4)},vMapUv.x)); }
       #endif`);
   };
-  m.customProgramCacheKey = () => 'barg' + orqaNur; return m;
+  if (past) { const eski = m.onBeforeCompile; m.onBeforeCompile = s => {
+    eski(s); s.vertexShader = 'varying float boyi;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nboyi=position.y;');
+    s.fragmentShader = 'varying float boyi;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(${past.map(c => c.toFixed(3))})*(1.-smoothstep(1.,9.,boyi))*mix(.35,1.,step(${(PO / EN).toFixed(4)},vMapUv.x));`);
+  } }
+  m.customProgramCacheKey = () => 'barg' + orqaNur + (past ?? ''); return m;
 }
 
 // ---------- Shakl ----------
@@ -132,6 +138,7 @@ const YASA = {
   qayrag: [[41, { tana: [2.8, .27], toj: [3.3, 2.7, 5.9], lob: 10, lobR: 1.5, karta: 14 }], [53, { tana: [3.1, .3], toj: [3.7, 2.4, 6], lob: 11, lobR: 1.5, karta: 14 }]],
   qayin: [[61, { tana: [3.6, .15], toj: [2, 4.0, 7.6], lob: 11, lobR: 1.12, karta: 13, cho: .55 }], [67, { tana: [3.2, .13], toj: [1.7, 3.4, 6.6], lob: 9, lobR: 1.05, karta: 13, cho: .55 }]],
   terak: [[71, { tana: [2.2, .24], toj: [1.35, 6.2, 8.4], lob: 14, lobR: 1.08, karta: 12, cho: -.5 }], [79, { tana: [2, .2], toj: [1.15, 5.2, 7.2], lob: 12, lobR: 1, karta: 12, cho: -.5 }]],
+  majnuntol: [[107, { tana: [2.5, .26], toj: [3.2, 2.7, 4.9], lob: 13, lobR: 1.35, karta: 14, cho: 1.7 }]],
   archa: [[83, { boy: 13.5, tr: .24, keng: 3.5, qavat: 17, shox: 7 }], [89, { boy: 10.5, tr: .2, keng: 3.1, qavat: 14, shox: 7 }], [97, { boy: 16.5, tr: .29, keng: 3.7, qavat: 20, shox: 7, past: .16 }]],
   saksovul: [[101, { tana: [.8, .16], toj: [1.9, 1.05, 1.9], lob: 9, lobR: .72, karta: 7, egri: .5, cho: -.2 }], [103, { tana: [.6, .13], toj: [1.5, .8, 1.5], lob: 7, lobR: .66, karta: 7, egri: .4, cho: -.2 }]],
 };
